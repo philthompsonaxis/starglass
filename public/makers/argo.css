@@ -1,0 +1,97 @@
+/* The Argo cockpit: a dock crane's cab. Graphite boxes with orange corner guards, white readings, labels on top, and a tall mast at the left.
+   Orange is paint and "on". Yellow and red are only for warnings, so readings and bars are white. */
+[data-deck=argo] #deck{--edge:#69757a;--cell:#262d30;--halo:#0000;--fl:#ffd2a1;--f1:#ffa745;--f2:#f5891c;--ont:#1a0c00;--sw:#8f999b;--knob:#aab4b6;--p1:#101416;--p2:#101416;--pg:#0000;--rule:#4a5558;--b:#69757a;--t1:#343d41;--t2:#293134;--hi:#fff;--low:#c3cbcb;--val:#fff;--org:#aeb7b8;--c1:#a9b4b6;--c2:#fff;--chip:#2b3336;--plate:#aab6b9;--platel:#e4eaea;--box:#343d41;--box2:#0b0e10;--ringc:#8f999b;--tickc:#c3cbcb;--hud:#fff;--hudl:#69757a;--hudg:#0000;--flag:#3a4448;--flagon:#ff9a2e;--lampt:#fff;--g1:linear-gradient(#fff,#c3cbcb);--g2:linear-gradient(#fff,#c3cbcb);--stripe:repeating-linear-gradient(135deg,#ff9a2e 0 .55rem,#14181a .55rem 1.1rem);gap:.55rem}
+
+/* where things sit: the mast is as tall as the cab, the readings strip lies under the two displays */
+[data-deck=argo][data-layout=ship]:not([data-compact]) #deck{grid-template:"bar bar bar" auto "mast l r" minmax(0,1fr) "mast hud hud" auto/minmax(0,.76fr) minmax(0,1fr) minmax(0,1fr);gap:.55rem .7rem}
+[data-deck=argo][data-layout=ship]:not([data-compact]) .decks{display:contents}
+[data-deck=argo][data-layout=ship]:not([data-compact]) .workbar{grid-area:bar}[data-deck=argo][data-layout=ship]:not([data-compact]) .hud{grid-area:hud}[data-deck=argo][data-layout=ship]:not([data-compact]) .centre{grid-area:mast}[data-deck=argo][data-layout=ship]:not([data-compact]) .mfd.left{grid-area:l}[data-deck=argo][data-layout=ship]:not([data-compact]) .mfd.right{grid-area:r}
+[data-deck=argo]:not([data-layout=ship],[data-compact]) .decks{grid-template-columns:minmax(0,.76fr) minmax(0,1fr) minmax(0,1fr);gap:.7rem}[data-deck=argo]:not([data-layout=ship],[data-compact]) .decks .centre{order:-1}
+
+/* cab, for screens without the picture frame */
+[data-deck=argo] #deck .dash{background:linear-gradient(#1e2427,#0f1112 30%,#0b0d0e)}[data-deck=argo] .gantry{position:absolute;inset:0 0 auto;height:.5rem;background:var(--stripe)}
+
+/* work-light bar */
+[data-deck=argo] .workbar{display:grid;grid-template-columns:7rem minmax(0,1fr) 7rem;gap:.7rem;align-items:center;padding:.35rem .45rem;background:linear-gradient(#333c40,#1f2629);border:1.5px solid #4f5a5e;border-radius:.3rem}
+[data-deck=argo] .flood{display:grid;grid-template-columns:repeat(4,1fr);gap:.25rem;height:1.9rem}[data-deck=argo] .flood i{border:1.5px solid #59656a;border-radius:.2rem;background:radial-gradient(circle,#39434799 20%,#14181a 70%)}[data-deck=argo] .lit .flood i{border-color:#fff;background:radial-gradient(circle,#fff 15%,#dbe6eb 45%,#8fa2ab)}
+[data-deck=argo] .lamprow{gap:.3rem;padding:0}[data-deck=argo] #deck .lamprow .panel{gap:.3rem}[data-deck=argo] #deck .lamp{height:1.9rem;border-radius:.15rem;font-size:1.1rem;background:#0f1314;border-color:#69757a}[data-deck=argo] #deck .lamp.off{background:#1a2022;border-color:#0000}
+[data-deck=argo] #deck .lamp.minor{background:#ffe62e;border-color:#fff7b0;color:#111;box-shadow:none}[data-deck=argo] #deck .lamp.major{background:#e3210f;border-color:#fff;color:#fff;box-shadow:none}
+
+/* boxes: orange guards on the corners, like a container */
+[data-deck=argo] :is(.mfd,.mfd:is(.left,.right),.centre){position:relative;transform:none;border:.22rem solid #465156;border-radius:.2rem;background:#101416;box-shadow:none;padding:.65rem}
+[data-deck=argo] :is(.mfd,.centre)::before{content:"";position:absolute;inset:-.22rem;pointer-events:none;--o:linear-gradient(#ff9a2e,#ff9a2e) no-repeat;--l:1.7rem;--w:.34rem;background:var(--o) 0 0/var(--l) var(--w),var(--o) 0 0/var(--w) var(--l),var(--o) 100% 0/var(--l) var(--w),var(--o) 100% 0/var(--w) var(--l),var(--o) 0 100%/var(--l) var(--w),var(--o) 0 100%/var(--w) var(--l),var(--o) 100% 100%/var(--l) var(--w),var(--o) 100% 100%/var(--w) var(--l)}
+
+/* the label on top of a box, with both arrows at its right */
+[data-deck=argo] .mfd{grid-template-rows:auto minmax(0,1fr);gap:.55rem}[data-deck=argo] .mtitle{order:-1}[data-deck=argo] #deck .mtitle{grid-template-columns:minmax(0,1fr) 3.9rem 3.9rem;gap:.35rem;height:2.9rem}[data-deck=argo] .mtitle h2{order:-1}
+[data-deck=argo] #deck .mtitle h2{justify-items:start;padding-left:2.2rem;letter-spacing:.03em;font-weight:800!important;box-shadow:none;background:var(--stripe) 0 0/1.4rem 100% no-repeat,linear-gradient(var(--t1),var(--t2))}[data-deck=argo] #deck .mtitle button{border-radius:.15rem;background:#262d30!important;color:#ff9a2e}[data-deck=argo] #deck .mtitle button:active{background:#ff9a2e!important;color:#1a0c00}[data-deck=argo] .arrow{filter:none}
+
+/* keys: thick boxes with a small light at the left */
+[data-deck=argo] #deck :is(.mkey,.mtabs button){position:relative;border:1.5px solid #69757a!important;border-bottom-width:.28rem!important;border-radius:.2rem;font-size:1.16rem}[data-deck=argo] #deck .mkey{background:linear-gradient(#2e363a,#22292c)}
+[data-deck=argo] #deck .mkey::before{content:"";position:absolute;left:.3rem;top:22%;bottom:22%;width:.24rem;border-radius:.1rem;background:#0a0d0e}[data-deck=argo] #deck .mkey.on{background:linear-gradient(var(--f1),var(--f2));border-color:#ffd2a1!important;border-bottom-color:#a4550a!important;box-shadow:none}[data-deck=argo] #deck .mkey.on::before{background:#fff}
+[data-deck=argo] #deck .mkey:active{background:#fff;color:#14181a}[data-deck=argo] #deck .mkey:disabled{background:#171c1e;border-color:#3b4549!important;color:#a3adae}[data-deck=argo] #deck .mkey:disabled small{color:inherit}[data-deck=argo] #deck .mkey:disabled::before{content:none}
+[data-deck=argo] #deck .risk{border-color:#ff5c4a!important}[data-deck=argo] #deck .risk::before{left:0;top:0;bottom:0;width:.6rem;border-radius:0;background:repeating-linear-gradient(135deg,#ff5c4a 0 .4rem,#14181a .4rem .8rem)}[data-deck=argo] #deck .armed{background:#d3200f!important;border-color:#fff!important;color:#fff}[data-deck=argo] #deck .armed::before{background:repeating-linear-gradient(135deg,#fff 0 .4rem,#d3200f .4rem .8rem)}
+[data-deck=argo] #deck .mtabs button{background:#262d30;color:#fff;height:2.7rem}[data-deck=argo] #deck .mtabs button[aria-pressed=true]{background:#e4eaea!important;border-color:#fff!important;color:#14181a;box-shadow:none}html[data-deck=argo] #deck .mtabs button{font-family:var(--font)!important}
+
+[data-deck=argo] #deck .mkey.risk.on::before{background:repeating-linear-gradient(135deg,#d3200f 0 .4rem,#fff .4rem .8rem)}
+
+[data-deck=argo] #deck .armed :is(span,small,svg){color:#fff!important}
+
+/* contents */
+[data-deck=argo] #deck .row{font-size:1.16rem;border-bottom-width:1px}[data-deck=argo] #deck .row:active{background:#ff9a2e33!important}[data-deck=argo] #deck :is(.row:disabled,.row.none){color:#a3adae}[data-deck=argo] #deck .rows{scrollbar-color:#69757a #14181a}
+[data-deck=argo] .switch{border-radius:.2rem;background:#0b0e10}[data-deck=argo] .switch::after{border-radius:.1rem;width:1.3rem}[data-deck=argo] .on>.switch{background:#f5891c;box-shadow:none}[data-deck=argo] .on>.switch::after{background:#fff;left:calc(100% - 1.5rem)}
+[data-deck=argo] .headline{font-size:1.9rem!important;text-shadow:none;background:var(--stripe) 0 0/100% .3rem no-repeat,var(--stripe) 0 100%/100% .3rem no-repeat,#1c2225}
+[data-deck=argo] #deck .pcol i{border-radius:.1rem;border-color:#69757a;background:#0b0e10;opacity:1}[data-deck=argo] #deck .pcol.on i{background:repeating-linear-gradient(0deg,#0000 0 .9rem,#101416 .9rem 1.1rem),linear-gradient(var(--f1),var(--f2));border-color:#ffd2a1;box-shadow:none}[data-deck=argo] #deck .line.off b{color:#ff8a7d}[data-deck=argo] .mbar i{height:1.15rem}[data-deck=argo] #deck .gv:not(.low){stroke:#e4eaea}
+[data-deck=argo] #deck .guns h3{font-weight:700}[data-deck=argo] #deck .guns li i{border-radius:.1rem}[data-deck=argo] #deck .guns li i.in{box-shadow:inset 0 0 0 .2rem #101416}[data-deck=argo] #deck .guns .wait b{background:#ffe62e;color:#111}[data-deck=argo] #deck .guns .off b{background:#d3200f;color:#fff}
+[data-deck=argo] .plate:not(.warn,.crit){fill-opacity:calc(.05 + var(--v,0)*.35)}[data-deck=argo] #deck .craft path{fill:#ff9a2e30;stroke:#fff}[data-deck=argo] .hullbox b{font-size:2.5rem}
+
+/* readings strip: what the mast shows already is left out */
+[data-deck=argo] .hud{grid-template-columns:auto auto auto minmax(0,1fr) auto auto;padding:.35rem .6rem;background:#1a2022;border:1.5px solid #465156;border-radius:.2rem;text-shadow:none;gap:.9rem}[data-deck=argo] .hud>:is(.hbar.speed,.pair.big:not(.right)){display:none}
+[data-deck=argo] #deck .flags{font-size:.95rem}[data-deck=argo] .flags .on::after{box-shadow:none}[data-deck=argo] .hbar{border-radius:0;--w:0}[data-deck=argo] #deck .hbar.boost{--fill:repeating-linear-gradient(90deg,transparent 0 .5rem,#1a2022 .5rem .62rem),var(--g2)}[data-deck=argo] .hbar i{filter:none}[data-deck=argo] .pair.modes{border-radius:.15rem;background:#fff;color:#14181a;border-color:#fff}
+
+[data-deck=argo] .dstrip{background:#1a2022;border:1.5px solid #465156;border-radius:.2rem}
+
+/* the mast */
+[data-deck=argo] .mast{display:grid;grid-template:"m m m" auto "h h h" 3.7rem "s o a" minmax(0,1fr) "k k k" auto/minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:.55rem .5rem;justify-items:stretch}
+[data-deck=argo] .mast .message{grid-area:m;padding:.25rem .8rem;font:800 1.75rem/1.15 var(--display),sans-serif}[data-deck=argo] #deck .mast .ckeys{grid-area:k;--n:2}[data-deck=argo] #deck .ckeys .mkey{min-height:3.3rem;font-size:1.25rem}[data-deck=argo] #deck .ckeys small{font-size:.9rem}
+[data-deck=argo] #deck .mast:is([data-level=warning],[data-level=serious]) .message{--h:repeating-linear-gradient(135deg,#111 0 .45rem,#ffe62e .45rem .9rem) no-repeat;background:var(--h) 0 0/1.3rem 100%,var(--h) 100% 0/1.3rem 100%,#ffe62e;color:#111;padding-inline:1.5rem}
+[data-deck=argo] .cap{display:block;text-align:center;font-size:1rem;color:var(--low);line-height:1.35rem}
+[data-deck=argo] .tape{position:relative;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr)}[data-deck=argo] .heading{grid-area:h;grid-template-rows:minmax(0,1fr)}[data-deck=argo] .heading .cap{display:none}[data-deck=argo] .speed{grid-area:s}[data-deck=argo] .height{grid-area:a}
+[data-deck=argo] .reel{position:relative;overflow:hidden;min-height:0;background:linear-gradient(#0a0d0e,#20272a 50%,#0a0d0e);border:1.5px solid #59656a}[data-deck=argo] .heading .reel{background:linear-gradient(90deg,#0a0d0e,#20272a 50%,#0a0d0e)}[data-deck=argo] .run{position:absolute;left:0;right:0;top:50%;height:0;will-change:transform}[data-deck=argo] .idle .run{visibility:hidden}[data-deck=argo] .idle .reel{background:repeating-linear-gradient(135deg,#262d30 0 .4rem,#14181a .4rem .8rem)}
+[data-deck=argo] .run i{position:absolute;left:0;right:0;top:calc(var(--at) - var(--gap)/2);height:var(--gap);display:grid;align-items:center;padding-left:1.7rem;font-style:normal;font-size:1.12rem;letter-spacing:0;--t:linear-gradient(#aab6b9,#aab6b9) no-repeat;background:var(--t) 0 10%/.6rem 1.5px,var(--t) 0 30%/.6rem 1.5px,linear-gradient(#fff,#fff) no-repeat 0 50%/1.3rem 3px,var(--t) 0 70%/.6rem 1.5px,var(--t) 0 90%/.6rem 1.5px}[data-deck=argo] .run i::before{content:attr(data-t)}[data-deck=argo] .run i.none{visibility:hidden}
+[data-deck=argo] .height .run i{text-align:right;padding:0 1.7rem 0 0;background-position:100% 10%,100% 30%,100% 50%,100% 70%,100% 90%}
+[data-deck=argo] .heading .run{left:50%;right:auto;top:0;height:100%}[data-deck=argo] .heading .run i{top:0;height:100%;left:calc(var(--at) - var(--gap)/2);right:auto;width:var(--gap);padding:0 0 .15rem;text-align:center;align-items:end;background:var(--t) 10% 0/1.5px .5rem,var(--t) 30% 0/1.5px .5rem,linear-gradient(#fff,#fff) no-repeat 50% 0/3px .8rem,var(--t) 70% 0/1.5px .5rem,var(--t) 90% 0/1.5px .5rem}
+[data-deck=argo] .win{position:absolute;left:-.25rem;right:-.25rem;top:calc(50% + .7rem);transform:translateY(-50%);display:grid;justify-items:center;padding:.15rem 0 .2rem;background:#e9eeee;color:#0d1011;border:.16rem solid #0a0d0e;outline:1.5px solid #e9eeee;font-size:2.1rem;line-height:1;letter-spacing:-.01em;font-weight:700}[data-deck=argo] .win small{font-size:.9rem;font-weight:600;letter-spacing:.02em}[data-deck=argo] .win small:empty{display:none}
+[data-deck=argo] .heading .win{left:50%;right:auto;top:.05rem;bottom:.05rem;align-content:center;transform:translateX(-50%);width:5.6rem;font-size:2rem}[data-deck=argo] .idle .win{background:#262d30;color:#fff;outline-color:#69757a;font-size:1.4rem}
+
+/* signature: the load hangs lower the heavier it is */
+[data-deck=argo] .load{grid-area:o;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) 1.3rem}[data-deck=argo] .max{text-align:center;font-size:.98rem;color:#fff;align-self:end;line-height:1.1}
+[data-deck=argo] .track{position:relative;--y0:1.5rem;--mid:1.35rem;--len:calc(100% - 4.6rem);background:linear-gradient(90deg,#ff9a2e 0 .22rem,#0000 .22rem .9rem,#ff9a2e .9rem 1.12rem,#0000 1.12rem),repeating-linear-gradient(45deg,#0000 0 .56rem,#ff9a2eb3 .56rem .68rem) 0 0/1rem 100% no-repeat,repeating-linear-gradient(-45deg,#0000 0 .56rem,#ff9a2eb3 .56rem .68rem) 0 0/1rem 100% no-repeat;border-top:.45rem solid #ff9a2e}
+[data-deck=argo] .track span{position:absolute;right:0;width:1.35rem;top:calc(var(--y0) + var(--len)*var(--y) + var(--mid));transform:translateY(-50%);font-size:1.05rem;line-height:1;text-align:right;color:#fff}[data-deck=argo] .track span::before{content:"";position:absolute;left:-.3rem;top:50%;width:.55rem;height:1.5px;background:#c3cbcb}[data-deck=argo] .track .hot{color:#ff9c90}
+[data-deck=argo] .track::before,[data-deck=argo] .red{content:"";position:absolute;right:1.65rem;top:calc(var(--y0) + var(--mid));width:.32rem;height:var(--len);background:#59656a}[data-deck=argo] .red{top:calc(var(--y0) + var(--mid) + var(--len)*var(--red));height:calc(var(--len)*(1 - var(--red)));background:repeating-linear-gradient(135deg,#ff3b2a 0 .3rem,#fff .3rem .45rem)}
+[data-deck=argo] .peak{position:absolute;right:1.65rem;top:calc(var(--y0) + var(--mid) + var(--len)*var(--p,0));transform:translateY(-50%);border:.42rem solid #0000;border-right:0;border-left:.6rem solid #ffe62e}[data-deck=argo] .peak[hidden]{display:none}
+[data-deck=argo] .cable{position:absolute;left:calc(50% - .5rem);top:0;width:3px;height:calc(var(--y0) + var(--len)*var(--v,0) - .8rem);background:#e4eaea}[data-deck=argo] .cable::after{content:"";position:absolute;left:50%;top:100%;width:.95rem;height:.8rem;transform:translateX(-50%);background:#ff9a2e;clip-path:polygon(20% 0,80% 0,100% 45%,100% 100%,0 100%,0 45%)}
+[data-deck=argo] .crate{position:absolute;left:1.45rem;right:2.3rem;top:calc(var(--y0) + var(--len)*var(--v,0));height:2.7rem;display:grid;place-content:center;justify-items:center;background:linear-gradient(90deg,#aab6b9 .28rem,#0000 .28rem calc(100% - .28rem),#aab6b9 0),linear-gradient(#aab6b9 .22rem,#0000 .22rem calc(100% - .22rem),#aab6b9 0),#f2f5f5;color:#0d1011;font-size:1.62rem;line-height:.95;letter-spacing:-.04em;border-radius:.1rem}[data-deck=argo] .crate b{font-weight:700}[data-deck=argo] .crate small{display:none}
+[data-deck=argo] .hard .crate{background:#d3200f;color:#fff;outline:.16rem solid #fff}[data-deck=argo] .hard .max{color:#ffb0a5}[data-deck=argo] .load.idle .crate{background:#262d30;color:#fff}
+
+/* upright: the mast lies on its side above the displays */
+@media(orientation:portrait){
+[data-deck=argo] .hud{grid-template-columns:auto auto auto minmax(0,1fr) auto}[data-deck=argo] #deck .hud .boost{display:block}
+[data-deck=argo][data-layout=ship]:not([data-compact]) #deck{grid-template:"bar" auto "mast" minmax(0,.92fr) "l" minmax(0,1fr) "r" minmax(0,1fr) "hud" auto/minmax(0,1fr);gap:.5rem}
+[data-deck=argo]:not([data-layout=ship],[data-compact]) #deck .decks{grid-template-columns:minmax(0,1fr)}
+[data-deck=argo] .decks .centre.mast{grid-template:"m s o a" auto "h s o a" 3.4rem "k s o a" minmax(0,1fr)/minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:.5rem .7rem}
+[data-deck=argo] #deck .mast:not([data-level='']) .message{padding-inline:.8rem;background-size:.6rem 100%,.6rem 100%,auto;font:700 1.22rem/1.7 var(--font),sans-serif;letter-spacing:0}
+[data-deck=argo] .workbar{grid-template-columns:3.4rem minmax(0,1fr) 3.4rem;gap:.4rem}[data-deck=argo] .flood{grid-template-columns:1fr 1fr}[data-deck=argo] .lamprow,[data-deck=argo] #deck .lamprow .panel{gap:.2rem}[data-deck=argo] #deck .workbar .lamp{font-size:.98rem;height:1.9rem}
+}
+/* wide: the pages with many keys and lines sit closer together */
+@media(orientation:landscape){[data-deck=argo]:not([data-compact]) .mkeys{grid-auto-rows:minmax(2.6rem,1fr);gap:.4rem}[data-deck=argo]:not([data-compact]) .mbody{gap:.5rem}[data-deck=argo]:not([data-compact]) .mbars{gap:.35rem}[data-deck=argo]:not([data-compact]) #deck .mbody>.lines .line{padding:.28rem .2rem}[data-deck=argo]:not([data-compact]) .headline{flex-basis:3rem}}
+/* one display: small panels and single views */
+[data-deck=argo] #deck .fly .ring.in{fill:#0b0e10}
+[data-deck=argo][data-compact] .workbar{display:none}html[data-deck=argo][data-compact] #deck{grid-template-rows:minmax(0,1fr)}[data-deck=argo][data-compact] #deck .mtitle{grid-template-columns:minmax(0,1fr) 7rem 7rem;height:3.1rem}
+/* without the picture frame */
+@media(orientation:landscape){html[data-deck=argo]:not([data-compact],[data-surround]) #deck .mtitle{grid-template-columns:minmax(0,1fr) 3.1rem 3.1rem}html[data-deck=argo]:not([data-compact],[data-surround]) #deck .mtitle h2{font-size:1.35rem!important;letter-spacing:0;padding-left:1.8rem}html[data-deck=argo]:not([data-compact],[data-surround]) #deck .pcol{font-size:.92rem}html[data-deck=argo]:not([data-compact],[data-surround]) .pcols{gap:.35rem}html[data-deck=argo]:not([data-compact],[data-surround]) .crate{left:1.25rem;right:2.1rem;font-size:1.4rem}}
+/* a small panel with the menu on top: the card of a vehicle without readings, with its buttons, in the height there is */
+@media(orientation:landscape){[data-deck=argo][data-compact]:not([data-only]) #deck .mbody>.known{gap:.35rem}[data-deck=argo][data-compact]:not([data-only]) #deck .mbody>.known .line{padding:0 .2rem}[data-deck=argo][data-compact]:not([data-only]) #deck .mbody>.known .dname{grid-auto-flow:column;justify-content:center;align-items:baseline;gap:1rem}[data-deck=argo][data-compact]:not([data-only]) #deck .mbody>.known .dname strong{font-size:1.4rem}[data-deck=argo][data-compact]:not([data-only]) #deck .mbody>.known .dmeter i{height:.55rem}[data-deck=argo][data-compact]:not([data-only]) #deck .mbody>.known .dkeys .mkey{min-height:2.5rem}}
+
+/* the Compass view on a screen of its own (compact.css) */
+html[data-deck=argo][data-compact] #deck .fly>.workbar{display:flex}html[data-deck=argo][data-compact] #deck .fly>.workbar .lamprow{display:grid;flex:1;gap:.4rem;padding:0}html[data-deck=argo][data-compact] #deck .fly>.workbar .lamp{font-size:.95rem}
+@media(orientation:portrait){html[data-deck=argo][data-compact] #deck .fly>.mast{grid-template:"h h h" 3.7rem "s o a" minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}}

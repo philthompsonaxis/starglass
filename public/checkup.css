@@ -1,0 +1,8 @@
+/* The check-up on the Connection page, and the switches beside "Open my screens". */
+.checkup h2:focus{outline:none}
+.checkup-list{margin:0;padding:0;list-style:none}.checkup-list>li{display:grid;gap:8px;padding:14px 16px;border-top:1px solid var(--ui-line)}.checkup-list>li:first-child{border-top:0}
+.checkup-list>li>p{color:var(--ui-dim);max-width:42rem;overflow-wrap:anywhere}.checkup-list .app-steps{max-width:42rem}.checkup-list .checkup-one{padding-left:0;list-style:none}
+.checkup-top{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}.checkup-top h3{margin:0;font-size:1rem;font-weight:600;flex:1 1 14rem}.checkup .app-more h3{font-weight:400}
+.checkup-report{display:grid;gap:12px;justify-items:start;padding:14px 16px;border-top:1px solid var(--ui-line)}.checkup-report>p{color:var(--ui-dim)}
+.checkup-report textarea{width:100%;min-width:0;resize:vertical;font:13px/1.45 Consolas,"Cascadia Mono",monospace;white-space:pre;overflow:auto}
+.screens-auto{display:grid;gap:12px;padding:0 16px 16px}.screens-auto label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.screens-auto input{margin-top:3px}

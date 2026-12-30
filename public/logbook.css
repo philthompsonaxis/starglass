@@ -1,0 +1,29 @@
+/* What the Logbook page needs beyond ui.css. */
+.log h2:not(.ui-day),.log h3,.log h4{display:block}.log h2,.log h3,.log h4{margin:0}
+.log .ui-head p{max-width:none}
+.log .ui-toast{width:max-content}
+.log summary{cursor:pointer}.log-damaged{white-space:normal}.log .ui-totals+.ui-sub{margin-top:8px}
+.log-export{position:relative}.log-export summary{list-style:none;border-radius:6px;padding:8px 16px}.log-export summary::-webkit-details-marker{display:none}
+.log-export>div{position:absolute;z-index:5;right:0;top:calc(100% + 6px);display:grid;width:max-content;padding:4px;background:var(--ui-raise);border:1px solid var(--ui-line-strong);border-radius:var(--ui-radius)}
+.log-export a{padding:10px 12px;border-radius:5px;color:var(--ui-ink);text-decoration:none}.log-export a:hover{background:var(--ui-line)}
+.log-dates{display:flex;gap:8px}.log .ui-tools label{display:flex;gap:6px;align-items:center;color:var(--ui-dim)}.log .ui-tools select{width:9.5rem}.log>.ui-pick{justify-self:start}
+/* The list. The whole row is the button; blue marks the picked one. */
+.log-list li{padding:0}.log-list li button{display:flex;gap:4px 14px;align-items:flex-start;width:100%;padding:10px 16px;border:0;border-radius:0;background:none;text-align:left}
+.log-list li button:hover{background:var(--ui-raise)}.log-list li [aria-current]{background:var(--ui-raise);box-shadow:inset 3px 0 var(--ui-pick)}.log-list :focus-visible{outline-offset:-2px}
+.log-list .ui-grow{flex-basis:0}.log-list section:first-child .ui-day{border-radius:var(--ui-radius) var(--ui-radius) 0 0}.log-quote{color:var(--ui-ink);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.log-more{display:block;width:100%;border-top:1px solid var(--ui-line);border-radius:0;padding:12px}
+/* The picked session. Parts are divided by lines, so there is no panel in a panel. */
+.log-detail{overflow-wrap:anywhere}.log-detail .ui-totals{border-width:0 0 1px;border-radius:0;overflow:hidden}.log-detail .ui-totals>div{flex-basis:7rem}.log-detail .ui-totals dd{font-size:1.1rem}
+.log-facts{display:grid;gap:6px}.log-facts>div{display:grid;grid-template-columns:5.5rem minmax(0,1fr)}.log-facts dt{color:var(--ui-dim)}.log-facts dd{white-space:normal}
+.log-note{margin-top:14px}.log-note label{display:grid;gap:4px;color:var(--ui-dim)}.log-note textarea{width:100%;resize:vertical}
+.log .log-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:18px 16px 8px;border-top:1px solid var(--ui-line);color:var(--ui-ink);font-size:1rem;font-weight:600}.log-h .ui-state{font-weight:400;font-size:.9rem}
+.log-none{padding:0 16px 16px;color:var(--ui-dim)}
+.log-keys{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}.log-keys select{max-width:100%}.log-keys input{flex:1 1 9rem;min-width:0}
+.log-lines{padding:0 16px 8px}.log-lines section{padding-bottom:12px}.log-lines h4{font-size:.95rem;font-weight:600;padding:4px 0}.log-lines li{display:grid;grid-template-columns:5rem minmax(0,1fr);padding:3px 0}.log-lines time{color:var(--ui-dim)}
+.log-end{padding:8px;border-top:1px solid var(--ui-line)}
+.log-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}.log-foot details{flex:1 1 20rem;color:var(--ui-dim)}
+.log-ask{max-width:min(30rem,calc(100vw - 24px));padding:20px;color:var(--ui-ink)}.log-ask::backdrop{background:#000a}.log-ask p{margin:8px 0 18px;color:var(--ui-dim)}.log-ask .ui-tools{justify-content:flex-end}
+@media(min-width:901px){.log-back{display:none}.log-detail{position:sticky;top:calc(var(--ui-top,0px) + 12px);max-height:calc(100vh - var(--ui-top,0px) - 24px);overflow:auto}}
+/* One column: the picked session takes the page, and Back returns to the list. */
+@media(max-width:900px){.log:not(.log-open) .log-detail,.log-open>:not(.ui-split,[role=status],dialog),.log-open .log-list{display:none}.log-detail>header h2{flex-basis:100%}}
+@media(max-width:720px){.log summary,.log-export a{min-height:44px;align-content:center}.log .ui-tools>*{flex:1 1 40%;max-width:none!important;min-width:0}.log .ui-tools>[type=search]{flex-basis:100%}.log .ui-tools>.log-dates{flex-basis:100%}.log .ui-tools label{flex:1;display:grid;min-width:0}.log .ui-tools label input{min-width:0;width:100%}}

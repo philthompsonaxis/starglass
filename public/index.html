@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Glass</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="logbook.css">
+<link rel="stylesheet" href="setup.css">
+<link rel="stylesheet" href="uploads.css">
+<link rel="stylesheet" href="cockpit.css">
+<link rel="stylesheet" href="alerts-setup.css">
+<link rel="stylesheet" href="checklists.css"><link rel="stylesheet" href="checklists-page.css">
+<link rel="stylesheet" href="checkup.css">
+<link rel="stylesheet" href="living-setup.css">
+<link rel="stylesheet" href="backup.css">
+</head>
+<body>
+<button id="skip" class="skip">Skip to the page</button>
+<header class="bar">
+  <button id="menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 3.5h14M1 8h14M1 12.5h14" stroke="currentColor" stroke-width="1.6"/></svg>Menu</button>
+  <strong id="bar-title"></strong>
+  <span class="ui-state" data-game></span>
+</header>
+<div id="shade" class="shade" hidden></div>
+<aside id="side" class="side">
+  <div class="side-brand"><img src="icon.svg" alt="" width="28" height="28"><strong>Star Glass</strong><button id="menu-close" class="ui-quiet">Close</button></div>
+  <nav aria-label="Pages">
+    <h2 id="nav-play">Play</h2>
+    <ul aria-labelledby="nav-play"><li><a href="#live">Live</a></li><li><a href="#logbook">Logbook</a></li></ul>
+    <h2 id="nav-screens">Screens</h2>
+    <ul aria-labelledby="nav-screens"><li><a href="#screens">Touch screens</a></li><li><a href="#cockpit">Cockpit builder</a></li><li><a href="#situations">Situations</a></li><li><a href="#checklists">Checklists</a></li><li><a href="#alerts">Alerts and voice</a></li><li><a href="#artwork">Artwork</a></li></ul>
+    <h2 id="nav-game">Game</h2>
+    <ul aria-labelledby="nav-game"><li><a href="#controls">Controls</a></li><li><a href="#connection">Connection</a></li><li><a href="#backup">Backup</a></li></ul>
+  </nav>
+  <div class="side-foot">
+    <span id="demo" class="ui-chip" hidden>Demo data</span>
+    <span class="ui-state" data-game></span>
+    <a href="#checkup">Something's wrong</a>
+    <label><input type="checkbox" id="voice"> Speak alerts</label>
+    <span id="version" class="ui-sub" hidden></span>
+    <button id="update" class="ui-quiet" hidden>Check for updates</button>
+  </div>
+</aside>
+<main id="main" tabindex="-1">
+  <p id="demo-note" class="app-note demo-note" hidden><b>Demo.</b> These readings come from a made-up game, not from yours. Nothing you change or add here is kept.</p>
+  <ul id="alerts" class="alerts" aria-label="Alerts"></ul>
+  <div id="alert-now" class="unseen" role="alert"></div>
+  <div id="game-now" class="unseen" role="status"></div>
+  <section data-page="live" hidden></section>
+  <section data-page="logbook" hidden></section>
+  <section data-page="screens" hidden></section>
+  <section data-page="cockpit" hidden></section>
+  <section data-page="situations" hidden></section>
+  <section data-page="checklists" hidden></section>
+  <section data-page="alerts" hidden></section>
+  <section data-page="artwork" hidden></section>
+  <section data-page="controls" hidden></section>
+  <section data-page="connection" hidden></section>
+  <section data-page="backup" hidden></section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

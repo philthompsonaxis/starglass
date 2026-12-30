@@ -1,0 +1,9 @@
+/* The "Backup" page (backup-page.js). Shared parts come from ui.css. */
+.bu-page{max-width:60rem}.bu-page p{margin:0;overflow-wrap:anywhere}.bu-page .ui-body{display:grid;gap:14px;justify-items:start}.bu-page .ui-body>*{max-width:100%}
+.bu-in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}.bu-in dt{color:var(--ui-dim)}.bu-in dd{margin:0}
+.bu-dim{color:var(--ui-dim)}.bu-state.ui-state{white-space:normal;align-items:baseline;color:var(--ui-ink)}.bu-path{font-family:Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+.bu-on{display:flex;gap:10px;align-items:center;cursor:pointer}.bu-on input{width:22px;height:22px}
+.bu-page .ui-totals{width:100%}.bu-page .ui-totals>div{flex-basis:7rem}.bu-page .bu-made{flex-basis:14rem}
+.bu-note{border-color:var(--ui-line-strong)}.bu-steps{margin:0;padding-left:1.2rem;list-style:disc;display:grid;gap:6px}
+.bu-page .ui-rows{border-top:1px solid var(--ui-line)}
+@media(max-width:720px){.bu-in{grid-template-columns:minmax(0,1fr);gap:2px}.bu-in dd+dt{margin-top:10px}.bu-on{min-height:44px}}

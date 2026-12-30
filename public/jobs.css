@@ -1,0 +1,18 @@
+/* Scanning, Mining and Salvage on their own screens. Built on panels.css. */
+:is(.vscan,.vmine,.vsalv) .tl b{font-size:1.6rem}
+/* scanning */
+.scanner{grid-area:dial;display:flex;flex-direction:column;gap:.6rem;min-height:0;min-width:0}
+#deck .bigscan{all:unset;box-sizing:border-box;flex:1 1 0;min-height:0;display:grid;place-items:center;cursor:pointer;text-transform:inherit}#deck .bigscan svg{width:100%;height:100%;min-height:0}#deck .bigscan:focus-visible .face{stroke:var(--ink);stroke-width:3}#deck .bigscan:disabled{opacity:.5;cursor:default}
+.bigscan .face{fill:color-mix(in srgb,var(--accent) 12%,#070b14);stroke:var(--line);stroke-width:1.4}.bigscan:active .face,.bigscan.on .face{fill:color-mix(in srgb,var(--accent) 26%,#070b14)}.bigscan .mk{fill:none;stroke:#fff;stroke-width:3.2}
+#deck .own .bigscan .big{font-size:25px}#deck .own .bigscan .sa{font-size:10px}
+.chips{flex:none;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:.5rem;align-items:center;font-size:1.05rem;color:var(--dim)}
+#deck .chips button{all:unset;box-sizing:border-box;min-height:2.9rem;display:grid;place-items:center;border:1.5px solid color-mix(in srgb,var(--line) 75%,transparent);color:var(--ink);font-weight:600;cursor:pointer;text-transform:none}#deck .chips button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}#deck .chips button:focus-visible{outline:2px solid var(--ink)}
+/* mining */
+#deck .own .hb{font-size:44px}#deck .own .ht{font-size:13px;fill:var(--on-accent)}#deck .own .hc{font-size:12px}.hover .hp{fill:var(--accent)}.hover .needle{fill:var(--accent)}.hover .tk{fill:none;stroke:var(--dim);stroke-width:1.3}.hover .tk.mid{stroke:#fff;stroke-width:2.4}
+.hover.drift .hp{fill:#f2f22e}.hover.drift .ra{stroke:#f2f22e}#deck .own .hover.drift .ht{fill:#111}.hover:is(.moving,.none) .hp{fill:none;stroke:var(--line)}#deck .own .hover:is(.moving,.none) .ht{fill:var(--ink)}.hover.moving .ra{stroke:var(--line)}
+/* salvage */
+.tools{grid-area:dial;display:grid;grid-auto-rows:minmax(0,1fr);gap:.5rem;min-height:0;min-width:0}.tool{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:.5rem;align-items:center;min-height:0}.tool>span{color:var(--dim);font-size:1rem;line-height:1.1}
+.tool p{margin:0;height:100%;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.4rem}#deck .tool .mkey{height:auto;min-width:0;min-height:0;padding:0 .2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.1rem;line-height:1.05;text-align:center}.tool .sign{font-size:1.9rem;line-height:.9}
+.tool small{font-size:.8rem}
+@media(orientation:portrait){#deck .fly:is(.vscan,.vsalv){grid-template-rows:minmax(0,1.3fr) minmax(0,.42fr) minmax(0,1fr)}}
+@media(max-width:380px){:is(.vscan,.vmine,.vsalv) .tl b{font-size:1.3rem}}

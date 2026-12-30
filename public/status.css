@@ -1,0 +1,7 @@
+/* The Self Status view on its own screen. Shares the tiles, pad and grid areas of Compass. */
+#deck .fly.own{grid-template:"read dial pad" minmax(0,1fr)/9rem minmax(0,1.6fr) minmax(0,.72fr)}.own .pad{grid-template-columns:minmax(0,1fr)}
+.own .solid{fill:color-mix(in srgb,var(--line) 26%,#05080f);stroke:var(--accent);stroke-width:1.1;stroke-linejoin:round}.own .detail{fill:none;stroke:var(--line);stroke-width:.7;stroke-linejoin:round}
+.own :is(.st,.sf){fill:none;stroke-width:7}.own .st{stroke:color-mix(in srgb,var(--line) 26%,transparent)}.own .sf{stroke:var(--accent)}
+#deck .own text{text-anchor:middle;fill:#fff;font-weight:600;font-size:11px;text-transform:none}#deck .own .sl{fill:var(--dim);font-size:7px}
+.own .warn .sf{stroke:#f2f22e}#deck .own .warn .sn{fill:#f2f22e}.own .crit .sf{stroke:var(--hot)}#deck .own .crit .sn{fill:var(--hot)}.own .none{visibility:hidden}
+@media(orientation:portrait){#deck .fly.own{grid-template:"dial" minmax(0,1.5fr) "read" minmax(0,.42fr) "pad" minmax(0,.8fr)/minmax(0,1fr)}.own .pad{grid-template-columns:repeat(2,minmax(0,1fr))}}

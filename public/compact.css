@@ -1,0 +1,40 @@
+/* Small panels, such as 7 inch 1024x600: everything a finger needs is at least 9 mm there. */
+#menu{display:none}
+[data-compact] #menu{display:grid;place-items:center;width:4rem;height:3.1rem;font-size:1.7rem;background:var(--glass);border:1.5px solid var(--line);border-radius:.4rem}
+html[data-compact] header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr) auto;gap:.6rem;padding-bottom:.35rem}html[data-compact] #banner{grid-column:auto;order:0}
+html[data-compact]{font-size:calc(max(10px,min(2vw,3.33dvh))*var(--scale,1)*var(--fit,1))}html[data-compact] body{gap:.5rem;padding:.5rem}
+html[data-compact] footer{display:none}
+html[data-compact][data-menu] footer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;position:fixed;inset:4.4rem .5rem auto;z-index:8;padding:1rem;background:var(--bg);border:1.5px solid var(--line);box-shadow:0 0 3rem #000}
+[data-menu] footer nav{display:contents}[data-menu] footer :is(.tab,.small,select){width:100%;height:3.6rem;font-size:1.25rem}
+/* standard pages */
+html[data-compact]:not([data-deck]) .pager button{min-width:3.4rem;min-height:3.1rem}
+html[data-compact] .key{font-size:1.02rem}
+/* Origin: one display */
+html[data-compact][data-deck][data-rail] body{grid-template:"top" auto "deck" minmax(0,1fr)/minmax(0,1fr)}
+[data-compact][data-deck] .hud{display:none}[data-compact] #deck{grid-template-rows:minmax(0,1fr)}
+[data-compact] .decks{grid-template:minmax(0,1fr)/minmax(0,1fr)}[data-compact] .mfd:is(.left,.right){transform:none;padding:.6rem .8rem;gap:.5rem}[data-compact] .mbody{gap:.5rem}
+[data-compact] .mtitle{grid-template-columns:7rem minmax(0,1fr) 7rem}[data-compact] .mtabs button{height:3.1rem}
+[data-compact] .headline{flex:0 1 3.4rem}[data-compact] .mkeys{grid-auto-rows:minmax(3.05rem,1fr)}
+
+@media(orientation:landscape){[data-compact] .rowlist{grid-template-columns:1fr 1fr;column-gap:1.6rem}
+#deck .centre .ckeys{--n:4}
+[data-compact] :is(.mbars,.lines){grid-template-columns:1fr 1fr;column-gap:1.6rem}}
+@media(orientation:portrait){html[data-compact]{font-size:calc(max(10px,min(3.1vw,1.95dvh))*var(--scale,1)*var(--fit,1))}html[data-compact][data-deck]:not([data-grid]){font-size:calc(max(10px,min(3.1vw,1.62dvh))*var(--scale,1)*var(--fit,1))}html[data-compact] header{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}html[data-compact] #banner{grid-column:1/-1;order:-1}[data-compact] #menu{height:2.6rem}[data-compact][data-menu] footer{grid-template-columns:repeat(2,minmax(0,1fr));inset:6.5rem .5rem auto}
+}
+/* The standard pages are denser, so their text grows less. Touch sizes there use screen height. */
+html[data-compact]:not([data-deck]){font-size:calc(max(10px,min(1.62vw,2.7dvh))*var(--scale,1)*var(--fit,1))}
+html[data-compact]:not([data-deck]) #menu{height:10dvh;width:12dvh}html[data-compact]:not([data-deck]) .pager button{min-height:9.6dvh;min-width:12dvh}
+html[data-compact]:not([data-deck])[data-menu] footer{top:14dvh}html[data-compact]:not([data-deck])[data-menu] footer :is(.tab,.small,select){height:12dvh}
+html[data-compact]:not([data-deck]) dd{font-size:1.2rem}html[data-compact]:not([data-deck]) :is(.key,.key small){letter-spacing:0}
+@media(orientation:portrait){html[data-compact]:not([data-deck]){font-size:calc(max(10px,min(2.5vw,1.55dvh))*var(--scale,1)*var(--fit,1))}
+html[data-compact] .lamp{padding-inline:0!important;letter-spacing:0;font-size:.82rem}html[data-compact] .lamps{gap:.15rem}
+html[data-compact]:not([data-deck]) :is(#menu,.pager button){height:6dvh;min-height:6dvh;width:7dvh;min-width:7dvh}html[data-compact]:not([data-deck])[data-menu] footer :is(.tab,.small,select){height:7dvh}}
+html[data-compact][data-deck] .lamp{font-size:.78rem;letter-spacing:0}
+/* The Compass view with a maker's own middle in it: its keys, message and lights are elsewhere in the view already. */
+#deck .fly.mine{grid-template-columns:13.6rem minmax(0,1.25fr) minmax(0,1fr)}.fly.mine .tls{grid-template-columns:1fr 1fr}#deck .fly.mine .tl b{font-size:1.5rem}
+#deck .fly .flytop{grid-area:lamps}#deck .fly>.rack{grid-area:pad}
+#deck .fly>.centre{grid-area:dial;order:0;margin:0;width:100%;height:100%}#deck .fly>.centre>:is(.message,.ckeys,.panel,.amber){display:none}
+#deck .fly>.centre.flat{grid-template:"d" minmax(0,1fr) "r" auto/minmax(0,1fr);padding:0;gap:.5rem}#deck .fly>.centre.flat .compass{grid-area:d}#deck .fly>.centre.flat .reads{grid-area:r}
+@media(orientation:portrait){#deck .fly.mine{grid-template:"lamps" auto "dial" minmax(0,1.5fr) "read" minmax(0,.7fr) "pad" minmax(0,1fr)/minmax(0,1fr)}.fly.mine .tls{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* a warning has to fit between the lamps */
+html[data-compact] #banner:is(.warning,.serious,.critical){font-family:var(--font);letter-spacing:0}

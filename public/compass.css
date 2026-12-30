@@ -1,0 +1,16 @@
+/* The Compass view on its own screen. Tiles and the button pad are styled in mobi.css. */
+#deck .fly{flex:1;min-height:0;display:grid;grid-template:"lamps lamps lamps" auto "read dial pad" minmax(0,1fr)/7.8rem minmax(0,1.2fr) minmax(0,1fr);gap:.6rem .8rem;--gl:var(--line)}
+/* Quiet until lit. The touch area reaches past the edges, because the row is thin. */
+.wlamps{grid-area:lamps;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.35rem}
+#deck .wlamp{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:2.5rem;min-width:0;font-size:.96rem;line-height:1;font-weight:600;letter-spacing:0;text-transform:inherit;color:var(--ink);border-bottom:2px solid color-mix(in srgb,var(--line) 45%,transparent)}
+#deck button.wlamp{cursor:pointer}#deck button.wlamp::after{content:"";position:absolute;inset:-.5rem 0 -.3rem}#deck button.wlamp:active{background:color-mix(in srgb,var(--line) 35%,transparent)}#deck button.wlamp:focus-visible{outline:2px solid var(--ink)}
+.wlamp small[hidden]{display:none}.wlamp small{font-size:.84rem;text-transform:none}#deck .wlamp.off{color:var(--dim);border-bottom-style:dashed}#deck .wlamp.off span{opacity:.75}
+#deck .wlamp.minor{background:#f2f22e;color:#111;border:0;border-radius:.3rem;box-shadow:0 0 1rem #e6e62080}#deck .wlamp.major{background:#d3200f;color:#fff;border:0;border-radius:.3rem;box-shadow:0 0 1.2rem #ff2a18}
+#deck .wlamp.unsent{color:var(--dim);border-bottom-style:dotted;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--dim) 45%,transparent) 0 1px,transparent 1px .4rem)}
+/* only the background flashes, so the word stays readable */
+#deck .wlamp.flash.minor{animation:wminor .5s steps(2,jump-none) infinite}#deck .wlamp.flash.major{animation:wmajor .5s steps(2,jump-none) infinite}@keyframes wminor{to{background:#4a4a08;color:#fff}}@keyframes wmajor{to{background:#5a0d06;color:#fff}}
+.fly .tls{grid-area:read;grid-template-columns:minmax(0,1fr)}.fly .tl b{font-size:1.85rem;line-height:1.05}.fly .tl :is(span,small){font-size:.98rem}
+#deck .fly .compass{grid-area:dial}#deck .fly .compass :is(.hdg,.spd,.alt,.gn){text-transform:none}
+#deck .fly .gl{font-size:8.5px;fill:var(--dim)!important}#deck .fly .gn{font-size:13px}.fly :is(.gt,.gv){fill:none;stroke-width:8}.fly .gt{stroke:color-mix(in srgb,var(--line) 26%,transparent)}.fly .gv.l{stroke:var(--gl)}.fly .gv.r{stroke:var(--accent)}.fly .gv.low{stroke:var(--hot)}
+#deck .fly .pad .mkey{font-size:1.22rem;grid-template-columns:2.5rem minmax(0,1fr)}.fly .pad .ico{width:2.5rem;height:2.5rem}
+@media(orientation:portrait){#deck .fly{grid-template:"lamps" auto "dial" minmax(0,1.5fr) "read" minmax(0,.42fr) "pad" minmax(0,1fr)/minmax(0,1fr)}.wlamps{grid-template-columns:repeat(5,minmax(0,1fr))}.fly .tls{grid-template-columns:repeat(4,minmax(0,1fr))}}

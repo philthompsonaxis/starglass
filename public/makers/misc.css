@@ -1,0 +1,43 @@
+/* The MISC cockpit: gold outlines, cyan values and brown title bars floating in a dark canopy, with the HUD strip below. */
+[data-deck=misc] #deck{--edge:#d9b84f;--sw:#1fb9b6;--rule:#8a743a80;--halo:#1fe0dc66;--fl:#a4fffb;--knob:#ffe58a;--cell:#0d1410cc;--p1:#04090ad9;--p2:#071311e0;--pg:#0f8f8030;--hud:#ffe06a;--hudl:#f0cf5a;--hudg:#b8860b;--flag:#7a6a1c66;--flagon:#2fe3e0;--lampt:#ffe98f;--c1:#0d8f8d;--c2:#2fe3e0;--plate:#b9c9c6;--platel:#dfeae7;--chip:#3a2a1ccc;--box:#5a4024;--box2:#14100a;--ringc:#c9b46a;--tickc:#bfe9e6;--val:#ffd95c;--t1:#4e3626;--t2:#38261b;--f1:#2fe3e0;--f2:#17b5b3;--ont:#03201f;--b:#2fe3e0;--hi:#fffaf0;--low:#d6c58c;--org:#f4f1ea;
+--g1:linear-gradient(90deg,#3fe05a,#d8d23c 45%,#d8d23c 70%,#ff3f3a);--g2:linear-gradient(90deg,#ff3f3a,#d8d23c 22%,#3fe05a);letter-spacing:.055em;grid-template-rows:minmax(0,1fr) auto}
+[data-deck=misc] body{letter-spacing:.055em}[data-deck=misc] .hud{order:2;padding:.2rem .6rem}
+[data-deck=misc] .on>.switch::after{background:#fff}[data-deck=misc] .mfd{border:0}
+
+/* canopy */
+[data-deck=misc] #deck .dash{background:radial-gradient(ellipse 22% 30% at 2% 24%,#5fffd855,#1a9c8240 40%,transparent),radial-gradient(ellipse 22% 30% at 98% 20%,#5fffd855,#1a9c8240 40%,transparent),linear-gradient(#070b0a,#0a1c19 45%,#071110 80%,#040807)}
+[data-deck=misc] #deck .dash::after{opacity:.12}
+[data-deck=misc] .rim{fill:#3a2415}[data-deck=misc] .rimline{fill:none;stroke:#c07a3c;stroke-width:3}[data-deck=misc] .strut{fill:none;stroke:#8fb5a8;stroke-width:2;opacity:.13}
+[data-deck=misc] .lampglow{position:absolute;top:19%;width:4.6rem;height:4.6rem;border-radius:50%;background:radial-gradient(circle,#effff8,#9dffe0 35%,transparent 70%);opacity:.35;filter:blur(4px);animation:beam 6s ease-in-out infinite alternate}[data-deck=misc] .lampglow.a{left:-1.6rem}[data-deck=misc] .lampglow.b{right:-1.6rem}@media(orientation:portrait){[data-deck=misc] .lampglow{display:none}}
+
+/* displays: upright, title bar outlined, cyan arrows */
+[data-deck=misc] #deck :is(.mtitle h2,.mtitle button,.mtabs,.row,.guns li){font-style:normal}[data-deck=misc] #deck .mtitle :is(h2,button){transform:none;border-radius:.4rem}[data-deck=misc] #deck .mtitle h2{border:1.5px solid var(--edge);box-shadow:none;letter-spacing:.01em;font-size:1.22rem!important}
+[data-deck=misc] .mfd.left{transform:rotateY(7deg)}[data-deck=misc] .mfd.right{transform:rotateY(-7deg)}[data-deck=misc] .mfd{border-radius:.6rem}
+[data-deck=misc] #deck .mtabs button{transform:none;background:linear-gradient(#e9c95c,#c9a63c)!important;color:#1d1500;border-color:#ffe9a0!important}[data-deck=misc] #deck .mtabs button[aria-pressed=true]{background:linear-gradient(var(--f1),var(--f2))!important;color:var(--ont);border-color:var(--fl)!important}
+[data-deck=misc] #deck .row{grid-template-columns:.8rem minmax(0,1fr) auto 3.4rem;border-bottom:0;background:linear-gradient(90deg,var(--edge) 0 1.6rem,var(--rule) 1.6rem calc(100% - 2rem),var(--edge) calc(100% - 2rem)) no-repeat 0 100%/100% 1.5px}[data-deck=misc] .row::before{content:"";width:.5rem;height:.5rem;border:solid #ff5a3c;border-width:2px 2px 0 0;transform:rotate(45deg)}
+[data-deck=misc] .on>.switch{background:#1c8f8c;border-color:#7ffaf5}[data-deck=misc] #deck .row:active{background:#2fe3e033!important}
+[data-deck=misc] #deck .mbody .line b,[data-deck=misc] .mbar b{color:#7ff3ef}[data-deck=misc] #deck .line.off b{color:#ff9b6b}
+[data-deck=misc] #deck .pcol i{background:linear-gradient(0deg,#6b5a2c 0 9%,transparent 9%)}[data-deck=misc] #deck .pcol.on i{background:linear-gradient(0deg,#e9c95c 0 13%,#0000 13% 15%,var(--c1) 15%,var(--c2) 97%,#dffffd 97%)}
+[data-deck=misc] #deck .guns li i.in{background:#2fe3e0;box-shadow:inset 0 0 0 .22rem #0d1410}[data-deck=misc] #deck .guns li b{color:#7ff3ef}[data-deck=misc] #deck .guns .wait b{color:#ffd24a}[data-deck=misc] #deck .guns .off b{color:#ff9b6b}
+[data-deck=misc] #deck .mkey:active{background:#c9fffd}[data-deck=misc] #deck .mkey:disabled{border-color:#5d5230;color:#aaa287;background:#0a0d0a}[data-deck=misc] #deck .armed{color:#fff}
+
+/* self status: facts across the top */
+[data-deck=misc] .self{grid-template:"f f" auto "h p" minmax(0,1fr)/5.4rem minmax(0,1fr)}[data-deck=misc] .hullbox{align-self:end}[data-deck=misc] #deck .facts .line span{border-bottom:1.5px solid #b0542f;padding-bottom:.15rem;color:var(--hi)}[data-deck=misc] #deck .facts .line b{color:var(--val)}
+[data-deck=misc] .plate:not(.warn,.crit){fill-opacity:calc(.05 + var(--v,0)*.24)}[data-deck=misc] #deck .craft path{fill:#dff6f03d;stroke:#fff}[data-deck=misc] .ptext{fill:var(--val)}
+
+/* middle: warnings left and right of the ring */
+[data-deck=misc] .centre{grid-template:"m m m" auto "a d b" minmax(0,1fr) "a r b" auto "k k k" auto/4rem minmax(0,1fr) 4rem;gap:.6rem;justify-items:stretch}[data-deck=misc] .centre .message{grid-area:m}[data-deck=misc] .centre .panel{grid-area:a;grid-template-columns:1fr;align-content:space-evenly}[data-deck=misc] .centre .panel~.panel{grid-area:b}[data-deck=misc] .centre .compass{grid-area:d}[data-deck=misc] .centre .ckeys{grid-area:k}
+[data-deck=misc] #deck .lamp{height:2.7rem;letter-spacing:.02em}[data-deck=misc] #deck .lamp.minor{background:#fff0a8;border-color:#ffd95c;color:#221800}
+[data-deck=misc] #deck .ring{fill:#02080766;stroke-dasharray:1 5;stroke-width:1.6}[data-deck=misc] #deck .ring.in{fill:none;stroke-dasharray:none;stroke-width:.5;opacity:.5}
+
+[data-deck=misc] .pair.big{color:#7ff3ef}[data-deck=misc] .flags .on::after{box-shadow:0 0 .5rem #2fe3e0}
+
+/* tall screens */
+@media(orientation:portrait){[data-deck=misc] .decks .centre{grid-template:"m m m m" auto "a d r b" minmax(0,1fr) "a k k b" auto/6rem minmax(0,1fr) minmax(0,1fr) 6rem}[data-deck=misc] #deck .centre .panel{grid-auto-rows:minmax(0,1fr)}[data-deck=misc] .reads{align-content:center}[data-deck=misc] #deck .ckeys{--n:4}[data-deck=misc] .mfd:is(.left,.right){transform:none}}
+/* small panels */
+[data-deck=misc][data-compact] .mfd:is(.left,.right){transform:none}
+
+[data-deck=misc] .mkey{letter-spacing:.01em}[data-deck=misc][data-compact] .mkeys{grid-auto-rows:minmax(2.9rem,1fr)}[data-deck=misc][data-compact] .headline{flex-basis:2.8rem}
+@media(orientation:landscape){[data-deck=misc]:not([data-compact]) .decks{grid-template-columns:minmax(0,1.04fr) minmax(0,1fr) minmax(0,1.04fr);gap:.7rem}}
+[data-deck=misc] .pcols{gap:.4rem}[data-deck=misc] #deck .pcol,[data-deck=misc] #deck .pstat .line{letter-spacing:0}[data-deck=misc] #deck .pcol{font-size:.93rem}
+[data-deck=misc]:not([data-compact]) .mkey{font-size:1.1rem;letter-spacing:0}

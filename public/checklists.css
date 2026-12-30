@@ -1,0 +1,27 @@
+/* A checklist on a screen (checklists.js). It takes the colours of the maker; what it stands in gives it its room. */
+.ck{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:.4rem;font-size:1.2rem;container-type:inline-size}
+.ck-head{display:flex;gap:.6rem;align-items:stretch;min-height:max(2.7rem,40px)}
+.ck-name{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:0 .7rem;align-items:baseline;align-content:center;text-align:left;padding:.1rem .2rem}.ck-name b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.35rem;line-height:1.1}.ck-count{color:var(--dim);font-size:max(12px,1rem);line-height:1.1}
+.ck button.ck-name{background:none;border:1.5px solid color-mix(in srgb,var(--line) 60%,transparent)!important;border-radius:.3rem;padding:.1rem .6rem;cursor:pointer}button.ck-name b::after{content:" ▾";color:var(--accent)}
+#deck .ck .ck-again{flex:none;width:auto;min-width:6.6rem;height:auto;min-height:max(2.7rem,40px);padding:.2rem .6rem;font-size:max(12px,1rem);line-height:1.05}.ck .ck-again:disabled{opacity:.45}
+.ck-bar{flex:none;height:.35rem;background:linear-gradient(90deg,var(--accent) calc(var(--v)*100%),color-mix(in srgb,var(--line) 28%,transparent) 0)}
+.ck-list{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--accent) transparent;display:grid;align-content:start;grid-auto-rows:minmax(max(3.05rem,44px),auto);gap:.25rem .8rem}
+.ck-list.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 2rem),#0004);mask-image:linear-gradient(#000 calc(100% - 2rem),#0004)}
+.ck .ck-item{display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:.6rem;align-items:center;width:100%;min-width:0;margin:0;padding:.2rem .5rem;text-align:left;line-height:1.12;color:var(--ink);--on:color-mix(in srgb,var(--line) 15%,transparent);--side:color-mix(in srgb,var(--line) 60%,transparent);background:var(--on)!important;border:0!important;border-left:.25rem solid var(--side)!important;border-radius:0;cursor:pointer}
+.ck .ck-item:active{--on:color-mix(in srgb,var(--accent) 30%,transparent)}.ck-item:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.ck-text{overflow-wrap:anywhere}.ck-item small{max-width:8.5rem;text-align:right;color:var(--dim);font-size:max(11px,.88rem);line-height:1.1;text-transform:none}
+/* round: the game ticks it. Square: for you to tap. */
+.ck-mark{display:grid;place-items:center;width:1.7rem;height:1.7rem;border:2px solid var(--dim);border-radius:50%;font:700 1.15rem/1 system-ui,sans-serif}
+.ck-item:is([data-state=tap],[data-state=unsent],[data-state=hand],[data-state=over]) .ck-mark{border-radius:.2rem}.ck-item[data-state=unsent] .ck-mark{border-style:dashed}
+.ck .ck-item:is([data-state=game],[data-state=hand],[data-state=over]){--side:var(--accent)}.ck-item:is([data-state=game],[data-state=hand],[data-state=over]) .ck-mark{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ck .ck-item[data-state=game]{cursor:default;--on:transparent}.ck-item:is([data-state=game],[data-state=hand]) .ck-text{color:var(--dim)}
+.ck-item[data-state=over] .ck-mark{background:none;color:var(--accent);border-style:double;border-width:4px}
+.ck .ck-item[data-state=lost]{--side:#ffc21a;--on:#ffc21a26}.ck-item[data-state=lost] .ck-mark{background:#ffc21a;border-color:#ffc21a;color:#1c1300}.ck-item[data-state=lost] small{color:#ffd766}
+.ck .ck-choice{display:flex}.ck .ck-choice[aria-current=true]{--side:var(--accent);--on:color-mix(in srgb,var(--accent) 26%,transparent)}
+.ck.all .ck-count{color:var(--accent)}.ck-none{margin:auto;padding:.5rem;text-align:center;color:var(--dim)}
+.bp>.ck{padding:0 .3rem}
+/* a wide view: two columns, read downwards */
+@container (min-width:46rem){[data-size=view]>.ck-list:not(:has(.ck-choice)){grid-auto-flow:column;grid-template-rows:repeat(var(--half),minmax(max(3.05rem,44px),auto));grid-template-columns:repeat(2,minmax(0,1fr))}[data-size=view]>.ck-list:has(.ck-choice){grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* only the next step */
+[data-size=compact]>.ck-list{overflow:hidden;grid-template-rows:minmax(0,1fr) auto;align-content:stretch;-webkit-mask-image:none;mask-image:none}[data-size=compact]>.ck-list>.ck-item{font-size:1.4rem;grid-template-columns:2.6rem minmax(0,1fr) auto}[data-size=compact] .ck-mark{width:2.3rem;height:2.3rem;font-size:1.5rem}
+.ck-then{margin:0;min-height:1.1em;color:var(--dim);font-size:max(11px,.95rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

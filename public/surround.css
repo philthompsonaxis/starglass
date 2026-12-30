@@ -1,0 +1,31 @@
+/* The picture frame around every touch screen. Pictures are 1536 wide in public/frames; --fa and --fb rows at the
+   top and bottom keep their shape and only the plain strip of side between them stretches to fit the screen.
+   --ft, --fs and --fu are the clear space at the top, sides and bottom, in picture pixels. */
+#surround{display:none}
+html[data-surround]{--k:.8;--fit:.79;--u:calc(100vw/1536);--pt:calc(var(--ft)*var(--u)*var(--k));--ps:calc(var(--fs)*var(--u));--pb:calc(var(--fu)*var(--u)*var(--k))}
+@media(max-aspect-ratio:33/20){html[data-surround]{--k:.9}}
+/* very wide screens have little height to give away */
+@media(min-aspect-ratio:2/1){html[data-surround]{--k:.6}}
+@media(min-aspect-ratio:3/1){html[data-surround]{--k:.38}}
+@media(orientation:portrait){html[data-surround]{--k:1;--fit:.86}}
+html[data-surround] #surround{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;border:0 solid transparent;border-image:var(--fimg) var(--fa) 0 var(--fb) fill/calc(var(--fa)*var(--u)*var(--k)) 0 calc(var(--fb)*var(--u)*var(--k)) stretch}
+/* the glass in the middle; its edge also covers the hard cut some of the pictures have there */
+html[data-surround] #surround::after{content:"";position:absolute;inset:var(--pt) var(--ps) var(--pb);border-radius:.35rem;background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--glow) 9%,transparent),transparent 70%),color-mix(in srgb,var(--glass) 45%,#030406);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 30%,transparent)}
+/* The player's own background: inside the clear space, under a dark veil. It reaches a little under the frame, whose
+   middle is cut out so that a frame saved without see-through parts still shows it. */
+#backart{display:none}
+html[data-back] #backart{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgb(4 6 10/var(--veil)),rgb(4 6 10/var(--veil))),var(--back) center/cover no-repeat}
+html[data-back][data-surround] #backart{inset:calc(var(--pt) - .4rem) calc(var(--ps) - .4rem) calc(var(--pb) - .4rem)}
+html[data-back][data-surround] #surround{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--ps) var(--pt),calc(100% - var(--ps)) var(--pt),calc(100% - var(--ps)) calc(100% - var(--pb)),var(--ps) calc(100% - var(--pb)),var(--ps) var(--pt))}
+html[data-back] #deck .dash{display:none}
+html[data-back] #deck .decks,html[data-back] #deck .decks::before,html[data-back] #deck .decks::after{background:none!important;box-shadow:none!important}
+html[data-back] #deck .mfd:is(.left,.right){background:#04060a40!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 30%,transparent)}
+html[data-back]:not([data-deck]) :is(.halo,#scene){display:none}html[data-back]:not([data-deck]) .glass{background:none}html[data-back]:not([data-deck]) .glass::before{background:#04060a66;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--line) 60%,transparent)}
+html[data-surround] body{padding:calc(var(--pt) + .5rem) calc(var(--ps) + .6rem) calc(var(--pb) + .5rem)!important}
+html[data-surround] #deck .dash:not(.photo){display:none}
+html[data-surround] #deck .decks{margin:0}
+html[data-surround][data-compact]:not([data-deck]){--fit:.74}
+/* one section on its own has more room, and needs no border of its own inside the frame */
+html[data-surround][data-only]{--fit:.85}@media(orientation:portrait){html[data-surround][data-only]{--fit:.9}}
+html[data-surround][data-only][data-deck] #deck .decks{padding:0;background:none;box-shadow:none}html[data-surround][data-only][data-deck] #deck .decks::before{content:none}html[data-surround][data-only][data-deck] #deck .mfd:is(.left,.right){border:0;box-shadow:none;padding:0;background:none;clip-path:none}html[data-surround][data-only][data-deck] #deck .mfd:is(.left,.right)::before,html[data-surround][data-only][data-deck] #deck .mfd:is(.left,.right)::after{display:none}
+html[data-surround][data-only][data-deck] #deck .decks{clip-path:none}

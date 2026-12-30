@@ -1,0 +1,54 @@
+/* The effects of living.js. The sheet behind the instruments may be strong: text is never under it. The one in front holds a thin veil or
+   a light that passes. Only transform and opacity ever move here, and what is not in use is hidden, so that nothing is drawn for it. */
+.living-back,.living-front{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict}.living-back{z-index:-1}.living-front{z-index:2}
+:is(.living-back,.living-front)[hidden],.living-back [hidden],.living-front [hidden]{display:none!important}
+.living-back i,.living-front i{position:absolute;display:block;pointer-events:none}
+.lv-night,.lv-squeeze,.lv-thrust,.lv-ember,.lv-charge,.lv-travel,.lv-alarm,.lv-veil,.lv-out,.lv-surge,.lv-dip,.lv-pulse,.lv-breath{inset:0}
+/* The strong light falls on the picture frame only; the glass with the text gets a trace of it. Without a frame it is the edge of the page. */
+.living-back{--t:var(--pt,1.1rem);--s:var(--ps,1.1rem);--b:var(--pb,1.1rem)}
+:is(.lv-charge,.lv-travel,.lv-alarm,.lv-surge,.lv-ember)::before{content:"";position:absolute;inset:0;background:var(--frame);clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--s) var(--t),calc(100% - var(--s)) var(--t),calc(100% - var(--s)) calc(100% - var(--b)),var(--s) calc(100% - var(--b)),var(--s) var(--t))}
+/* The plain look has no picture frame and its panel hides what is behind it. So there the sheet comes to the front, cut down to the edge of the page, where no text is. */
+html:not([data-surround]) .living-back{z-index:1;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--s) var(--t),calc(100% - var(--s)) var(--t),calc(100% - var(--s)) calc(100% - var(--b)),var(--s) calc(100% - var(--b)),var(--s) var(--t))}
+/* power */
+.lv-night{background:#020305}.lv-veil{background:#010204}.lv-out{background:#030203}
+/* .3 as VEIL in living.js */
+.lv-piece{left:0;right:0;top:0;height:100%;--veil:.3;background:rgb(1 2 4/var(--veil))}
+.lv-piece.blade{inset:-60% -30%;height:auto;clip-path:polygon(50% 50%,calc(50% + 100%*var(--x1)) calc(50% + 100%*var(--y1)),calc(50% + 100%*var(--x2)) calc(50% + 100%*var(--y2)));--x1:cos(calc(var(--turn)*60deg));--y1:sin(calc(var(--turn)*60deg));--x2:cos(calc(var(--turn)*60deg + 60.4deg));--y2:sin(calc(var(--turn)*60deg + 60.4deg))}
+.lv-surge{--frame:radial-gradient(ellipse 75% 75% at 50% 50%,transparent 40%,color-mix(in srgb,var(--glow) 40%,transparent) 100%);background:radial-gradient(ellipse 60% 60% at 50% 50%,color-mix(in srgb,var(--glow) 26%,transparent),transparent 85%)}
+.lv-beam.tall{top:0;bottom:0;left:-9rem;width:10rem;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--glow) 34%,transparent) 70%,color-mix(in srgb,var(--accent) 80%,transparent) 93%,transparent)}
+.lv-beam.tall.fast{left:-80vw;width:80vw;background:radial-gradient(ellipse 50% 42% at 50% 50%,color-mix(in srgb,var(--accent) 50%,transparent),color-mix(in srgb,var(--glow) 24%,transparent) 45%,transparent 72%)}
+.lv-beam.tall.soft{left:-16rem;width:16rem;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--glow) 26%,transparent) 92%,color-mix(in srgb,var(--accent) 70%,transparent) 99.4%,transparent)}
+.lv-beam.wide{left:0;right:0;top:calc(50% - 2px);height:4px;background:radial-gradient(ellipse 50% 50% at 50% 50%,color-mix(in srgb,var(--accent) 70%,#fff),color-mix(in srgb,var(--accent) 60%,transparent) 45%,transparent)}
+.lv-beam.wide.low{height:3rem;top:calc(50% - 1.5rem);border-radius:0;background:linear-gradient(transparent,color-mix(in srgb,var(--glow) 40%,transparent) 80%,var(--accent) 97%,transparent)}
+.lv-beam.ring{left:50%;top:50%;width:130vmax;height:130vmax;margin:-65vmax;border-radius:50%;background:radial-gradient(closest-side,transparent 78%,color-mix(in srgb,var(--glow) 40%,transparent) 92%,color-mix(in srgb,var(--accent) 75%,transparent) 97%,transparent)}
+/* quantum travel */
+.lv-charge{--frame:radial-gradient(ellipse 75% 75% at 50% 50%,transparent 50%,color-mix(in srgb,var(--glow) 40%,transparent) 105%);background:radial-gradient(ellipse 62% 62% at 50% 50%,transparent 55%,color-mix(in srgb,var(--glow) 16%,transparent) 105%)}
+.lv-ring{left:50%;top:50%;width:120vmax;height:120vmax;margin:-60vmax;border-radius:50%;background:radial-gradient(closest-side,transparent 88%,color-mix(in srgb,var(--accent) 60%,transparent) 96%,transparent);animation:lv-close 2.6s cubic-bezier(.4,0,.8,.6) infinite}.lv-ring.b{animation-delay:-1.3s}
+@keyframes lv-close{from{transform:scale(1.1);opacity:0}45%{opacity:.7}to{transform:scale(.12);opacity:0}}
+.lv-travel{--frame:radial-gradient(ellipse 75% 75% at 50% 50%,transparent 45%,color-mix(in srgb,var(--glow) 34%,transparent) 105%);background:radial-gradient(ellipse 62% 62% at 50% 50%,transparent 45%,color-mix(in srgb,var(--glow) 14%,transparent) 105%)}
+.lv-glass{inset:var(--pt,0px) var(--ps,0px) var(--pb,0px);overflow:hidden}.lv-glass canvas{position:absolute;inset:0;width:100%;height:100%;animation:lv-rush 1.5s linear infinite}.lv-glass canvas:nth-child(2){animation-delay:-.5s}.lv-glass canvas:nth-child(3){animation-delay:-1s}
+@keyframes lv-rush{from{transform:scale(.35);opacity:0}30%{opacity:.62}75%{opacity:.62}to{transform:scale(2.4);opacity:0}}
+[data-cruise] .lv-glass canvas{animation:none;opacity:0}[data-cruise] :is(.lv-glass canvas:not(:first-child),.lv-travel .lv-run){display:none}
+/* light that runs along the frame, above and below */
+.lv-run{left:0;top:0;width:46vw;height:max(1.6rem,var(--pt,0px));background:radial-gradient(ellipse 50% 60% at 50% 40%,color-mix(in srgb,var(--run,var(--accent)) 90%,transparent),transparent);animation:lv-run 1.3s linear infinite;animation-delay:var(--phase,0ms)}.lv-run.low{top:auto;bottom:0;height:max(1.6rem,var(--pb,0px))}
+@keyframes lv-run{from{transform:translateX(-46vw)}to{transform:translateX(100vw)}}
+/* a missile: a steady dark red that breathes a little. The red has some yellow in it, and most of the light stays on the frame */
+.lv-alarm{--run:#ff9a70;--frame:linear-gradient(#2a0604a8,#2a0604a8),radial-gradient(ellipse 80% 80% at 50% 50%,transparent 50%,#a62a1c80 100%);background:#4a100c66}
+.lv-pulse{background:radial-gradient(ellipse 72% 72% at 50% 50%,transparent 62%,#ff5f3c5c 104%);animation:lv-beat 1.3s ease-in-out infinite;animation-delay:var(--phase,0ms)}@keyframes lv-beat{0%,100%{opacity:.35}35%{opacity:1}}
+/* hits */
+.lv-hit{background:radial-gradient(ellipse 72% 72% at 50% 50%,transparent 45%,var(--hit) 105%);--hit:color-mix(in srgb,var(--accent) 45%,transparent)}.lv-hit.hull{--hit:#ff9a4a66}
+.lv-burst{width:70vmin;height:70vmin;margin:-35vmin;border-radius:50%;background:radial-gradient(closest-side,#fff3dc,#ffb765 16%,#e0641e90 42%,transparent)}
+.lv-hit.left{background:linear-gradient(90deg,var(--hit),transparent)}.lv-hit.right{background:linear-gradient(-90deg,var(--hit),transparent)}.lv-hit.front{background:linear-gradient(var(--hit),transparent)}.lv-hit.back{background:linear-gradient(0deg,var(--hit),transparent)}
+.lv-ripple{width:90vmin;height:90vmin;border-radius:50%;background:radial-gradient(closest-side,transparent 70%,color-mix(in srgb,var(--glow) 60%,transparent) 88%,color-mix(in srgb,var(--accent) 85%,transparent) 94%,transparent)}
+.lv-ripple:is(.left,.right){top:calc(50% - 45vmin)}.lv-ripple:is(.front,.back){left:calc(50% - 45vmin)}.lv-ripple.left{left:-45vmin}.lv-ripple.right{right:-45vmin}.lv-ripple.front{top:-45vmin}.lv-ripple.back{bottom:-45vmin}
+.lv-dip{background:#050304}
+.lv-tear{left:-10vw;right:-10vw;top:0;height:1.5rem;background:linear-gradient(transparent,color-mix(in srgb,var(--accent) 28%,transparent) 12% 16%,color-mix(in srgb,var(--glow) 20%,transparent) 20% 70%,color-mix(in srgb,var(--accent) 34%,transparent) 88%,transparent)}.lv-tear.thin{height:3px;background:color-mix(in srgb,var(--accent) 70%,transparent)}
+/* flying */
+.lv-squeeze{background:radial-gradient(ellipse 62% 66% at 50% 50%,transparent 40%,#000 108%)}
+.lv-thrust{background:radial-gradient(ellipse 85% 60% at 50% 108%,color-mix(in srgb,var(--glow) 75%,transparent),transparent),radial-gradient(ellipse 60% 22% at 50% 102%,color-mix(in srgb,var(--accent) 80%,transparent),transparent)}
+.lv-ember{--frame:radial-gradient(ellipse 95% 90% at 50% 112%,#d8601ed0,transparent),radial-gradient(ellipse 75% 75% at 50% 50%,transparent 55%,#a83d1490 105%);background:radial-gradient(ellipse 90% 60% at 50% 105%,#b0481a60,transparent)}
+.lv-breath{background:radial-gradient(ellipse 70% 38% at 50% 106%,#ffb060a0,transparent);animation:lv-beat 2.9s ease-in-out infinite}
+/* The alarm takes the place of the red edge that critical warnings have. Off keeps that one. */
+html[data-red] #vignette{animation:none;opacity:0}
+[data-motion=off] :is(.living-back,.living-front) *{animation:none!important}[data-motion=off] :is(.lv-ring,.lv-run,.lv-glass){display:none}[data-motion=off] .lv-pulse{opacity:.7}
+[data-living=calm] :is(.lv-run,.lv-ring.b){display:none}[data-living=calm] .lv-pulse{animation-duration:2.6s}

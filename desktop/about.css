@@ -1,0 +1,11 @@
+:root{color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100vh;display:grid;grid-template-rows:minmax(0,1fr) auto;background:#121311;color:#ece8dc;font:15px/1.45 Bahnschrift,"Segoe UI",sans-serif}
+main{overflow:auto;padding:20px 24px}
+h1{margin:0;font-size:1.5rem;font-weight:600}h1 span{font-size:.95rem;font-weight:400;color:#a3a196}
+h2{margin:16px 0 4px;font-size:1rem;font-weight:600}
+ul{margin:0;padding-left:1.2rem}li{margin:3px 0}p{margin:6px 0;overflow-wrap:anywhere}#unofficial{margin-top:16px;color:#a3a196}
+footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 24px;border-top:1px solid #30322e}
+button{font:inherit;color:#ece8dc;background:#2a2c28;border:1px solid #30322e;border-radius:6px;padding:7px 16px;cursor:pointer}
+#accept{order:1;background:#ece8dc;color:#121311}
+:focus-visible{outline:2px solid #338ced;outline-offset:2px}

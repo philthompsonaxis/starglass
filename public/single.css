@@ -1,0 +1,21 @@
+/* One section filling a whole screen (?only=...), and the colours it uses for makers without a full cockpit. */
+html[data-only][data-deck][data-rail] body{grid-template:"deck" minmax(0,1fr)/minmax(0,1fr)}
+html[data-only][data-deck] header{display:none}
+html[data-only] #deck .mtitle button{font-size:2.3rem;line-height:1;padding:0 0 .3rem}html[data-only] #deck .mtitle h2{cursor:pointer}
+html[data-only][data-menu] footer{inset:.5rem .5rem auto}html[data-only][data-menu] footer :is(.tab,.small,select){height:3.3rem;font-size:1.12rem}
+html[data-only] #deck .mtitle[data-level=warning] h2{background:#ffc21a!important;color:#1c1300!important}html[data-only] #deck .mtitle[data-level=serious] h2{background:#ff8a2a!important;color:#1c0d00!important}html[data-only] #deck .mtitle[data-level=critical] h2{background:#c3200f!important;color:#fff!important}
+@media(orientation:portrait){html[data-only][data-menu] footer{inset:.5rem .5rem auto}}
+html[data-only][data-menu] footer .tab{font-size:1rem;letter-spacing:0;white-space:normal;line-height:1.05;padding:0 .2rem}
+/* Every view, plus the look, motion, sound and full screen: covers the display so all of it is easy to hit. */
+html[data-only][data-menu] footer .tab[aria-current]{background:var(--accent);color:var(--on-accent)}
+/* Each maker's own lettering, on titles and headlines only. Buttons and numbers keep the plainer one. */
+html[data-deck] #deck :is(.mtitle h2,.headline,.mtabs button){font-family:var(--display)}html[data-deck] #deck .mtitle h2{font-size:calc(1.3rem*var(--ds,1))!important}
+/* Out of the ship the display dims, but its title bar stays bright: the arrows still work. */
+html[data-only] #deck .decks.dim>*{opacity:1}html[data-only] #deck .decks.dim .mbody{opacity:.35}
+/* Warnings use the plain lettering. */
+html[data-deck][data-only] #deck .mtitle:is([data-level=warning],[data-level=serious],[data-level=critical]) h2{font-family:var(--font);font-size:1.35rem!important}
+/* Phones: the bar along the bottom stays big enough for a thumb. */
+@media(max-width:620px),(max-height:420px){html[data-only][data-deck] #deck .mtitle{height:auto;min-height:38px}html[data-only] #deck .mtitle button{min-height:38px;min-width:54px}html[data-only] #deck .mtitle h2{min-height:38px;display:grid;place-items:center}html[data-only][data-menu] footer :is(.tab,.small,select){min-height:38px}}
+/* Whatever a maker does: a key is never lower than a finger needs, and small text never under 11 pixels. */
+html #deck .mfd .mkeys:not(.ckeys)>.mkey,html #deck .mtabs button,html #deck .mtitle button,html #deck .dask{min-height:38px}html #deck .mtitle{min-height:38px}
+html #deck .hullbox small{font-size:max(11px,.83em)}

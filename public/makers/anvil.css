@@ -1,0 +1,81 @@
+/* The Anvil cockpit: a painted metal T of caution lights and moving tapes, with a dark display bolted in on each side. */
+[data-deck=anvil] #deck{--edge:#93a56a;--cell:#12180ce6;--halo:#0000;--fl:#c9f763;--f1:#5f7033;--f2:#47562a;--ont:#fdfbe8;--sw:#93a56a;--knob:#c0c4a2;--p1:#0b1008f2;--p2:#080c06f2;--pg:#0000;--rule:#93a56a4d;--b:#93a56a;--t1:#0000;--t2:#0000;--hi:#f3f1dd;--low:#c0c4a2;--val:#c9f763;--org:#b4b995;--c1:#6f8f2a;--c2:#b9f03c;--chip:#2a331c;--plate:#93a56a;--platel:#d3dcae;--box:#3b4824;--box2:#0b1008;--ringc:#93a56a;--tickc:#c0c4a2;--hud:#e9e6c8;--hudl:#93a56a;--hudg:#0000;--flag:#4a5a2a99;--flagon:#b9f03c;--lampt:#f3f1dd;
+--g1:repeating-linear-gradient(90deg,#0000 0 .5rem,#0a0f07 .5rem .65rem),linear-gradient(90deg,#8aa83c,#b9f03c);--g2:repeating-linear-gradient(90deg,#0000 0 .5rem,#0a0f07 .5rem .65rem),linear-gradient(90deg,#8aa83c,#b9f03c);
+--paint:linear-gradient(#ffffff14,#0000 .5rem),linear-gradient(170deg,#4a5530,#3a4426 60%,#303a20);--bolt:radial-gradient(circle,#1a1d14 0 .1rem,#9a9c86 .12rem .24rem,#14180d .27rem .32rem,#0000 .34rem);--stripe:repeating-linear-gradient(115deg,#d9c999 0 .55rem,#20260f .55rem 1.1rem)}
+[data-deck=anvil] #deck :is(.row,.mtabs,.guns li,.mtitle h2){font-style:normal}
+[data-deck=anvil] #deck .dash{background:linear-gradient(#1d2314,#0c0f09 40%,#090b06)}
+
+/* the T: caution lights along the top, and the middle hanging from it */
+[data-deck=anvil] .caution{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.98fr) minmax(0,1.12fr);gap:1.1rem;padding:.55rem 1.5rem;background:var(--bolt) 0 0/1.4rem 1.4rem no-repeat,var(--bolt) 100% 0/1.4rem 1.4rem no-repeat,var(--bolt) 0 100%/1.4rem 1.4rem no-repeat,var(--bolt) 100% 100%/1.4rem 1.4rem no-repeat,var(--paint)}
+[data-deck=anvil][data-layout=ship]:not([data-compact]) #deck{grid-template-rows:auto minmax(0,1fr) auto;gap:0}
+[data-deck=anvil] .caution{order:1}[data-deck=anvil] .decks{order:2}[data-deck=anvil] .hud{order:3;padding:.5rem .6rem .1rem}
+[data-deck=anvil] #deck .caution .panel{grid-area:auto;gap:.4rem}
+[data-deck=anvil] #deck .caution .lamp{height:auto;min-height:3.6rem;align-content:center;gap:.35rem;border:1.5px solid #14180d;border-radius:.15rem;background:#10150b;font-size:1.15rem;color:#c0c4a2;box-shadow:inset 0 0 0 1px #5a673a}
+[data-deck=anvil] #deck .caution .lamp::after{content:"";display:block;width:2.2rem;height:.3rem;background:#5a673a}
+[data-deck=anvil] #deck .caution .lamp.off{background:#262d18;box-shadow:none}[data-deck=anvil] #deck .caution .lamp.off::after{background:none;border:1px dashed #8b9468;height:.2rem}
+[data-deck=anvil] #deck .caution .lamp.minor{background:#ffc21a;color:#1c1300;border-color:#fff0b8}[data-deck=anvil] #deck .caution .lamp.minor::after{background:#1c1300}
+[data-deck=anvil] #deck .caution .lamp.major{background:#e02a18;color:#fff;border-color:#ffc4bb}[data-deck=anvil] #deck .caution .lamp.major::after{background:#fff}
+
+/* master caution */
+[data-deck=anvil] .master{display:grid;grid-template-columns:1.5rem minmax(0,1fr) 1.5rem;border:2px solid #14180d;background:#0b1008;box-shadow:0 0 0 1.5px #7d8a55}
+[data-deck=anvil] .master i{background:var(--stripe);opacity:.55}
+[data-deck=anvil] .master p{display:grid;align-content:center;justify-items:center;min-width:0;padding:.1rem .5rem;text-align:center}
+[data-deck=anvil] .master small{font:400 1rem/1.1 var(--display);color:var(--low)}[data-deck=anvil] .master small:empty{display:none}[data-deck=anvil] .master b{max-width:100%;font-size:1.65rem;line-height:1.15;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-deck=anvil] .master:is([data-level=warning],[data-level=serious],[data-level=critical]) i{opacity:1;animation:lamp 1s steps(2,jump-none) infinite}
+[data-deck=anvil] .master[data-level=warning]{background:#ffc21a;color:#1c1300;--stripe:repeating-linear-gradient(115deg,#ffc21a 0 .55rem,#1c1300 .55rem 1.1rem)}[data-deck=anvil] .master[data-level=serious]{background:#ff8a2a;color:#1c0d00;--stripe:repeating-linear-gradient(115deg,#ff8a2a 0 .55rem,#1c0d00 .55rem 1.1rem)}[data-deck=anvil] .master[data-level=critical]{background:#c3200f;color:#fff;--stripe:repeating-linear-gradient(115deg,#fff 0 .55rem,#c3200f .55rem 1.1rem)}
+[data-deck=anvil] .master:is([data-level=warning],[data-level=serious],[data-level=critical]) small{color:inherit}
+[data-deck=anvil] .caution:not([hidden])~.decks .dmid .message{display:none}
+
+/* displays */
+[data-deck=anvil] .decks{perspective:none;gap:.7rem;grid-template-columns:minmax(0,1.12fr) minmax(0,.98fr) minmax(0,1.12fr)}
+[data-deck=anvil] .mfd,[data-deck=anvil] .mfd:is(.left,.right){--k:linear-gradient(var(--edge),var(--edge)) no-repeat;transform:none;box-shadow:none;border:solid var(--edge);border-width:0 2px;border-radius:0;padding:.7rem .8rem;gap:.55rem;background:var(--k) 0 0/1.8rem 2px,var(--k) 100% 0/1.8rem 2px,var(--k) 0 100%/1.8rem 2px,var(--k) 100% 100%/1.8rem 2px,linear-gradient(var(--p1),var(--p2))}
+[data-deck=anvil]:not([data-compact]) .mfd{margin-top:.6rem}
+[data-deck=anvil] #deck .mtitle{grid-template-columns:3.7rem minmax(0,1fr) 3.7rem;height:2.9rem}[data-deck=anvil] #deck .mtitle h2{box-shadow:none;color:#e2cf9a;letter-spacing:.06em;border-block:1.5px solid #93a56a66}[data-deck=anvil] #deck .mtitle button{border-radius:0;border-width:2px!important;color:var(--val)}
+
+/* keys: a bracket round each one, and a bar that lights up when it is on */
+[data-deck=anvil] #deck :is(.mkey,.mtabs button){--e:var(--edge);--f:#141b0d;--bar:#4c5834;--k:linear-gradient(var(--e),var(--e)) no-repeat;border:solid var(--e)!important;border-width:0 2px!important;border-radius:0;box-shadow:none;color:var(--hi);background:linear-gradient(var(--bar),var(--bar)) no-repeat 50% calc(100% - .3rem)/2rem .22rem,var(--k) 0 0/.75rem 2px,var(--k) 100% 0/.75rem 2px,var(--k) 0 100%/.75rem 2px,var(--k) 100% 100%/.75rem 2px,var(--f)!important}
+[data-deck=anvil] #deck .mkey{padding:.2rem .2rem .55rem;font-weight:600}[data-deck=anvil] #deck .mtabs button{letter-spacing:.05em}
+[data-deck=anvil] #deck :is(.mkey.on,.mtabs button[aria-pressed=true]){--e:#c9f763;--f:linear-gradient(#5f7033,#47562a);--bar:#c9f763;color:#fdfbe8}[data-deck=anvil] #deck .mkey.on:not(.armed) small{color:#eef3cf}
+[data-deck=anvil] #deck .mkey.risk{--e:#ff7a66;--bar:#0000;color:#ffd9d2}[data-deck=anvil] #deck .mkey.armed.armed.armed{--e:#fff;--f:#c3200f;--bar:#fff;color:#fff}
+[data-deck=anvil] #deck .mkey:active{--f:#c9f763;color:#141c02}[data-deck=anvil] #deck .mkey:disabled{--e:#525c3c;--f:#0b0f07;--bar:#0000;color:#a3a888}
+
+/* contents */
+[data-deck=anvil] #deck .ring{fill:#0a0f0780}[data-deck=anvil] #deck .ring.in{fill:#0a0f07}[data-deck=anvil] #deck .ckeys small{font-size:.86rem}
+[data-deck=anvil] .switch{border-radius:0;background:#0b1008}[data-deck=anvil] .switch::after{border-radius:0}[data-deck=anvil] .on>.switch{background:#5f7033;border-color:#c9f763;box-shadow:none}[data-deck=anvil] .on>.switch::after{background:#c9f763}
+[data-deck=anvil] #deck .row:active{background:#5f703366!important}[data-deck=anvil] #deck :is(.row:disabled,.row.none){color:#a3a888}
+[data-deck=anvil] .headline{text-shadow:none;color:var(--val);font-size:1.5rem!important;border-block:1.5px solid var(--rule)}
+[data-deck=anvil] #deck .pcol i{border-radius:0;opacity:1;background:repeating-linear-gradient(0deg,#1a2211 0 14%,#0a0f07 14% 16%)}[data-deck=anvil] #deck .pcol.on i{border-color:#c9f763;box-shadow:none;background:repeating-linear-gradient(0deg,#0000 0 14%,#0a0f07 14% 16%),linear-gradient(#b9f03c,#6f8f2a)}[data-deck=anvil] #deck .pcol{font-size:.95rem}
+[data-deck=anvil] #deck .guns li i{border-radius:0}[data-deck=anvil] #deck .cms{color:var(--hi)}
+[data-deck=anvil] #deck .craft path{fill:#93a56a33;stroke:#f3f1dd}[data-deck=anvil] .hullbox{outline:1.5px solid #93a56a}
+[data-deck=anvil] :is(.flags span){border-radius:0}[data-deck=anvil] :is(.pair.modes,.hbar){border-radius:0}[data-deck=anvil] #deck .hbar{--fill:var(--g1)}[data-deck=anvil] #deck .hbar.boost{--fill:var(--g2)}[data-deck=anvil] .hbar i{filter:none}
+
+/* the middle: painted metal with instruments let into it */
+[data-deck=anvil] .decks .centre{background:var(--bolt) 0 100%/1.4rem 1.4rem no-repeat,var(--bolt) 100% 100%/1.4rem 1.4rem no-repeat,linear-gradient(#303a20,#3a4426 40%,#2b341c);padding:.1rem 1.1rem 1rem}
+[data-deck=anvil] .tapes{grid-template-rows:auto minmax(0,1fr) auto auto;gap:.6rem;justify-items:stretch}
+[data-deck=anvil] :is(.htape,.ladders,.fuels){background:#0a0f07;border:1.5px solid #14180d;box-shadow:0 0 0 1px #6d7a48;width:100%;box-sizing:border-box}
+[data-deck=anvil] .htape{height:auto;display:block}[data-deck=anvil] .tapes text{font-family:var(--font);font-weight:600;text-anchor:middle;fill:var(--hi)}
+[data-deck=anvil] .tapes .base{fill:none;stroke:var(--edge);stroke-width:1.2}[data-deck=anvil] .tapes .box{fill:#1d2613;stroke:#c9f763;stroke-width:1.4}[data-deck=anvil] #deck .tapes .tick{stroke:#93a56a;stroke-width:1;fill:none}[data-deck=anvil] #deck .tapes .tick.big{stroke:#d3dcae;stroke-width:1.3}
+[data-deck=anvil] #deck .htape .deg{font-size:9px;fill:var(--low)!important}[data-deck=anvil] #deck .htape .deg.main{font-size:12px;fill:#fff!important}[data-deck=anvil] #deck .htape .hdg{font-size:12px;fill:var(--val)!important}
+[data-deck=anvil] .ladders{display:grid;grid-template-columns:1fr 1fr;min-height:0;padding:.3rem}[data-deck=anvil] .ladder{width:100%;height:100%;min-height:0}
+[data-deck=anvil] #deck .ladder .cap{font:400 9.5px var(--display);fill:#e2cf9a;text-anchor:start}[data-deck=anvil] #deck .ladder .cap.r{text-anchor:end}[data-deck=anvil] #deck .ladder .rung{font-size:10px;text-anchor:end;fill:var(--low)}[data-deck=anvil] #deck .ladder .rung.r{text-anchor:start}[data-deck=anvil] #deck .ladder .spd{font-size:23px;font-weight:700}[data-deck=anvil] #deck .ladder .spd.long{font-size:17px}[data-deck=anvil] #deck .ladder .unit{font-size:9.5px;fill:var(--low)}
+[data-deck=anvil] .fuels{display:grid;gap:.3rem;padding:.45rem .6rem}[data-deck=anvil] .fuel{display:grid;grid-template-columns:5.2rem minmax(0,1fr) 4.6rem;gap:.6rem;align-items:center}[data-deck=anvil] .fuel span{color:var(--low);font-size:1.05rem}[data-deck=anvil] .fuel b{text-align:right;font-weight:600;font-size:1.15rem}
+[data-deck=anvil] .fuel i{--q:linear-gradient(90deg,#6f8f2a,#b9f03c);height:1rem;border:1px solid #6d7a48;background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 2px),#0a0f07 calc(10% - 2px) 10%),var(--q) no-repeat 0/calc(var(--v,0)*100%) 100%}[data-deck=anvil] .fuel[data-level=warn] i{--q:linear-gradient(#ffc21a,#ffc21a)}[data-deck=anvil] .fuel[data-level=crit] i{--q:linear-gradient(#ff5c4a,#ff5c4a)}[data-deck=anvil] .fuel[data-level=crit] b{color:#ff9a8d}
+[data-deck=anvil] #deck .centre .ckeys{--n:2}[data-deck=anvil] #deck .ckeys .mkey{min-height:3rem}
+[data-deck=anvil] .sdial .sv{stroke:#b9f03c}
+/* ground and hover vehicles keep the T, and the caution block has the name already */
+[data-deck=anvil] #deck .centre.dmid{padding-top:.9rem}[data-deck=anvil] .caution:not([hidden])~.decks{margin-top:-.7rem!important}[data-deck=anvil] .caution:not([hidden])~.decks .dname{display:none}[data-deck=anvil] #deck .dmid :is(.sdial,.dpic){box-sizing:border-box;padding:.5rem;background:#0a0f07;border:1.5px solid #14180d;box-shadow:0 0 0 1px #6d7a48;opacity:1}
+
+/* upright screens */
+@media(orientation:portrait){[data-deck=anvil] .caution{grid-template-columns:1fr 1fr;gap:.5rem .6rem;padding:.6rem 1.4rem}[data-deck=anvil] .master{grid-area:1/1/2/3;min-height:3.8rem}[data-deck=anvil] #deck .caution .lamp{min-height:2.6rem;font-size:1.02rem;gap:.15rem}
+[data-deck=anvil] .decks{grid-template-columns:minmax(0,1fr)}[data-deck=anvil] .decks .tapes{grid-template:"h l" auto "f l" minmax(0,1fr) "k l" auto/minmax(0,1fr) minmax(0,1.1fr);gap:.5rem .8rem}[data-deck=anvil] .htape{grid-area:h}[data-deck=anvil] .ladders{grid-area:l}[data-deck=anvil] .fuels{grid-area:f;align-content:space-evenly}[data-deck=anvil] #deck .tapes .ckeys{grid-area:k}[data-deck=anvil]:not([data-compact]) .mfd{margin-top:0}}
+@media(orientation:landscape){[data-deck=anvil]:not([data-compact]) .mkeys{grid-auto-rows:minmax(2.8rem,1fr);gap:.4rem}[data-deck=anvil]:not([data-compact]) .mbars{gap:.35rem}[data-deck=anvil]:not([data-compact]) #deck .mbody>.lines .line{padding:.26rem .2rem}[data-deck=anvil]:not([data-compact]) .headline{flex-basis:3rem}[data-deck=anvil]:not([data-compact]) .mbody{gap:.5rem}}
+@media(orientation:portrait){[data-deck=anvil]:not([data-compact]) .mkeys{grid-auto-rows:minmax(3rem,1fr);gap:.4rem}[data-deck=anvil]:not([data-compact]) #deck .mbars~.lines .line{padding:.14rem .2rem}[data-deck=anvil]:not([data-compact]) .mbars{gap:.3rem 2.4rem;grid-template-columns:1fr 1fr}[data-deck=anvil]:not([data-compact]) #deck .mtitle{height:3.05rem}}
+/* small panels and single views */
+[data-deck=anvil][data-compact] .caution{display:none}html[data-deck=anvil][data-compact] #deck{grid-template-rows:minmax(0,1fr)}[data-deck=anvil][data-compact] .decks{grid-template-columns:minmax(0,1fr)}[data-deck=anvil][data-compact] #deck .mtitle{grid-template-columns:7rem minmax(0,1fr) 7rem}
+@media(orientation:landscape){[data-deck=anvil][data-compact] #deck .known .line{padding:.12rem .2rem}[data-deck=anvil][data-compact] .known{gap:.45rem}}
+
+/* the Compass view on a screen of its own (compact.css) */
+html[data-deck=anvil][data-compact] #deck .fly>.caution{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.95fr) minmax(0,1.12fr);gap:.6rem;padding:.35rem .8rem}html[data-deck=anvil][data-compact] #deck .fly>.caution .lamp{min-height:2.5rem;font-size:1rem;gap:.1rem}html[data-deck=anvil][data-compact] #deck .fly>.caution .master{font-size:.95rem}html[data-deck=anvil][data-compact] #deck .fly .master b{font-size:1.25rem}@media(orientation:portrait){html[data-deck=anvil][data-compact] #deck .fly>.caution{grid-template-columns:1fr 1fr}html[data-deck=anvil][data-compact] #deck .fly>.tapes{grid-template:"h" auto "l" minmax(0,1fr) "f" auto/minmax(0,1fr)}html[data-deck=anvil][data-compact] #deck .fly>.tapes .htape{height:7rem}}
+[data-deck=anvil] #deck .caution .lamp.unsent::after{background:none}
+/* very wide screens: the heading tape leaves room for the ladders */
+@media(min-aspect-ratio:2/1){html[data-deck=anvil][data-compact] #deck .fly .htape{height:5.5rem}}

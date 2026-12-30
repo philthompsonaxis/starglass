@@ -1,0 +1,24 @@
+{
+  "contact": "starglass.support@proton.me",
+  "repository": "philthompsonaxis/starglass",
+  "notice": 1,
+  "does": [
+    "Turns your extra monitors, touchscreens, phones and tablets into controls and instruments for Star Citizen. Use one or several at once.",
+    "Keeps a logbook of your sessions.",
+    "Sends a command to the game only when you press it."
+  ],
+  "limits": [
+    "It shows only what the game sends. Some readings, such as ammo counts and scan results, are not sent.",
+    "A game patch can change what is sent, and parts of Star Glass can stop working until it is updated."
+  ],
+  "data": [
+    "Reads the game's own telemetry on this PC, once you turn it on in the game and enter its passphrase.",
+    "Keeps your settings, logbook and paired devices on this PC. If you choose to remember the passphrase, it is saved there as plain text.",
+    "Sends nothing to the internet, except to GitHub: one request when you press Check for updates, and the download when you press Update now.",
+    "Other devices on your home network can connect only after you turn that on and give them a code."
+  ],
+  "license": "Star Glass's own code is free software under the GNU General Public License, version 3. It comes with no warranty. The license files are in the folder where Star Glass is installed.",
+  "donate": "https://ko-fi.com/starglass",
+  "donations": "Donations are voluntary and go to Phil Thompson, to develop and maintain Star Glass. Roberts Space Industries neither collects nor endorses them. Donors receive no benefits, and every feature is free for everyone.",
+  "unofficial": "Star Glass is free, unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games."
+}

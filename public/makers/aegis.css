@@ -1,0 +1,56 @@
+/* The Aegis cockpit: a warship's fire control. Eight-sided armour plates, warning lights racked down both sides, and a ring with
+   a plate for every gun in the middle. Teal is the ship, amber is only for weapons. */
+[data-deck=aegis] #deck{--edge:#4d8f86;--sw:#4d8f86;--rule:#3d6d6759;--halo:#0000;--fl:#a6fff1;--knob:#8fb5af;--cell:#0a1c1a;--p1:#0b1e1c;--p2:#061311;--pg:#0000;--hud:#c9efe8;--hudl:#4d8f86;--hudg:#0000;--flag:#14524a99;--flagon:#62f5df;--lampt:#d9f7f1;--c1:#1f8f80;--c2:#62f5df;--plate:#4bbdae;--platel:#9ff2e4;--chip:#12312d;--box:#1b4a44;--box2:#05110f;--ringc:#4d8f86;--tickc:#7fb8af;--val:#8ff5e5;--t1:#1d3a36;--t2:#122724;--f1:#157a6c;--f2:#0e5a50;--ont:#fff;--b:#4d8f86;--hi:#f1fffc;--low:#9fcac2;--org:#86a8a2;
+--g1:repeating-linear-gradient(90deg,#0000 0 .7rem,#041110 .7rem .85rem),linear-gradient(90deg,#2a9385,#8ff5e5);--g2:repeating-linear-gradient(90deg,#0000 0 .7rem,#041110 .7rem .85rem),linear-gradient(90deg,#2a9385,#8ff5e5);
+--gun:#ffa02e;gap:.6rem}
+/* the eight-sided cut; --nip is the size of its corners */
+[data-deck=aegis] #deck :is(.mkey,.mtabs button,.mtitle h2,.mtitle button,.lamp,.mfd){--oct:polygon(var(--nip) 0,calc(100% - var(--nip)) 0,100% var(--nip),100% calc(100% - var(--nip)),calc(100% - var(--nip)) 100%,var(--nip) 100%,0 calc(100% - var(--nip)),0 var(--nip))}[data-deck=aegis] #deck{--nip:.55rem}
+
+/* every plate: --e is its edge and --in its face */
+[data-deck=aegis] #deck :is(.mkey,.mtabs button,.mtitle h2,.mtitle button,.lamp){--e:var(--edge);--in:linear-gradient(#112a27,#0a1c1a);position:relative;isolation:isolate;border:0!important;border-radius:0;box-shadow:none;background:var(--e)!important;clip-path:var(--oct)}
+[data-deck=aegis] #deck :is(.mkey,.mtabs button,.mtitle h2,.mtitle button,.lamp)::before{content:"";position:absolute;inset:1.5px;z-index:-1;background:var(--in);clip-path:var(--oct)}
+[data-deck=aegis] #deck :is(.mkey,.mtabs button,.mtitle button):focus-visible{--e:#fff;outline:0}
+[data-deck=aegis] #deck :is(.mkey.on,.mtabs button[aria-pressed=true]){--e:#62f5df;--in:linear-gradient(#62f5df 0 .2rem,#0000 .2rem),linear-gradient(#157a6c,#0e5a50);color:#fff}
+[data-deck=aegis] #deck .mkey:active,[data-deck=aegis] #deck .mtitle button:active{--in:#62f5df;color:#002620}
+[data-deck=aegis] #deck .mkey:disabled{--e:#2c4a46;--in:#07110f;color:#8ba6a1}
+[data-deck=aegis] #deck .mkey.risk{--e:#ff5c4a}[data-deck=aegis] #deck .mkey.armed{--e:#ffd0c8;--in:repeating-linear-gradient(135deg,#ffd0c8 0 .3rem,#7d1206 .3rem .6rem) 0 0/.45rem 100% no-repeat,repeating-linear-gradient(135deg,#ffd0c8 0 .3rem,#7d1206 .3rem .6rem) 100% 0/.45rem 100% no-repeat,#c3200f;color:#fff}
+
+/* the strip */
+[data-deck=aegis] #deck :is(.hbar,.pair.modes){border-radius:0}[data-deck=aegis] .hbar i{filter:none}
+[data-deck=aegis] #deck .mkey.armed *{color:#fff}
+
+/* the lights stand in a rack on each side of the displays */
+html[data-deck=aegis] #deck{display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr) auto}[data-deck=aegis] #deck>:is(.hud,.dstrip){grid-area:1/1/2/-1}[data-deck=aegis] #deck>.decks{grid-area:2/2/3/3}
+[data-deck=aegis] #deck>.lamprow:not([hidden]){display:contents}[data-deck=aegis] #deck .lamprow .panel{grid-area:2/1/3/2;width:4.5rem;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);gap:.35rem}[data-deck=aegis] #deck .lamprow .panel+.panel{grid-column:3/4}
+html[data-deck=aegis] #deck .lamp{--e:#35635c;--in:linear-gradient(#3c9d8f,#3c9d8f) 50% calc(100% - .7rem)/1.6rem .2rem no-repeat,linear-gradient(#142b28,#0a1917);height:auto;font-size:1.12rem;letter-spacing:.02em}
+html[data-deck=aegis] #deck .lamp.off{--e:#213d39;--in:#06100f}html[data-deck=aegis] #deck .lamp.minor{--e:#fff3b0;--in:#ffd021;color:#1c1300}html[data-deck=aegis] #deck .lamp.major{--e:#ffd0c8;--in:repeating-linear-gradient(135deg,#ffd0c8 0 .35rem,#7d1206 .35rem .7rem) 0 0/100% .4rem no-repeat,#e02a18;color:#fff}
+
+/* displays: slabs with a thick rim */
+[data-deck=aegis] .decks{gap:.8rem;perspective:none}@media(orientation:landscape){[data-deck=aegis]:not([data-compact]) .decks{grid-template-columns:minmax(0,1.04fr) minmax(0,.92fr) minmax(0,1.04fr)}}
+[data-deck=aegis] .mfd,[data-deck=aegis] .mfd:is(.left,.right){--nip:1.6rem;position:relative;isolation:isolate;transform:none;border:0;border-radius:0;box-shadow:none;padding:1.15rem;gap:.6rem;background:linear-gradient(160deg,#5a716b,#263a36 22%,#1a2927 70%,#33483f);clip-path:var(--oct);animation-name:aegis-open}
+[data-deck=aegis] .mfd::before{content:"";position:absolute;inset:.42rem;z-index:-1;clip-path:var(--oct);background:linear-gradient(var(--p1),var(--p2))}[data-deck=aegis] .mfd>*{--nip:.55rem}
+@keyframes aegis-open{from{clip-path:polygon(1.6rem 49%,calc(100% - 1.6rem) 49%,100% 49%,100% 51%,calc(100% - 1.6rem) 51%,1.6rem 51%,0 51%,0 49%)}}
+[data-deck=aegis] .mbody{gap:.55rem}[data-deck=aegis] #deck .mtitle{height:2.9rem;gap:.4rem}[data-deck=aegis]:not([data-compact]) #deck .mtitle{grid-template-columns:3.3rem minmax(0,1fr) 3.3rem}[data-deck=aegis]:not([data-compact]) #deck .pcol{font-size:.92rem}[data-deck=aegis] #deck .mtitle h2{--e:#35635c;--in:linear-gradient(#1d3a36,#122724);letter-spacing:0}[data-deck=aegis]:not([data-compact]) #deck .mtitle h2{font-size:1.16rem!important}html[data-deck=aegis] #deck .mtitle:is([data-level=warning],[data-level=serious],[data-level=critical]) h2::before{background:none}
+
+/* contents */
+[data-deck=aegis] #deck .row{font-size:1.12rem;border-bottom-width:1px}[data-deck=aegis] .switch,[data-deck=aegis] .on>.switch{border-radius:0;box-shadow:none}[data-deck=aegis] .switch{background:#05100f;height:1.6rem}[data-deck=aegis] .switch::after{border-radius:0;top:.14rem;bottom:.14rem;left:.14rem;width:1.35rem;height:auto;background:repeating-linear-gradient(#8fb5af 0 .16rem,#48635e .16rem .3rem)}
+[data-deck=aegis] .on>.switch{background:#62f5df;border-color:#a6fff1}[data-deck=aegis] .on>.switch::after{left:calc(100% - 1.49rem);background:repeating-linear-gradient(#0c3a34 0 .16rem,#18574e .16rem .3rem)}[data-deck=aegis] #deck :is(.row:disabled,.row.none){color:#8ba6a1}
+[data-deck=aegis] #deck .guns h3,[data-deck=aegis] #deck .cms{color:#ffc27a}[data-deck=aegis] #deck .guns .ready b{background:var(--gun);color:#231100}[data-deck=aegis] #deck .guns .wait b{background:none;box-shadow:inset 0 0 0 1.5px var(--gun);color:#ffc27a}[data-deck=aegis] #deck .guns .off b{color:#ff9b8c}[data-deck=aegis] #deck .guns li i{border-radius:0}[data-deck=aegis] #deck .guns li i.in{background:#ffe0b0;box-shadow:inset 0 0 0 .24rem #0a1c1a}
+[data-deck=aegis] #deck .gun{border-color:var(--gun)}[data-deck=aegis] #deck .gun em{border-radius:0;background:var(--gun);color:#231100}[data-deck=aegis] #deck .gun.wait em{background:none;box-shadow:inset 0 0 0 1.5px var(--gun);color:#ffc27a}[data-deck=aegis] #deck .gun.dead{border-color:#ff8a7d}[data-deck=aegis] #deck .gun.dead em{background:none;box-shadow:inset 0 0 0 1.5px #ff8a7d;color:#ff9b8c}
+[data-deck=aegis] .headline{color:#8ff5e5;text-shadow:none;border:solid #4d8f86;border-width:1.5px 0;background:#0d2421}
+[data-deck=aegis] #deck .pcol i{border-radius:0;background:repeating-linear-gradient(0deg,#0a1c1a 0 .7rem,#234a44 .7rem .8rem)}[data-deck=aegis] #deck .pcol.on i{box-shadow:none;border-color:#62f5df;background:repeating-linear-gradient(0deg,#0000 0 .7rem,#06110f .7rem .85rem),linear-gradient(#62f5df,#1f8f80)}
+[data-deck=aegis] #deck .craft path{fill:#1f4a44;stroke:#c9f5ed}[data-deck=aegis] .plate{stroke-width:1.8}
+
+/* the director */
+[data-deck=aegis] .director{grid-template:"m" auto "a" auto "d" minmax(0,1fr) "b" auto/minmax(0,1fr);gap:.5rem;padding:0}[data-deck=aegis] .director .message{grid-area:m;font-weight:700}[data-deck=aegis] #deck .director .compass{grid-area:d}[data-deck=aegis] #deck .director .ckeys{--n:2}[data-deck=aegis] #deck .director .above{grid-area:a}[data-deck=aegis] #deck .director .below{grid-area:b}
+[data-deck=aegis] .gtrack{fill:#0a1917;stroke:#35635c;stroke-width:1.2}[data-deck=aegis] .gplate{fill:#0d1f1c;stroke:#5a716b;stroke-width:1.2}[data-deck=aegis] .gplate.ready{fill:#6b3f0b;stroke:var(--gun);stroke-width:1.6}[data-deck=aegis] .gplate.wait{fill:url(#aegis-wait);stroke:var(--gun)}[data-deck=aegis] .gplate.off{stroke:#ff8a7d;stroke-dasharray:4 3}
+[data-deck=aegis] .gstripe{fill:#a35f0e}[data-deck=aegis] .gbar{fill:var(--gun)}[data-deck=aegis] .gbar.off{fill:#7d6a5a}[data-deck=aegis] .gnum{fill:#1a0f02;stroke:var(--gun);stroke-width:.8}[data-deck=aegis] .gnum.off{stroke:#ff8a7d}[data-deck=aegis] #deck .gtext{font:700 12px var(--font);text-anchor:middle;fill:#ffc27a}[data-deck=aegis] #deck .gtext.off{fill:#ffb0a5}[data-deck=aegis] .gcross{stroke:#ff8a7d;stroke-width:1.8}
+[data-deck=aegis] #deck .director .ring{fill:#04100ecc;stroke-width:1}[data-deck=aegis] #deck .director .spd{font-size:36px}[data-deck=aegis] #deck .director .unit{font-size:10px;fill:#9fcac2}[data-deck=aegis] #deck .director .hdg{font-size:13px}[data-deck=aegis] #deck .director .alt{font-size:10.5px;text-transform:uppercase}[data-deck=aegis] #deck .director .gcount{font-size:10.5px;fill:#ffc27a}[data-deck=aegis] #deck .director .deg.main{font-size:11px}[data-deck=aegis] #deck .director .mark{fill:#62f5df}
+[data-deck=aegis] .gunmount{position:relative;flex:1;width:100%;min-height:0}[data-deck=aegis] .gring{position:absolute;inset:0;width:100%;height:100%}[data-deck=aegis] #deck .gunmount :is(.sdial,.dpic){position:absolute;inset:17% 14%;width:72%;height:66%}[data-deck=aegis] #deck .gunmount .sdial{inset:18% 12% 14%;width:76%;height:68%}
+[data-deck=aegis] .gunmount.unarmed .gring{opacity:.5}
+
+/* tall screens: the lights lie in a row again */
+@media(orientation:portrait){html[data-deck=aegis] #deck{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}[data-deck=aegis] #deck>.lamprow:not([hidden]){grid-area:2/1/3/2;display:grid;gap:.3rem;padding:0}[data-deck=aegis] #deck .lamprow .panel,[data-deck=aegis] #deck .lamprow .panel+.panel{grid-area:auto;width:auto;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3rem}html[data-deck=aegis] #deck .lamp{height:2.4rem;font-size:.98rem;--nip:.4rem}html[data-deck=aegis] #deck .lamp:not(.off,.minor,.major){--in:linear-gradient(#3c9d8f,#3c9d8f) 50% calc(100% - .2rem)/1.6rem .16rem no-repeat,linear-gradient(#142b28,#0a1917)}[data-deck=aegis] #deck>.decks{grid-area:3/1/4/2}
+[data-deck=aegis]:not([data-compact]) #deck .guns+.mkeys{grid-auto-rows:2.9rem}[data-deck=aegis] #deck .decks .director{grid-template:"m m" auto "d a" minmax(0,1fr) "d b" minmax(0,1fr)/minmax(0,1.3fr) minmax(0,1fr);gap:.4rem .8rem}[data-deck=aegis] #deck .director .ckeys{--n:1;height:100%}[data-deck=aegis] #deck .gunmount{grid-area:d;height:100%}[data-deck=aegis] #deck .gunmount :is(.sdial,.dpic){height:66%}[data-deck=aegis] .mfd,[data-deck=aegis] .mfd:is(.left,.right){padding:.9rem;--nip:1.1rem}[data-deck=aegis] .mfd>*{--nip:.55rem}}
+html[data-deck=aegis][data-compact] #deck{grid-template:minmax(0,1fr)/minmax(0,1fr)}[data-deck=aegis][data-compact] #deck>.decks{grid-area:1/1/2/2}[data-deck=aegis][data-compact] #deck>:is(.hud,.dstrip,.lamprow,.lamprow:not([hidden])){display:none}
+@media(orientation:portrait){html[data-deck=aegis]:not([data-compact]) #deck .decks>.dmid .sdial :is(.deg,.unit){font-size:13.6px}html[data-deck=aegis]:not([data-compact]) #deck .dmid .gtext{font-size:14px}}

@@ -1,0 +1,12 @@
+/* The "Checklists" page. The piece itself is in checklists.css. */
+.cl-page{max-width:84rem}.cl-side .ui-rows>li{flex-wrap:nowrap;gap:4px 8px;padding:4px 10px}.cl-open{flex:1;min-width:0;padding:8px;text-align:left;background:none;border:1px solid transparent}.cl-open span{overflow-wrap:anywhere}.cl-open[aria-current=true]{background:var(--ui-raise);box-shadow:inset 3px 0 var(--ui-pick)}
+.cl-side .ui-chip{flex:none}.cl-side>.ui-rows+header{border-top:1px solid var(--ui-line)}.cl-hint{margin:0;color:var(--ui-dim);font-size:.9rem}.cl-side .cl-hint{padding:14px 16px}
+.cl-grip{flex:none;display:grid;place-items:center;width:28px;min-height:38px;color:var(--ui-dim);cursor:grab;touch-action:none;user-select:none}.cl-row.moving{background:var(--ui-raise);outline:1px solid var(--ui-pick)}.moving .cl-grip{cursor:grabbing}.cl-arrow{padding:4px 8px}
+.cl-body{display:grid;gap:16px}.cl-body>button{justify-self:start}.cl-fields{display:flex;flex-wrap:wrap;gap:12px}.cl-field{display:grid;gap:4px;flex:1 1 14rem}.cl-field span{color:var(--ui-dim);font-size:.88rem}
+.cl-items{margin:0;padding:0;list-style:none;border-top:1px solid var(--ui-line)}
+.cl-item{display:grid;grid-template:"g t t t" auto "g w l s" auto/28px minmax(0,1.4fr) auto minmax(0,1fr);gap:6px 8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ui-line)}.cl-item .cl-grip{grid-area:g}.cl-text{grid-area:t;width:100%;min-width:0}.cl-when{grid-area:w;width:100%;min-width:0}.cl-level{grid-area:l;display:flex;gap:6px;align-items:center}.cl-level .ui-field{width:5.2rem}.cl-level span{color:var(--ui-dim)}
+.cl-steps{display:flex;justify-content:flex-end;grid-area:s}.cl-state{grid-column:2/-1;color:var(--ui-dim);font-size:.88rem}.cl-state:empty{display:none}
+.cl-see{display:grid;gap:10px;border-top:1px solid var(--ui-line);padding-top:16px}.cl-see h3{margin:0 auto 0 0;font-size:1rem;font-weight:600}
+.cl-demo{--accent:var(--ui-pick);--on-accent:#fff;--line:#7f8a94;--ink:var(--ui-ink);--dim:var(--ui-dim);display:flex;width:min(100%,32rem);height:24rem;padding:10px;background:#0b0e12;border:1px solid var(--ui-line);border-radius:var(--ui-radius);font-size:14px}.cl-demo[data-size=compact]{height:13rem}.cl-demo .ck{font-size:1rem}.cl-demo .ck-again{min-height:40px;padding:2px 10px}.cl-demo .ck button{min-height:0}
+.ui-toast.bad{border-color:var(--ui-bad)}
+@media(max-width:720px){.cl-item{grid-template:"g t t" auto "g w l" auto "g s s" auto/28px minmax(0,1fr) auto}.cl-steps{justify-content:flex-start}.cl-grip{min-height:44px}}

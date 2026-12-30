@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#000000">
+<title>Star Glass screen</title>
+<link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/touch-icon.png"><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/screen.css"><link rel="stylesheet" href="/deck.css"><link rel="stylesheet" href="/compact.css"><link rel="stylesheet" href="/single.css" id="after-maker"><link rel="stylesheet" href="/surround.css">
+<link rel="stylesheet" href="/mobi.css"><link rel="stylesheet" href="/compass.css"><link rel="stylesheet" href="/status.css"><link rel="stylesheet" href="/panels.css"><link rel="stylesheet" href="/jobs.css"><link rel="stylesheet" href="/drive.css"><link rel="stylesheet" href="/board.css"><link rel="stylesheet" href="/checklists.css"><link rel="stylesheet" href="/living.css"><link rel="stylesheet" href="/setup.css"><link rel="stylesheet" href="/screen-menu.css">
+</head>
+<body>
+<div id="backart" aria-hidden="true"></div><div id="surround" aria-hidden="true"></div>
+<header><div id="lamps-a" class="lamps"></div><p id="banner" role="status"></p><div id="lamps-b" class="lamps"></div><button id="menu" aria-label="Menu" aria-expanded="false">☰</button></header>
+<main><div class="halo"><i></i></div><div class="glass"><canvas id="scene" aria-hidden="true"></canvas><div id="instruments"></div><p id="off"></p><div class="pager"><button id="prev" class="small" aria-label="Previous page">‹</button><h1 id="title"></h1><button id="next" class="small" aria-label="Next page">›</button></div></div></main>
+<aside id="keys"></aside>
+<div id="deck" hidden></div>
+<footer><nav id="tabs" aria-label="Pages"></nav>
+<button id="pin" hidden></button><button id="setup" class="small" hidden>Set up this screen</button><button id="edit" class="small" hidden>Edit gauges</button><button id="own" class="small" hidden>Make my own view</button><button id="vehicle" class="small" hidden></button>
+<select id="theme" aria-label="Theme"></select><button id="motion" class="small">Motion</button><button id="sound" class="small">Sound</button><button id="full" class="small" aria-label="Full screen">Full</button><button id="home" class="small" hidden>Screens</button></footer>
+<p id="demo" role="note" hidden>Demo</p>
+<div id="screen-panel" role="dialog" aria-modal="true" aria-label="Screen options" hidden></div>
+<div id="vignette"></div><div id="boot" aria-hidden="true"><strong></strong><i></i><span></span></div>
+<script type="module" src="/screen.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+// Line icons for the buttons and readings, drawn for this app on a 24 by 24 grid.
+const NS = 'http://www.w3.org/2000/svg';
+const ICON = {
+  Health: 'M12 20C4 14 3 10 3 8a4.5 4.5 0 0 1 9-1a4.5 4.5 0 0 1 9 1c0 2-1 6-9 12z',
+  Oxygen: 'M9 7h6v11a3 3 0 0 1-6 0zM10.5 7V4h3v3M7 4h10',
+  Food: 'M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 10v11M17 21V3c-3 1-4 5-4 9h4',
+  Water: 'M12 3C8 9 6 12 6 15a6 6 0 0 0 12 0c0-3-2-6-6-12z',
+  mobiglas: 'M8 5h8v14H8zM8 9H4v6h4M16 9h4v6h-4M10.5 9h3M10.5 12h3',
+  v_starmap: 'M12 12h.01M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14M3 15c4 3 14-1 18-6',
+  toggleEquipHelmet: 'M5 19v-7a7 7 0 0 1 14 0v7h-4l-1-3h-4l-1 3zM8 10h8v3H8z',
+  toggle_flashlight: 'M3 10h7l3-2v8l-3-2H3zM16 12h5M16 8l3-2M16 16l3 2',
+  visor_wipe: 'M4 8h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM8 15l5-5M12 15l3-3',
+  v_master_mode_set_scm: 'M12 3v5M12 16v5M3 12h5M16 12h5M12 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12',
+  v_master_mode_set_nav: 'M12 2L15 12L12 22L9 12ZM2 12h5M17 12h5',
+  v_toggle_landing_system: 'M12 3v8M7 7h10M12 11L7 17M12 11L17 17M4.5 17h5v4h-5zM14.5 17h5v4h-5z',
+  v_vtol_toggle: 'M4 6h16M8 6v4h8V6M9 14v4M15 14v4M6.5 16L9 19L11.5 16M12.5 16L15 19L17.5 16',
+  v_lights: 'M11 5a7 7 0 1 0 0 14zM15 7l6-2M15.5 12H22M15 17l6 2',
+  v_ifcs_vector_decoupling_toggle: 'M10 8H7a4 4 0 0 0 0 8h3M14 8h3a4 4 0 0 1 0 8h-3M8.5 12h7',
+  v_ifcs_throttle_swap_mode: 'M4 18a9 9 0 1 1 16 0M12 15L16.5 8.5M12 15h.01',
+  v_power_toggle_shields: 'M12 3L20 6V12C20 17 16 20 12 21C8 20 4 17 4 12V6Z',
+  v_toggle_all_doors: 'M5 21V3H15V21M3 21H21M12 12H12.01M15 6H19V21',
+  v_toggle_all_doorlocks: 'M5 11H19V21H5ZM8 11V7A4 4 0 0 1 16 7V11M12 15V17',
+  v_power_toggle_thrusters: 'M8 3H16L18 11H6ZM9 14L8 20M12 14V22M15 14L16 20',
+  v_power_toggle_weapons: 'M3 9H17V13H3ZM17 10H22M6 13V18H10V13',
+  v_light_amplification_toggle: 'M2 12C6 6 18 6 22 12C18 18 6 18 2 12ZM12 9a3 3 0 1 0 .01 0',
+  v_ifcs_speed_limiter_toggle: 'M4 18a9 9 0 1 1 16 0M12 15L8 8M17 4L21 8M21 4L17 8',
+  v_emergency_exit: 'M14 4H5V20H14M10 12H21M17 8L21 12L17 16',
+  v_flightready: 'M4 12L10 18L20 6',
+  v_power_set_on: 'M12 3V12M7 6A8 8 0 1 0 17 6',
+  v_power_set_off: 'M7 7L17 17M17 7L7 17',
+  v_set_guns_mode: 'M12 3v5M12 16v5M3 12h5M16 12h5M12 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12',
+  v_weapon_gimbals_state_toggle: 'M12 12h.01M4 8V4H8M16 4H20V8M20 16V20H16M8 20H4V16',
+  v_weapon_staggered_fire_toggle: 'M4 7H12M8 12H16M12 17H20',
+  v_weapon_pip_prec_line_toggle: 'M4 20L20 4M4 20h5M4 20v-5',
+  v_weapon_pip_toggle_lead_lag: 'M7 12a3 3 0 1 0 .01 0M17 9a3 3 0 1 0 .01 0M10 11L14 10',
+  v_set_quantum_mode: 'M12 4a8 8 0 1 0 8 8M12 8a4 4 0 1 0 4 4M12 12L20 4',
+  v_toggle_qdrive_engagement: 'M4 5L11 12L4 19M12 5L19 12L12 19',
+  v_atc_request: 'M12 11v10M8 21h8M8.5 14a5 5 0 1 1 7 0M5.5 17a9 9 0 1 1 13 0',
+  v_set_scan_mode: 'M4 8V4H8M16 4H20V8M20 16V20H16M8 20H4V16M4 12H20',
+  v_set_flight_mode: 'M12 3L14.5 13L20 17V19L12 17L4 19V17L9.5 13Z',
+  v_invoke_ping: 'M12 12h.01M12 8a4 4 0 1 0 .01 0M12 3a9 9 0 1 0 .01 0',
+  charged: 'M12 3a9 9 0 1 0 .01 0M13 6L8 13H12L11 18L16 11H12Z',
+  v_dec_scan_focus_level: 'M10 4a6 6 0 1 0 .01 0M14.5 14.5L20 20M7 10H13',
+  v_inc_scan_focus_level: 'M10 4a6 6 0 1 0 .01 0M14.5 14.5L20 20M7 10H13M10 7V13',
+  v_set_mining_mode: 'M4 14L8 6L15 4L20 10L18 18L9 20ZM8 6L12 12L20 10M12 12L9 20',
+  v_toggle_mining_laser_type: 'M3 12H10M10 8V16M10 12H21M17 8L21 12L17 16',
+  v_mining_use_consumable1: 'M5 5H19V19H5ZM12 8V16',
+  v_mining_use_consumable2: 'M5 5H19V19H5ZM10 8V16M14 8V16',
+  v_mining_use_consumable3: 'M5 5H19V19H5ZM8.5 8V16M12 8V16M15.5 8V16',
+  v_mining_use_permanent_modifier: 'M12 3L20 7.5V16.5L12 21L4 16.5V7.5ZM12 9a3 3 0 1 0 .01 0',
+  v_jettison_volatile_cargo: 'M5 13V20H19V13M12 15V3M8 7L12 3L16 7',
+  v_set_salvage_mode: 'M4 20L12 12M9 5L19 15M12 4L20 12M8 8L16 16',
+  v_salvage_toggle_gimbal_mode: 'M12 12h.01M4 8V4H8M16 4H20V8M20 16V20H16M8 20H4V16',
+  v_salvage_reset_gimbal: 'M5 12a7 7 0 1 0 2-5M7 3V7H11',
+  v_salvage_cycle_modifiers_focused: 'M4 7H20M4 12H20M4 17H20M9 5V9M15 10V14M8 15V19',
+  emote_wave: 'M8 12V6.5a1.4 1.4 0 0 1 2.8 0V11V4.5a1.4 1.4 0 0 1 2.8 0V11V6a1.4 1.4 0 0 1 2.8 0v8a6 6 0 0 1-6 6c-3 0-4-2-6.4-6a1.4 1.4 0 0 1 2.4-1.5z',
+};
+/** Named after the game action it presses, or the reading it sits beside. */
+export const hasIcon = (name) => Object.hasOwn(ICON, name);
+export function icon(name) {
+  const s = document.createElementNS(NS, 'svg'); const p = document.createElementNS(NS, 'path');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ico'); s.setAttribute('aria-hidden', 'true');
+  p.setAttribute('d', ICON[name]); s.append(p);
+  return s;
+}

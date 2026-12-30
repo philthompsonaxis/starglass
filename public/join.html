@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121311">
+<title>Connect this device - Star Glass</title>
+<link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/touch-icon.png"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="device">
+  <img class="logo" src="/logo.webp" alt="Star Glass" width="1600" height="534">
+  <h1>Connect this device</h1>
+  <ol>
+    <li>On the gaming PC, open Star Glass and go to Touch screens.</li>
+    <li>Press Add a device.</li>
+    <li>Scan the picture with this device's camera, or type the code here.</li>
+  </ol>
+  <form id="join">
+    <label for="code">Code</label>
+    <input type="text" id="code" placeholder="ABCD-2345" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="12" aria-describedby="msg">
+    <button>Connect</button>
+    <p id="msg" role="alert"></p>
+  </form>
+</main>
+<script type="module" src="/join.js"></script>
+</body>
+</html>

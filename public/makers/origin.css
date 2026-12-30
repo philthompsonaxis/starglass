@@ -1,0 +1,19 @@
+/* The Origin cockpit: thin blue lines, slanted tabs, blue title bars and two beams of light rising from the dash. */
+[data-deck=origin] #deck{--edge:#3f7fd0;--sw:#4a7fc4;--rule:#234a80;--halo:#3a86ff90;--fl:#a5cdff;--knob:#5d8fce;--cell:#071631cc;--p1:#040a16e8;--p2:#050d1ee6;--pg:#0c2a5c50;--hud:#a9dcff;--hudl:#9fd6ff;--hudg:#2b8cff;--flag:#2f7bff40;--flagon:#d9f0ff;--lampt:#6db6ff;--c1:#2559c4;--c2:#5fb0ff;--plate:#3f8fff;--platel:#7fbaff;--chip:#122c5c;--box:#173d86;--box2:#0a1c40;--ringc:#5a7fe0;--tickc:#7fa6ff;--val:#a9d6ff;--t1:#2f66d8;--t2:#1d459f;--f1:#3f7ff5;--f2:#2350bb;--ont:#fff;--g1:linear-gradient(90deg,#54e08a,#3f9bff 35%,#3f9bff 68%,#ff4b3a);--g2:linear-gradient(90deg,#ff4b3a,#3fd6ff 28%,#8fe9ff);--b:#4aa3ff;--hi:#e9f4ff;--low:#8fb4dd;--org:#d98a5c}
+
+/* dash */
+[data-deck=origin] #deck .dash{background:radial-gradient(ellipse 13% 17% at 50% 60%,#ffd9c0c0,#e0785a70 45%,transparent),radial-gradient(ellipse 30% 40% at 50% 68%,#a3231f,#5a1212 55%,transparent 78%),linear-gradient(#0a0f13,#07090d 14%,#040507 40%,#020304);background-size:100% 100%}
+[data-deck=origin] .trim{fill:none;stroke:#c6cbe0;stroke-width:3}[data-deck=origin] .trim.soft{stroke:#8f9ad6;stroke-width:12;opacity:.25;filter:blur(6px)}[data-deck=origin] .seam{fill:none;stroke:#7c879c;stroke-width:1.5;opacity:.28}
+[data-deck=origin] #deck .beam{position:absolute;bottom:0;width:34%;height:88%;background:linear-gradient(0deg,#3f8dff66,#2f7bff1c 55%,transparent);clip-path:polygon(47% 100%,53% 100%,100% 0,0 0);filter:blur(5px);animation:beam 5s ease-in-out infinite alternate}[data-deck=origin] #deck .beam.a{left:1%}[data-deck=origin] #deck .beam.b{right:1%}
+
+/* displays: lines and tabs lean, and the two displays turn towards you */
+[data-deck=origin] .mfd{border:0;border-radius:0}
+@media(orientation:landscape){[data-deck=origin]:not([data-compact]) .mfd.left{transform:rotateY(5deg)}[data-deck=origin]:not([data-compact]) .mfd.right{transform:rotateY(-5deg)}}
+[data-deck=origin] .mtitle :is(h2,button){transform:skewX(-8deg)}[data-deck=origin] .mtabs button{transform:skewX(-14deg)}[data-deck=origin] #deck :is(.mtabs,.row,.guns li){font-style:italic}
+[data-deck=origin] .on>.switch::after{background:#fff}[data-deck=origin] #deck .guns li i.in{background:#dcecff;box-shadow:inset 0 0 0 .22rem #071631,0 0 .6rem #4aa3ff}
+[data-deck=origin] #deck .craft path{fill:#8fb8e833;stroke:#e6f2ff}
+[data-deck=origin] .amber{display:block;background:#ffa45c;box-shadow:0 0 1rem #ff7a1f}[data-deck=origin] [data-level=critical] .amber{background:#ff3b2a;box-shadow:0 0 1.6rem #ff1e0a}
+
+/* tall screens */
+@media(orientation:portrait){[data-deck=origin] #deck .dash{background:radial-gradient(ellipse 34% 9% at 50% 24%,#ffd9c0a0,#e0785a60 45%,transparent),radial-gradient(ellipse 75% 22% at 50% 25%,#8c1f1c,#4a0f10 55%,transparent 75%),linear-gradient(#0a0f13,#040507 40%,#020304)}[data-deck=origin] #deck .dash svg{height:62%}[data-deck=origin] #deck .beam{height:50%}}
+html[data-only][data-deck=origin] #deck :is(.mtitle,.mtabs){padding-inline:.35rem}

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.zip
+*-preview.png
+
+# Personal: settings, the telemetry passphrase and the logbook
+data/
+config.json
+logbook.json
+.env*
+
+# Your own dash pictures and voice clips
+public/art/
+public/voice/

@@ -1,0 +1,88 @@
+/* Every full cockpit (deck.js) before its maker's own sheet: a quiet look made of the maker's colours.
+   A maker changes these values, and the placement, in makers/<name>.css. See docs/COCKPITS.md. */
+#deck{--edge:var(--line);--sw:var(--line);--rule:color-mix(in srgb,var(--line) 35%,transparent);--halo:color-mix(in srgb,var(--glow) 40%,transparent);--fl:var(--ink);--knob:var(--dim);--cell:color-mix(in srgb,var(--glass) 88%,var(--line));--p1:var(--glass);--p2:var(--glass);--pg:color-mix(in srgb,var(--glow) 14%,transparent);--b:var(--line);--hi:var(--ink);--low:var(--dim);--val:var(--accent);--t1:color-mix(in srgb,var(--glass) 60%,var(--line));--t2:color-mix(in srgb,var(--glass) 78%,var(--line));--f1:var(--accent);--f2:var(--accent);--ont:var(--on-accent);--c1:var(--glow);--c2:var(--accent);--plate:var(--line);--platel:var(--accent);--chip:color-mix(in srgb,var(--glass) 75%,var(--line));--box:color-mix(in srgb,var(--glass) 65%,var(--line));--box2:var(--glass);--ringc:var(--line);--tickc:var(--line);--hud:var(--ink);--hudl:var(--line);--hudg:var(--glow);--flag:color-mix(in srgb,var(--glow) 26%,transparent);--flagon:var(--accent);--lampt:var(--ink);--org:var(--dim);--g1:linear-gradient(90deg,var(--line),var(--accent));--g2:linear-gradient(90deg,var(--glow),var(--accent));grid-area:1/1/-1/-1;min-height:0;min-width:0;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);gap:.7rem;color:var(--hi)}
+/* the sign for a value the game did not send */
+#deck{--hatch:repeating-linear-gradient(135deg,color-mix(in srgb,var(--low) 50%,transparent) 0 1px,transparent 1px .4rem)}
+html[data-deck][data-rail] body{grid-template:"deck" minmax(0,1fr) "foot" auto/minmax(0,1fr);background:#030406;gap:.6rem}[data-deck] #deck{grid-area:deck}
+[data-deck] :is(header,main,aside){display:none}
+[data-deck] footer{position:relative}[data-deck] #vignette{z-index:3}
+#deck h2,#deck h3{font:inherit}#deck button{background:none;border:0}
+
+/* dash */
+#deck .dash{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--glow) 22%,transparent),transparent 70%),var(--bg)}
+#deck .dash::after{content:"";position:absolute;inset:0;opacity:.35;background:repeating-linear-gradient(45deg,#fff1 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,#0006 0 1px,transparent 1px 4px)}
+#deck .dash svg{position:absolute;inset:0;width:100%;height:100%}
+@keyframes beam{from{opacity:.55}to{opacity:.95}} /* a slow glow, for lights in a dash */
+[data-motion=off] #deck *{animation:none!important;transition:none!important}
+
+/* HUD strip */
+.hud{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto minmax(0,1fr) auto auto;gap:1rem;align-items:center;padding:.3rem .6rem;font-weight:600;color:var(--hud);text-shadow:0 0 .5rem var(--hudg)}
+.flags{display:grid;gap:.12rem;font-size:1rem}.flags span{padding:.05rem .8rem .05rem .35rem;position:relative;opacity:.6}.flags span::after{content:"";position:absolute;right:.2rem;top:18%;bottom:18%;width:.28rem;border:1px solid}.flags .unsent{opacity:.35}.flags .unsent::after{content:none}.flags .on{opacity:1;background:var(--flag)}.flags .on::after{background:var(--flagon);box-shadow:0 0 .5rem var(--b)}
+.pair{display:grid;gap:.1rem;white-space:nowrap}#deck .pair.big{font-size:1.45rem;min-width:6.3rem;border-left:2px solid var(--hudl);padding-left:.6rem}.pair.right{border-left:0;border-right:2px solid var(--hudl);padding:0 .6rem 0 0;text-align:right}.pair.modes{border:2px solid;border-radius:.3rem;padding:.2rem .5rem;text-align:center}.pair.cm{font-size:1rem;border-left:2px solid;padding-left:.5rem}
+.hbar{position:relative;height:2.7rem;border:solid var(--hudl);border-width:0 2px;border-radius:.4rem;padding:.55rem .5rem}.hbar::before{content:"";position:absolute;inset:.55rem .5rem 1rem;opacity:.28;background:var(--fill)}.hbar{--fill:repeating-linear-gradient(115deg,transparent 0 .16rem,#000 .16rem .3rem),var(--g1)}#deck .hbar.boost{--fill:repeating-linear-gradient(115deg,transparent 0 .16rem,#000 .16rem .3rem),var(--g2)}
+.hbar i{position:absolute;inset:.55rem .5rem 1rem;background:var(--fill);clip-path:inset(0 calc(100% - var(--v,0)*100%) 0 0);filter:drop-shadow(0 0 .3rem #4aa3ff)}.hbar small{position:absolute;right:.5rem;bottom:0;font-size:.85rem;color:var(--hud)}
+
+/* low levels stand out in every cockpit: yellow, then a red plate. Nothing sent is an empty frame, not an empty tank */
+#deck .pair [data-level=warn]{color:#ffd24a}#deck .pair [data-level=crit]{justify-self:start;background:#c3200f;color:#fff;padding:0 .35rem;border-radius:.15rem;text-shadow:none}#deck .pair.right [data-level=crit]{justify-self:end}
+#deck .hbar[data-level=warn]{--g1:linear-gradient(90deg,#b07800,#ffc21a);--g2:var(--g1)}#deck .hbar[data-level=crit]{--g1:linear-gradient(90deg,#c3200f,#ff5c4a);--g2:var(--g1)}#deck .hbar[data-level=crit] small{color:#ff9d92;font-weight:700}#deck .hbar.unsent :is(i,small){visibility:hidden}#deck .hbar.unsent::before{background:var(--hatch);opacity:.6}
+
+/* three columns */
+.decks{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.86fr) minmax(0,1.12fr);gap:1rem;min-height:0;perspective:110rem}#deck .decks.dim>*{opacity:.35}
+.mfd{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:.7rem;padding:.9rem;background:linear-gradient(var(--p1),var(--p2));box-shadow:inset 0 0 3rem var(--pg);border:1.5px solid var(--line);border-radius:.6rem;animation:project .5s ease-out both}@keyframes project{from{opacity:0;clip-path:inset(48% 0)}to{clip-path:inset(0)}}
+.mbody{min-height:0;display:flex;flex-direction:column;gap:.7rem;font-size:1.2rem}
+.mtitle{display:grid;grid-template-columns:4.4rem minmax(0,1fr) 4.4rem;gap:.5rem;align-items:stretch;height:3.2rem}.mtitle h2{display:grid;place-items:center;background:linear-gradient(var(--t1),var(--t2));font-size:1.4rem!important;font-weight:700!important;box-shadow:0 0 1rem var(--halo);white-space:nowrap}.mtitle button{border:1.5px solid var(--b)!important;border-radius:.25rem;font-size:1.8rem;background:var(--cell)!important;padding-bottom:.25rem}.mtitle button:active{background:var(--b)!important}
+
+/* configuration list */
+.mtabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.5rem}.mtabs button{height:2.9rem;border:1.5px solid var(--edge)!important;border-radius:.2rem}.mtabs button[aria-pressed=true]{color:var(--ont);background:linear-gradient(var(--f1),var(--f2))!important;border-color:var(--fl)!important;box-shadow:0 0 1rem var(--halo)}
+#deck .rows{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--b) #0a1a38;padding-right:.5rem}.rowlist{display:grid;grid-auto-rows:minmax(3.1rem,1fr);min-height:100%}
+#deck .row{display:grid;grid-template-columns:minmax(0,1fr) auto 3.4rem;gap:.7rem;align-items:center;text-align:left;border-bottom:1.5px solid var(--rule);padding:0 .4rem 0 .6rem;width:100%}#deck .row:active{background:#2f6fff40!important}#deck .row small{font-size:.9rem;color:var(--low)}
+.switch{position:relative;height:1.55rem;border:1.5px solid var(--sw);border-radius:1rem;background:var(--cell)}.switch::after{content:"";position:absolute;top:.17rem;left:.2rem;width:1rem;height:1rem;border-radius:50%;background:var(--knob);transition:left .15s}.on>.switch{background:var(--f1);border-color:var(--fl);box-shadow:0 0 .8rem var(--halo)}.on>.switch::after{left:calc(100% - 1.2rem);background:var(--on-accent)}.fixed .switch{border-style:dashed;opacity:.75}#deck .row.unsent .switch{background:var(--hatch);box-shadow:none}#deck .row.unsent .switch::after{content:none}#deck :is(.row:disabled,.row.none){color:#93a5bb}#deck .row:is(:disabled,.none) .switch{opacity:.3}
+
+/* keys */
+.mkeys{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));grid-auto-rows:minmax(2.9rem,1fr);gap:.5rem;flex:0 1 auto}#deck .lines+.mkeys,.headline+.mkeys,.mbody>.mkeys:only-child{flex:1}
+#deck .mkey{display:grid;align-content:center;justify-items:center;gap:.1rem;border:1.5px solid var(--edge);border-radius:.3rem;background:var(--cell);padding:.2rem;line-height:1.05;text-align:center}.mkey small{font-size:.88rem;color:var(--low)}.mkey small:empty{display:none}
+#deck .mkey.on{color:var(--ont);background:linear-gradient(var(--f1),var(--f2));border-color:var(--fl);box-shadow:0 0 1rem var(--halo)}.mkey.on small{color:var(--ont)}#deck .mkey.unsent span{opacity:.75}#deck .mkey:active{background:#9fd0ff;color:#04142c}#deck .risk{border-color:#ff5c4a}#deck .armed{background:#c3200f!important;border-color:#ffb0a5}#deck .armed small{color:#fff}#deck .mkey:disabled{border-color:#2d4a70;color:#93a5bb;background:#060d1a}
+
+/* power */
+#deck .power{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:.8rem}#deck .pstat .line{font-size:1.05rem;gap:.3rem;padding:.4rem 0}#deck .pstat .line b{overflow-wrap:normal}#deck .pstat .line span{font-size:.98rem}.pstat{display:grid;align-content:space-evenly}.pcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;min-height:0}
+#deck .pcol{display:grid;grid-template-rows:minmax(0,1fr) auto 1.2rem;gap:.35rem;justify-items:center;font-size:1rem;letter-spacing:0;padding:.2rem 0 .3rem;line-height:1.15}.pcol i{width:62%;border:1.5px solid var(--edge);border-radius:.2rem;background:linear-gradient(0deg,#5a6b80 0 9%,transparent 9%);opacity:.8}.pcol.on i{background:linear-gradient(#dff1ff 0 3%,var(--c2) 3%,var(--c1));box-shadow:0 0 1.2rem var(--halo);opacity:1}#deck .pcol.unsent i{background:var(--hatch)!important;box-shadow:none!important}.pcol small{font-size:.95rem;color:var(--low)}.pcol.on small{color:#fff}
+#deck .lines{display:grid;gap:.1rem;flex:none}#deck .line{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.8rem;align-items:baseline;border-bottom:1px solid var(--rule);padding:.5rem .2rem}#deck .line span{color:var(--low);font-size:1.05rem}#deck .line b{text-align:right;font-weight:600;overflow-wrap:anywhere}#deck .line.off b{color:#ff9b6b}
+.headline{flex:0 1 5rem;display:grid;place-items:center;text-align:center;font-size:1.9rem!important;font-weight:700!important;text-shadow:0 0 1rem var(--b)}
+.mbars{display:grid;gap:.7rem;flex:none}.mbar{display:grid;grid-template-columns:7.4rem minmax(0,1fr) 3.6rem;gap:.7rem;align-items:center}.mbar span{color:var(--low)}.mbar b{text-align:right}.mbar i{height:1rem;border:1px solid var(--edge);background:linear-gradient(90deg,var(--c1),var(--c2)) no-repeat 0/calc(var(--v,0)*100%) 100%}.mbar.warn i{background-image:linear-gradient(90deg,#b07800,#ffc21a)}
+
+/* weapons */
+#deck .guns{flex:1;min-height:0;display:flex;flex-direction:column;gap:.5rem}#deck .guns h3{text-align:center;font-size:1.35rem!important}#deck .guns ul{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y}#deck .guns li{display:grid;grid-template-columns:minmax(0,1fr) 6.2rem 1.7rem;gap:.7rem;align-items:center;min-height:3rem;border-bottom:1.5px solid var(--rule);padding:0 .3rem}#deck .guns li b{font-style:normal;background:var(--chip);text-align:center;padding:.35rem 0;font-weight:600}#deck .guns li i{width:1.6rem;height:1.6rem;border:2px solid var(--edge);border-radius:.4rem}#deck .guns li i.in{background:var(--accent);box-shadow:inset 0 0 0 .22rem var(--glass)}#deck .guns .wait b{color:#ffd24a}#deck .guns .off b{color:#ff9b6b}#deck .cms{text-align:center;white-space:pre;color:var(--hud);font-size:1.3rem}
+
+/* self status */
+.self{flex:1;min-height:0;display:grid;grid-template:"h p" minmax(0,1fr) "f f" auto/5.4rem minmax(0,1fr);gap:.6rem}.self svg{grid-area:p;width:100%;height:100%;min-height:0}.facts{grid-area:f;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}#deck .facts .line{grid-template-columns:1fr;gap:.1rem;border-bottom:0;padding:.2rem 0}#deck .facts .line b{text-align:left}
+.hullbox{grid-area:h;align-self:start;display:grid;text-align:center;background:var(--box);font-size:1rem}.hullbox b{font-size:2.3rem;background:var(--box2);line-height:1.25}.hullbox small{padding:.15rem}[data-hull=warn] .hullbox b{color:#ffd24a}[data-hull=crit] .hullbox b{color:#ff7a6a}
+.plate{fill:var(--plate);fill-opacity:calc(.06 + var(--v,0)*.42);stroke:var(--platel);stroke-width:1.4}.plate.warn{fill:#ffc21a;stroke:#ffd766}.plate.crit{fill:#ff3b2a;fill-opacity:.35;stroke:#ff8a7d}.plate.none{fill-opacity:.03;stroke:color-mix(in srgb,var(--plate) 45%,transparent)}.ptext{font-size:12px;font-weight:700;fill:#fff;text-anchor:middle}
+#deck .craft path{fill:color-mix(in srgb,var(--line) 20%,transparent);stroke:var(--ink);stroke-width:1.3;stroke-linejoin:round}#deck [data-hull=warn] .craft path{stroke:#ffd24a;fill:#ffc21a30}#deck [data-hull=crit] .craft path{stroke:#ff7a6a;fill:#ff3b2a40}
+
+/* middle */
+.centre{min-height:0;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:.6rem;justify-items:center;padding-top:.3rem}.amber{display:none;width:4.4rem;height:.55rem}.message{width:100%;text-align:center;font-size:1.3rem;padding:.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-level=warning] .message{background:#ffc21a;color:#1c1300}[data-level=serious] .message{background:#ff8a2a;color:#1c0d00}[data-level=critical] .message{background:#c3200f;color:#fff}
+.panel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.45rem;width:100%}#deck .lamp{all:unset;box-sizing:border-box;display:grid;place-items:center;height:2.35rem;font-size:1.15rem;font-weight:700;border:1.5px solid var(--edge);border-radius:.35rem;color:var(--lampt);background:var(--cell)}#deck .lamp::before,#deck .lamp::after{content:none}#deck .lamp.off{border-color:transparent;background:none;color:var(--org)}#deck .lamp.minor{background:#f2f22e;border-color:#fbff9a;color:#111;box-shadow:0 0 1rem #e6e62080}#deck .lamp.major{background:#ff3524;border-color:#ffb0a5;color:#fff;box-shadow:0 0 1.2rem #ff2a18}/* not sent: hatched, so that it is neither good nor off. !important, because every maker shapes its lamps in its own way */
+#deck .lamp.unsent{--in:var(--hatch),var(--bg);background:var(--hatch)!important;border-color:transparent!important;box-shadow:none!important;color:var(--low)!important;text-shadow:0 0 .2rem var(--bg),0 0 .2rem var(--bg)}#deck .lamp.flash{animation:lamp .5s steps(2,jump-none) infinite}@keyframes lamp{to{opacity:.35}}
+#deck .compass{width:100%;height:100%;min-height:0}#deck .card.unsent{opacity:.3}#deck .ring{fill:color-mix(in srgb,var(--bg) 25%,transparent);stroke:var(--ringc);stroke-width:.8}#deck .ring.in{fill:color-mix(in srgb,var(--bg) 66%,transparent);stroke:var(--ringc);stroke-width:.5}#deck .tick{stroke:var(--tickc);stroke-width:.7}#deck .tick.big{stroke:#fff;stroke-width:1.5}#deck .compass text{text-anchor:middle;fill:#fff;font-family:var(--font);font-weight:600}#deck .deg{font-size:9px;fill:var(--val)!important}#deck .deg.main{font-size:13px;fill:#fff!important;font-weight:700}.mark{fill:#fff}#deck .hdg{font-size:14px;fill:var(--val)!important}#deck .spd{font-size:34px;font-weight:700}.unit{font-size:11px;text-transform:none}.alt{font-size:11px;text-transform:none;fill:var(--val)!important}
+#deck .ckeys{width:100%;flex:none;--n:4;font-size:1.05rem}#deck .ckeys small{font-size:max(11px,.8rem);letter-spacing:0}#deck .ckeys .mkey{min-height:3.4rem}
+.doff{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:2.2rem;text-shadow:0 0 1rem var(--b);z-index:2;pointer-events:none}
+
+/* tall screens: middle section on top, displays below */
+@media(orientation:portrait){
+[data-deck] footer{display:flex;flex-wrap:wrap}
+:root[data-deck]:not([data-compact]){font-size:calc(max(10px,min(2.1vw,1.18dvh))*var(--fit,1))}
+.hud{grid-template-columns:auto auto minmax(0,1fr) auto auto auto;gap:.6rem}#deck .hud .boost,.hud .cm{display:none}
+.decks{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.86fr) minmax(0,1fr) minmax(0,1fr)}.decks .centre{order:-1}
+}
+@media(orientation:portrait){.mkeys{grid-auto-rows:minmax(2.5rem,1fr)}.mbody{gap:.5rem}.mfd{padding:.7rem;gap:.5rem}.mbars{gap:.4rem}#deck .line{padding:.35rem .2rem}}
+@media(orientation:portrait){.decks .centre{grid-template:"a a" auto "m m" auto "d p" minmax(0,1fr) "d k" minmax(0,1.1fr)/minmax(0,1fr) minmax(0,1.25fr);gap:.6rem 1rem}.amber{grid-area:a}.message{grid-area:m}#deck .compass{grid-area:d}.panel{grid-area:p;grid-auto-rows:1fr}#deck .lamp{height:auto}#deck .ckeys{grid-area:k;--n:2}}
+
+/* a warning strip outside the middle keeps its own two columns */
+#deck .lamprow .panel{grid-area:auto}
+/* Arrows: each maker's own shape, from arrows.js */
+.mtitle button{display:grid;place-items:center;padding:0!important}.arrow{height:1.35rem;width:1.8rem;overflow:visible;filter:drop-shadow(0 0 .35rem var(--glow))}.arrow.left{transform:scaleX(-1)}html[data-only] .arrow{height:1.75rem;width:2.35rem}
+/* The parts of the flat ring (pieces.js): speed, heading and height below it, and the warnings in a row of their own. */
+.reads{grid-area:r;display:grid;grid-template-columns:1fr 1fr;gap:.4rem;text-align:center;font-size:1.35rem;color:var(--val)}.reads strong{grid-column:1/-1;font-size:2.1rem;letter-spacing:0;line-height:1;color:#7ff3ef;white-space:nowrap}
+.lamprow{display:grid;grid-template-columns:1fr 1fr;gap:2rem;padding:0 1rem}
+@media(orientation:portrait){html:not([data-compact]) #deck .decks>.centre .deg:not(.main){font-size:10px}}

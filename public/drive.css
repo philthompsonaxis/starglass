@@ -1,0 +1,52 @@
+/* The ground and hover layouts (drive.js, layouts.js). Everything here takes its colours from the maker: see deck.css. */
+[data-loading] #deck{visibility:hidden}
+/* These layouts have fewer rows than a maker's ship cockpit, so they do not use its grid of rows. */
+[data-layout=ground] #deck,[data-layout=hover] #deck{display:flex;flex-direction:column}:is([data-layout=ground],[data-layout=hover]) #deck>.decks{flex:1;min-height:0}
+.drive [hidden],.known [hidden],.dmid [hidden],.dstrip [hidden]{display:none!important}
+
+/* strip */
+.dstrip{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:.4rem 1.6rem;padding:.35rem 1rem;color:var(--hud);overflow:hidden}
+.dfact{display:grid;gap:.05rem;min-width:0;white-space:nowrap}.dfact span{font-size:.95rem;opacity:.8}.dfact b{font-size:1.3rem;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+[data-compact] :is(.dstrip,.lamprow){display:none}
+
+/* name of the vehicle */
+.dname{display:grid;gap:.25rem;justify-items:center;text-align:center;width:100%}.dname strong{font-size:1.9rem;line-height:1.1;font-family:var(--display);font-weight:600;color:var(--hi)}.dname small{font-size:1.02rem;color:var(--low);text-transform:none}.dname small:empty,.dname strong:empty{display:none}
+#deck .dask{min-height:3rem;padding:.3rem 1.2rem;margin-top:.3rem;font-size:1.1rem;width:auto}
+
+/* speed dial */
+#deck .sdial{flex:1;width:100%;min-height:0}.sdial :is(.st,.sv){fill:none;stroke-width:7}.sdial .st{stroke:var(--rule)}.sdial .sv{stroke:var(--val)}#deck .sdial .spd{font-size:38px}#deck .sdial .hdg{font-size:15px}#deck .sdial .unit{font-size:11px}#deck .sdial .alt{font-size:15px}#deck .sdial .deg{font-size:11px}
+
+/* facts and bars */
+.dmeters{display:grid;gap:.5rem 1.4rem;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr))}
+.dmeter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .6rem;align-items:baseline}.dmeter span{color:var(--low);font-size:1.05rem}.dmeter b{font-weight:600}.dmeter i{grid-column:1/-1;height:.8rem;border:1px solid var(--edge);background:linear-gradient(90deg,var(--c1),var(--c2)) no-repeat 0/calc(var(--v,0)*100%) 100%}
+.dmeter[data-level=warn] i{background-image:linear-gradient(90deg,#b07800,#ffc21a)}.dmeter[data-level=crit] i{background-image:linear-gradient(90deg,#8c1408,#ff5c4a)}.dmeter[data-level=crit] b{color:#ff8a7d}
+
+/* between the displays */
+html[data-deck] #deck .dmid .ckeys{display:grid}
+#deck .centre.dmid{margin:0;display:flex;flex-direction:column;align-items:center;gap:.7rem}#deck .dmid .ckeys{--n:2;margin-top:auto}#deck .dmid .ckeys .mkey{min-height:3.6rem}
+
+/* one view on a whole screen, and the card */
+.drive,.known{flex:1;min-height:0;display:flex;flex-direction:column;gap:.8rem}
+.dfull{flex:1;min-height:0;display:grid;grid-template:"l l" auto "s b" minmax(0,1fr) "s f" auto/minmax(0,1.2fr) minmax(0,1fr);gap:.7rem 1.6rem}.dfull .dlamps{grid-area:l}#deck .dfull .sdial{grid-area:s;height:0;min-height:100%}.dfull .dmeters{grid-area:b;align-content:space-evenly;grid-template-columns:minmax(0,1fr)}.dfull .lines{grid-area:f}
+.dlamps{display:flex;gap:.45rem}#deck .dlamps .lamp{flex:1;font-size:1.05rem}#deck .dfull .lines{display:flex;flex-wrap:wrap;gap:.1rem 1.4rem}#deck .dfull .line{flex:1 1 40%;min-width:max-content}#deck .dfull .line{padding:.3rem .1rem}#deck .dfull .line span,#deck .dfull .line b{white-space:nowrap}.dfull .dmeters{grid-template-columns:1fr 1fr!important}.dfull .dmeters .dmeter:first-child:nth-last-child(3){grid-column:1/-1}
+/* with the bar along the top, which has the lights already, there is less height */
+@media(orientation:landscape){[data-compact]:not([data-only]) .dlamps{display:none}[data-compact]:not([data-only]) #deck .dkeys .mkey{min-height:2.9rem}[data-compact]:not([data-only]) .dname strong{font-size:1.5rem}[data-compact]:not([data-only]) #deck .dask{min-height:max(2.4rem,38px)}[data-compact]:not([data-only]) #deck .known .line{padding:0 .2rem}[data-compact]:not([data-only]):is([data-layout=ground],[data-layout=hover]) #deck .mtitle{height:2.7rem}}
+/* one screen has room for every fact and all eight buttons when the lines stand closer */
+[data-compact] #deck .known .line{padding:.12rem .2rem}[data-compact] .known{gap:.45rem}[data-compact] .known .dname{grid-auto-flow:column;justify-content:center;align-items:baseline;gap:.2rem 1.2rem}[data-compact] #deck .known .dask{margin:0;align-self:center}
+#deck .dpic{flex:1;min-height:0;width:100%;opacity:.8}
+#deck .known .lines{flex:1;align-content:space-evenly;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.8rem}#deck .dfacts .line b{overflow-wrap:break-word}
+#deck .dkeys{--n:4;flex:none}#deck .dkeys .mkey{min-height:3.6rem;grid-template-columns:auto auto;column-gap:.5rem;align-items:center;justify-content:center}#deck .dkeys .mkey small{grid-column:1/-1}#deck :is(.dkeys,.dmid .ckeys) .mkey svg{width:1.5rem;height:1.5rem}
+/* beside the middle, which already has the name and the buttons */
+.mfd:not(:only-child) .known .lines{grid-template-columns:minmax(0,1fr)!important}#deck .mfd:not(:only-child) .known :is(.dname,.dkeys,.twice){display:none}.mfd:not(:only-child) .dmeters{grid-template-columns:1fr 1fr}#deck .known .dpic{display:none}
+/* a display that has nothing but readings of the vehicle gives way to the card */
+.bare .tl.unsent{display:none}
+.mbody:not(.told)>.known{display:none}.mbody.told>:not(.known){display:none!important}
+
+@media(orientation:portrait){
+.dstrip{gap:.4rem 1rem}.dfact b{font-size:1.15rem}
+:is([data-layout=ground],[data-layout=hover]):not([data-compact]) #deck .decks{grid-template:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr)}#deck .decks .dmid{order:-1;grid-area:auto}
+#deck .decks .centre.dmid{display:grid;grid-template:"m m" auto "n k" auto "d k" minmax(0,1fr)/minmax(0,1.3fr) minmax(0,1fr);gap:.5rem 1.4rem}#deck .dmid .message{grid-area:m}#deck .dmid .dname{grid-area:n}#deck .dmid :is(.sdial,.dpic){grid-area:d;height:100%}#deck .dmid .ckeys{grid-area:k;--n:1;margin:0;height:100%}
+[data-compact] #deck .known .dpic{display:block;flex:0 1 30%}[data-compact] .known .dname strong{font-size:2.4rem}[data-compact] #deck .known .line :is(span,b){font-size:1.3rem}[data-compact] #deck .dfull .line :is(span,b){font-size:1.2rem}[data-compact] #deck .dkeys .mkey{min-height:4.2rem}[data-compact] #deck .known .line{padding:.35rem .2rem}[data-compact] .known .dname{grid-auto-flow:row}
+[data-compact] .dfull{grid-template:"l" auto "s" minmax(0,1.3fr) "b" auto "f" auto/minmax(0,1fr)}[data-compact] .dfull .dmeters{grid-template-columns:1fr 1fr}[data-compact] .dlamps{flex-wrap:wrap}[data-compact] #deck .dlamps .lamp{flex:1 1 20%;height:2.35rem}
+#deck .known .lines{grid-template-columns:minmax(0,1fr)}#deck .dkeys{--n:2}
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#121311">
+<title>Pick a screen - Star Glass</title>
+<link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/touch-icon.png"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="device">
+  <span class="brand"><img src="/icon.svg" alt="" width="28" height="28">Star Glass</span>
+  <p class="demo" id="demo" hidden>Demo. The screens show a made-up game, not a real one.</p>
+  <div><h1>Pick a screen for this device</h1><p>Each screen changes with what you do in the game. Tap its title there to pick another view.</p></div>
+  <nav class="screens" id="screens" aria-label="Screens"></nav>
+  <details><summary>Screens 5 to 9</summary><nav class="screens" id="more" aria-label="More screens"></nav></details>
+  <section aria-labelledby="own" id="shortcut" hidden><h2 id="own">Open your screens without the browser bars</h2>
+    <p>For this Windows computer: a small file that opens the screens you tick, each in its own place. It installs nothing.</p>
+    <form id="pick"><fieldset id="ticks"><legend>Screens</legend></fieldset><button>Download the file</button><p id="told" role="status"></p></form>
+    <ol><li>Open the downloaded file. Windows or the browser may ask first, because it is new.</li><li>Drag each screen to its monitor. Press F11 to fill it.</li><li>Open the file again while the screens are open. That saves their places.</li></ol>
+  </section>
+  <section aria-labelledby="one"><h2 id="one">Or keep one view open</h2><nav class="views" id="views" aria-labelledby="one"></nav></section>
+  <section aria-labelledby="all"><h2 id="all">Or a whole cockpit</h2><nav class="views" id="cockpits" aria-labelledby="all"></nav></section>
+  <section aria-labelledby="full"><h2 id="full">Use the whole display</h2>
+    <ol><li>Open a screen.</li><li>Add it to your home screen from the browser's share or menu button, then open it from there.</li><li>Set the device's own screen timeout to its longest, so that it stays lit while you play.</li></ol>
+  </section>
+</main>
+<script type="module" src="/devices.js"></script>
+</body>
+</html>
