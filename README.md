@@ -446,6 +446,8 @@ Read these before you change something:
 
 Star Glass's own code is under the [GNU General Public License, version 3](LICENSE), with [one exception](LICENSE-EXCEPTION.md) that lets it be shared together with the game's telemetry files. You may use, change and share it. If you share a changed version, share its code under the same license. See [CONTRIBUTING.md](CONTRIBUTING.md) to help.
 
+The cockpit frames are under the same license. The logo, the banner and the name Star Glass are not: [a changed version that you share needs its own](LICENSE-EXCEPTION.md#name-logo-and-banner).
+
 The files in `proto` are from the Star Citizen SDK, under the [Star Citizen Developer Terms](licenses/StarCitizen-Developer-Terms.txt). Those terms allow only free, non-commercial projects, so Star Glass as a whole cannot be sold, carry ads or have paid features. The fonts are under the SIL Open Font License, in `licenses/fonts`.
 
 ## Donations
