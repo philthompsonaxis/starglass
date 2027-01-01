@@ -70,18 +70,17 @@ and change to the full version by themselves once readings arrive. You get both 
 ### The Compass view
 
 A screen with one display (a 7 inch panel, or a screen that shows one view) has no strip, extras or whole cockpit. So that your
-touch is not missing there, your `ship.middle` also stands in the Compass view, in `.fly.mine`: warning lights above, eight
-readings on the left, eight keys on the right. Its message, lights and keys are hidden, because the view has them already.
+touch is not missing there, your `ship.middle` also stands in the Compass view, as the piece `view.compass` in `.lone`. Warning
+lights, readings and keys are pieces of their own. Its message, lights and keys are hidden, because the view has them already.
 `ship.compass` changes this:
 
 | Key | Meaning |
 |---|---|
 | `middle` | Another piece, or `null` for the shared round compass. Without it: `ship.middle`, unless that is `dial` |
-| `top` | A piece with your own warning lights in place of the shared row, such as `lampRow`. A tap on a lamp opens its view |
-| `pad` | A piece with keys in place of the eight. The player then cannot swap keys in this view |
+| `top` | A piece with your own warning lights in place of the shared row: `lampRow` or `workbar`, which have room in four squares. Others are ignored here. A tap on a lamp opens its view |
 
 These pieces get an empty `keys`, and must cope with that. Rules that hide your pieces under `[data-compact]` need an exception:
-`html[data-deck=<file>][data-compact] #deck .fly>.yourpiece`. Look at 1024x600 and 800x1280.
+`html[data-deck=<file>][data-compact] #deck .lone>.yourpiece`. Look at 1024x600 and 800x1280.
 
 ## Pieces
 
@@ -102,6 +101,10 @@ These pieces get an empty `keys`, and must cope with that. Rules that hide your 
 The displays hold views, which are shared: `.mfd .mbody .mtitle .mtabs .row .switch .mkeys .mkey .line .mbar .pcol .headline`.
 A lamp is `.lamp` plus `off`, `minor`, `major` and `flash`. A key is `.mkey` plus `on`, `risk` and `armed`; `armed` means
 "press again" and must stand out clearly. An armed key can also be `.on`: say `.on.armed` too when your rule for `.on` is stronger.
+
+**`data-kind`** is on every key: `switch`, `mode` or `action` (`public/kinds.js`). `kinds.css` draws the sign of each, `.km`: a round light, a bar, or
+none, and joins modes that stand side by side. Players learn these signs once, so do not draw a light of your own on `.mkey`. You may move
+`.km` when your keys are round. Readings (`.tl`) have no box: only what can be pressed looks raised. `.opens-view` is the corner of a warning light that opens a view.
 
 **`unsent`** is on everything whose value the game did not send: `.lamp .mkey .row .pcol .tl .hbar .flags span .card`. It has a
 look of its own in `deck.css` (hatched, no lever, no colour), which must not look like on, off or normal. A style that draws

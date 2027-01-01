@@ -1,3 +1,4 @@
+import './lib/tidy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,7 +17,7 @@ import { stepsOf, devicesLine, firewallHelp } from '../public/connection-steps.j
 import { post, fire } from '../public/shared.js';
 import { groupsOf } from '../public/page-controls.js';
 import { namesIn } from '../public/setup.js';
-import { showsNow } from '../public/page-screens.js';
+import { showsNow, addressesOf } from '../public/page-devices.js';
 import { screensOf, lockName, whereOpen } from '../public/open-screens.js';
 
 const file = (name) => fs.readFileSync(new URL(`../public/${name}`, import.meta.url), 'utf8');
@@ -25,10 +26,10 @@ const reading = (t, scenario) => { const f = demoFrame(t, SW, 1); return createR
 const nothing = createReader()({ game: { state: 'GAME_STATE_IN_GAME' }, actor: { state: {} }, vehicle: { state: {} }, weapons: {} });
 const at = (state, more = {}) => ({ status: { state, message: '' }, quiet: false, reading: null, actions: [], ...more });
 
-test('every page has an address, a link and a place, and an unknown address opens Live', () => {
+test('every page has an address, a link and a place, and an unknown address opens the first page', () => {
   const html = file('index.html');
   for (const name of Object.keys(ROUTES)) { assert.equal(pageOf(`#${name}`), name); assert.match(html, new RegExp(`href="#${name}"`)); assert.match(html, new RegExp(`data-page="${name}"`)); }
-  for (const bad of ['', '#', '#nope', '#constructor', '#__proto__', undefined]) assert.equal(pageOf(bad), 'live');
+  for (const bad of ['', '#', '#nope', '#constructor', '#__proto__', undefined]) assert.equal(pageOf(bad), 'home');
 });
 
 test('a risky command needs a second press within three seconds, and one press sends once', async () => {
@@ -84,8 +85,8 @@ test('the connection checklist opens only the next step', () => {
 
 test('commands are grouped, searched by every word, and risky ones are never held', () => {
   const list = [['v_lights', 'v_ship'], ['v_self_destruct', 'v_ship'], ['v_invoke_ping', '']].map(([action_name, category]) => ({ action_name, category, holdable: true }));
-  assert.deepEqual(groupsOf(list).map((g) => [g.label, g.items.length]), [['Other', 1], ['Ship', 2]]);
-  assert.deepEqual(groupsOf(list, 'SHIP destruct').flatMap((g) => g.items), [{ name: 'v_self_destruct', label: 'Self destruct', holdable: false }]);
+  assert.deepEqual(groupsOf(list).map((g) => [g.label, g.items.length]), [['Lights and doors', 1], ['Scanning', 1], ['Emergency', 1]]);
+  assert.deepEqual(groupsOf(list, 'SHIP destruct').flatMap((g) => g.items), [{ name: 'v_self_destruct', label: 'Self destruct', holdable: false, coded: true }]);
   assert.deepEqual(groupsOf(list, 'zzz'), []);
 });
 
@@ -171,4 +172,11 @@ test('holding Enter on a button is one press, never the second one', () => {
   assert.equal(key({ repeat: true }), true);
   assert.equal(key({}), false, 'the first press counts');
   assert.equal(key({ repeat: true }, false), false, 'typing is left alone');
+});
+
+test('the web address for devices is shown only while they are let in', () => {
+  const net = { on: true, port: 4271, pcName: 'GAMEPC', addresses: [{ address: '192.168.1.20', name: 'Ethernet' }, { address: '10.0.0.4', name: 'Wi-Fi' }] };
+  assert.deepEqual(addressesOf(net), ['http://192.168.1.20:4271', 'http://GAMEPC:4271']);
+  assert.deepEqual(addressesOf({ ...net, pcName: null }), ['http://192.168.1.20:4271']);
+  for (const none of [null, { ...net, on: false }, { ...net, addresses: [] }, { ...net, error: 'In use' }]) assert.deepEqual(addressesOf(none), []);
 });

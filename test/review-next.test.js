@@ -1,4 +1,5 @@
 // Faults an independent review found in the version with cockpits, checklists and voices.
+import './lib/tidy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

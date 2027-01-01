@@ -4,5 +4,5 @@
 - **No game material:** no artwork, logos, sounds or fonts from the game.
 - **The rules that never bend** are in [docs/RULES.md](docs/RULES.md). Above all, nothing is sent to the game unless the player presses something.
 - **Tests:** run `npm test` before you send a change. A bug fix comes with a test that failed before it.
-- **Your own version:** call it unofficial, and say what you changed.
+- **Your own version:** give it another name, logo and banner, call it unofficial, and say what you changed.
 - **Never post** your telemetry passphrase or a backup file. A backup holds your logbook.

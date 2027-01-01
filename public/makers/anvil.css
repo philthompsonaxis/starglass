@@ -32,9 +32,9 @@
 [data-deck=anvil]:not([data-compact]) .mfd{margin-top:.6rem}
 [data-deck=anvil] #deck .mtitle{grid-template-columns:3.7rem minmax(0,1fr) 3.7rem;height:2.9rem}[data-deck=anvil] #deck .mtitle h2{box-shadow:none;color:#e2cf9a;letter-spacing:.06em;border-block:1.5px solid #93a56a66}[data-deck=anvil] #deck .mtitle button{border-radius:0;border-width:2px!important;color:var(--val)}
 
-/* keys: a bracket round each one, and a bar that lights up when it is on */
+/* keys: a bracket round each one. The light is the shared one (kinds.css); the bar is for the tabs */
 [data-deck=anvil] #deck :is(.mkey,.mtabs button){--e:var(--edge);--f:#141b0d;--bar:#4c5834;--k:linear-gradient(var(--e),var(--e)) no-repeat;border:solid var(--e)!important;border-width:0 2px!important;border-radius:0;box-shadow:none;color:var(--hi);background:linear-gradient(var(--bar),var(--bar)) no-repeat 50% calc(100% - .3rem)/2rem .22rem,var(--k) 0 0/.75rem 2px,var(--k) 100% 0/.75rem 2px,var(--k) 0 100%/.75rem 2px,var(--k) 100% 100%/.75rem 2px,var(--f)!important}
-[data-deck=anvil] #deck .mkey{padding:.2rem .2rem .55rem;font-weight:600}[data-deck=anvil] #deck .mtabs button{letter-spacing:.05em}
+[data-deck=anvil] #deck .mkey.mkey.mkey:not(.armed){--bar:#0000}[data-deck=anvil] #deck .mkey{padding:.2rem .2rem .55rem;font-weight:600}[data-deck=anvil] #deck .mtabs button{letter-spacing:.05em}
 [data-deck=anvil] #deck :is(.mkey.on,.mtabs button[aria-pressed=true]){--e:#c9f763;--f:linear-gradient(#5f7033,#47562a);--bar:#c9f763;color:#fdfbe8}[data-deck=anvil] #deck .mkey.on:not(.armed) small{color:#eef3cf}
 [data-deck=anvil] #deck .mkey.risk{--e:#ff7a66;--bar:#0000;color:#ffd9d2}[data-deck=anvil] #deck .mkey.armed.armed.armed{--e:#fff;--f:#c3200f;--bar:#fff;color:#fff}
 [data-deck=anvil] #deck .mkey:active{--f:#c9f763;color:#141c02}[data-deck=anvil] #deck .mkey:disabled{--e:#525c3c;--f:#0b0f07;--bar:#0000;color:#a3a888}

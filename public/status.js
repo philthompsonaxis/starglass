@@ -1,9 +1,8 @@
-// The Self Status view on its own screen: your ship from above, a shield bar on each side, readings and buttons.
-import { el, set, svg, clamp } from './shared.js';
+// The picture of the view Self Status: your ship from above with a shield bar on each side. And its readings.
+import { set, svg, clamp } from './shared.js';
 import { DASH, num, pct } from './format.js';
-import { icon } from './icons.js';
 import { shieldFaces } from './systems.js';
-import { tiles, HULL, SHIELDS } from './compass.js';
+import { controlFor } from './mfd.js';
 import { FEW, level } from './limits.js';
 import { outline, shipFor } from './ships.js';
 
@@ -49,12 +48,7 @@ export const left = (kind) => (f) => {
 };
 export const DECOYS = ['Decoys', left('decoys')];
 export const NOISE = ['Noise', left('noise')];
-const READINGS = [HULL, SHIELDS, DECOYS, NOISE];
 
-/** keys: ready-made buttons, each { node, update, action }. spare: the maker's general ship shape. */
-export function statusView(keys, spare, reads = (r) => r) {
-  const node = el('div', 'fly own'); const pad = el('div', 'pad'); const parts = [tiles(reads(READINGS)), shields(spare)];
-  for (const k of keys) { k.node.prepend(icon(k.action)); pad.append(k.node); }
-  node.append(...parts.map((p) => p.node), pad);
-  return { node, update(f) { parts.forEach((p) => p.update(f)); keys.forEach((k) => k.update(f)); } };
-}
+/** What a part of the ship is doing, in the words of its button: 'Doors', 'Closed'. */
+const part = (label, action) => { const { state } = controlFor(action); return [label, (f) => { const now = state(f); return now?.[1] ? [now[1], ''] : [DASH, '']; }]; };
+export const PARTS = [part('Gear', 'v_toggle_landing_system'), part('Doors', 'v_toggle_all_doors'), part('Locks', 'v_toggle_all_doorlocks'), part('Lights', 'v_lights')];

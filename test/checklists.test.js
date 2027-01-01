@@ -1,11 +1,12 @@
 // Checklists: what ticks an item, what happens without a reading, when a list starts over, sharing, saving and files.
+import './lib/tidy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { CONDITIONS, READY, FRESH, MOST, allLists, checkList, listFor, listOf, look, valueOf, wordsOf } from '../public/checklist-rules.js';
+import { CONDITIONS, READY, FRESH, MOST, allLists, checkList, freshWords, listFor, listOf, look, valueOf, wordsOf } from '../public/checklist-rules.js';
 import { Checklists } from '../src/checklists.js';
 import { CATALOGUE, checkView, onFoot, setLists, sizeOf, usable } from '../public/board.js';
 import { createReader } from '../public/reading.js';
@@ -64,13 +65,49 @@ test('lists start over at their moment and not at another', () => {
   t.once(ship({ landed: false })); t.once(ship({ landed: true })); t.show(ship({ landed: true })); assert.deepEqual(kept(), everything, 'a bounce is no takeoff');
   t.show(ship({ landed: false })); assert.deepEqual(kept(), but('landing')); all();
   t.show(ship({ landed: false, ...jump('traveling') })); assert.deepEqual(kept(), everything); t.show(ship({ landed: false, ...jump('cooldown') })); assert.deepEqual(kept(), but('quantum')); all();
-  t.show(ship({ landed: true })); assert.deepEqual(kept(), but('takeoff', 'combat')); all();
+  t.show(ship({ landed: true })); assert.deepEqual(kept(), but('takeoff', 'combat', 'quantum')); all();
   t.show({ ...full(), craft: null, vehicle: null, me: { ...full().me, on: 'foot' } }); assert.deepEqual(kept(), everything, 'getting out changes nothing yet');
-  t.show(ship({ landed: true })); assert.deepEqual(kept(), but('foot'), 'back in the same ship'); all();
-  const other = ship({ landed: true }); other.craft = { ...other.craft, className: 'OTHER_Ship' }; t.show(other); assert.deepEqual(kept(), but('takeoff', 'landing', 'quantum', 'combat', 'ground')); all();
-  other.contract = { id: 'one', done: 0, total: 1 }; t.show(other); assert.deepEqual(kept(), everything, 'the first contract is not another one'); other.contract = { ...other.contract, id: 'two' }; t.show(other); assert.deepEqual(kept(), but('hauling')); all();
+  t.show(ship({ landed: true })); assert.deepEqual(kept(), but('foot', 'ground'), 'back in the same ship'); all();
+  const other = ship({ landed: true }); other.craft = { ...other.craft, className: 'OTHER_Ship' }; t.show(other); assert.deepEqual(kept(), ['hauling'], 'another model of ship'); all();
+  other.contract = { id: 'one', done: 0, total: 1 }; t.show(other); assert.deepEqual(kept(), everything, 'the first contract is not another one'); other.contract = { ...other.contract, id: 'two' }; t.show(other); assert.deepEqual(kept(), everything, 'tracking a second contract in the middle of a haul keeps the ticks'); other.contract = null; t.show(other); assert.deepEqual(kept(), everything);
   t.silent(); t.pass(3.6e6); assert.deepEqual(kept(), everything, 'losing the game keeps them'); t.show(other); assert.deepEqual(kept(), everything);
-  t.show({ state: 'menu', playing: false }); assert.deepEqual(kept(), [], 'back to the main menu ends the flight');
+  t.show({ state: 'menu', playing: false }); assert.deepEqual(kept(), ['hauling'], 'back to the main menu ends the flight');
+});
+/** One list for every choice, each with one tick by hand. left() gives the choices whose tick is still there. */
+function choices() {
+  const t = store(); const ids = Object.fromEntries(Object.keys(FRESH).map((fresh) => [fresh, t.s.save({ list: { name: `by ${fresh}`, fresh, items: [{ id: 'a', text: 'x' }] } }).id]));
+  return { t, tick() { for (const id of Object.values(ids)) t.s.tick({ id, item: 'a', on: true }); }, left: () => Object.keys(ids).filter((k) => t.s.state().ticks[ids[k]]?.by.a) };
+}
+const walking = () => ({ ...full(), craft: null, vehicle: null, me: { ...full().me, on: 'foot' } });
+const driving = (on = 'seat') => (on === 'seat' ? { ...full(), vehicle: null, craft: { kind: 'ground', className: 'RSI_URSA_ROVER', seatKey: 'x', from: 'seat' }, me: { ...full().me, on } } : walking());
+const jumping = (state) => ({ landed: false, jump: { state, spool: 0, calibration: 0, destination: null } });
+test('each choice starts over at its own moment and stays at every other', () => {
+  const now = { landing: ['landing', 'jump'], takeoff: ['takeoff'], jump: ['jump'], seat: ['seat'] }; assert.deepEqual(Object.keys(FRESH).sort(), [...Object.keys(now), 'hand'].sort());
+  const from = { landing: ship({ landed: false }), takeoff: ship({ landed: true }), jump: ship(jumping('traveling')), seat: walking() }; const to = { landing: ship({ landed: true }), takeoff: ship({ landed: false }), jump: ship(jumping('idle')), seat: { ...walking(), me: { ...full().me, on: 'seat', role: 'crew' } } };
+  for (const [k, gone] of Object.entries(now)) { const c = choices(); c.t.show(from[k]); c.tick(); c.t.once(to[k]); c.t.show(from[k]); assert.equal(c.left().length, 5, `${k}: a moment is not enough`); c.t.show(to[k]); assert.deepEqual(c.left(), Object.keys(FRESH).filter((f) => !gone.includes(f)), k); }
+});
+test('another model, a respawn and the main menu start over everything but what only the player starts over', () => {
+  const other = ship({ landed: true }); other.craft = { ...other.craft, className: 'OTHER_Ship' };
+  for (const [name, go] of Object.entries({ model: (t) => t.show(other), respawn: (t) => t.once({ ...walking(), events: ['respawn'] }), menu: (t) => t.show({ state: 'menu', playing: false }), crash: (t) => { t.silent(); t.pass(60000); t.show({ state: 'menu', playing: false }); } })) { const c = choices(); c.t.show(ship({ landed: true })); c.tick(); go(c.t); assert.deepEqual(c.left(), ['hand'], name); }
+  for (const [name, go] of Object.entries({ 'loading a place': (t) => t.show({ state: 'loading', playing: false }), 'no readings for a while': (t) => { t.silent(); t.pass(3.6e6); t.show(ship({ landed: true })); }, 'a ship that sends nothing': (t) => t.show({ ...full(), craft: null, vehicle: null }), 'getting out': (t) => t.show(walking()), 'the menu flashing by': (t) => { t.once({ state: 'menu', playing: false }); t.show(ship({ landed: true })); } })) { const c = choices(); c.t.show(ship({ landed: true })); c.tick(); go(c.t); assert.equal(c.left().length, 5, name); }
+});
+test('a landing that was missed while readings were lost still counts', () => { const c = choices(); c.t.show(ship({ landed: false })); c.tick(); c.t.silent(); c.t.pass(60000); c.t.show(ship({ landed: true })); assert.ok(!c.left().includes('landing')); });
+test('the ground vehicle list starts over for a new drive, and not for a short hop out of the seat', () => {
+  const t = store(); t.show(driving()); t.s.tick({ id: 'ground', item: 'r6', on: true }); t.once(driving('foot')); t.show(driving()); assert.ok(t.s.state().ticks.ground.by.r6);
+  t.show(driving('foot'), 60000); assert.ok(t.s.state().ticks.ground.by.r6); t.show(driving()); assert.ok(!t.s.state().ticks.ground?.by.r6);
+});
+test('choices of older versions become a sound one, in the folder and in files, and older versions know all of ours', () => {
+  const old = (fresh, name = 'Old') => ({ name, fresh, items: [{ id: 'a', text: 'x' }] }); const now = { contract: 'hand', craft: 'seat', landing: 'landing', takeoff: 'takeoff', jump: 'jump', seat: 'seat', hand: 'hand', tomorrow: 'hand' };
+  for (const [was, is] of Object.entries(now)) { assert.equal(checkList(old(was)).fresh, is, was); assert.equal(checkList(checkList(old(was))).fresh, is); }
+  for (const odd of [null, undefined, 5, {}, ['craft'], '__proto__', 'constructor', 'toString']) assert.equal(checkList(old(odd)).fresh, 'hand');
+  const dir = tmp(); fs.writeFileSync(path.join(dir, 'checklists.json'), JSON.stringify({ version: 1, own: { c00000001: { ...old('contract'), rev: 3 }, c00000002: old('craft', 'Two'), hauling: { ...READY.hauling, fresh: 'contract', name: 'My haul', rev: 2 }, ground: { ...READY.ground, fresh: 'craft', rev: 1 } } }));
+  const s = new Checklists({ dir }); assert.deepEqual(Object.entries(s.own).map(([id, l]) => [id, l.name, l.fresh, l.rev]), [['c00000001', 'Old', 'hand', 3], ['c00000002', 'Two', 'seat', 1], ['hauling', 'My haul', 'hand', 2], ['ground', 'Ground vehicle', 'seat', 1]]);
+  const file = { app: 'Star Glass', kind: 'checklists', version: 1, lists: [{ ...READY.hauling, fresh: 'contract' }, old('craft', 'New')] }; const r = store().s.import(file); assert.deepEqual([r.added.length, r.had, r.ignored], [1, 1, 0], 'an old ready-made list is known as the one here');
+  assert.deepEqual(Object.values(store().s.adopt({ c00000009: old('craft') }).idFor), ['c00000009']);
+  const known = ['landing', 'takeoff', 'jump', 'craft', 'seat', 'contract', 'hand']; for (const l of [...Object.values(READY), ...s.export(null).lists]) assert.ok(known.includes(l.fresh)); assert.ok(Object.keys(FRESH).every((k) => known.includes(k)));
+});
+test('the words say everything that starts a list over', () => {
+  for (const k of Object.keys(FRESH)) { const w = freshWords(k); assert.match(w, /^Starts over .*\. .*\.$/); assert.equal(/main menu/.test(w), k !== 'hand'); assert.equal(/respawn/.test(w), k !== 'hand'); }
 });
 test('a tap made while a change was still settling is kept', () => {
   const t = store(); t.show(ship({ landed: false })); t.s.tick({ id: 'takeoff', item: 'r9', on: true }); t.once(ship({ landed: true })); t.s.tick({ id: 'takeoff', item: 'r1', on: true }); t.show(ship({ landed: true }));

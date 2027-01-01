@@ -1,23 +1,4 @@
-/* The Situations page (setup.js), on top of ui.css. The room at the end lets the last rows scroll clear of the message. */
-.setup{padding-bottom:90px}.setup .ui-head p{max-width:none} /* a narrower limit lets it slip up beside the buttons in a wide window */
-.setup .setup-table{table-layout:fixed;width:100%}.setup .setup-table :is(th,td){padding:8px 0 8px 12px;border:0;border-top:1px solid var(--ui-line);vertical-align:middle;font-weight:400;color:var(--ui-ink)}.setup .setup-table :is([data-screen='4'],[data-screen='7'],[data-screen='9']){padding-right:16px}
-.setup .setup-table thead :is(th,td){border:0;padding-top:14px;padding-bottom:12px}.setup .setup-table tr>:first-child{width:10.5rem;padding-left:16px}
-.setup thead strong{display:block;font-weight:600;margin-bottom:6px}.setup thead div{display:flex;gap:4px}.setup thead button{padding:4px 12px;font-size:.9rem}
-.setup tbody th .ui-chip{margin-left:8px}.setup tr[aria-current]{background:var(--ui-raise)}.setup tr[aria-current] th{box-shadow:inset 3px 0 var(--ui-pick);font-weight:600}.setup tr[aria-current] .ui-chip{color:var(--ui-ink);border-color:var(--ui-line-strong)}
-.setup select{font:inherit;color:var(--ui-ink);background:var(--ui-bg);border:1px solid var(--ui-line-strong);border-radius:6px;padding:7px 4px 7px 8px;width:100%;min-width:0;min-height:38px;text-overflow:ellipsis}.setup select:hover{border-color:var(--ui-dim)}.setup select.keep{color:var(--ui-dim);border-color:var(--ui-line)}.setup option{color:var(--ui-ink);background:var(--ui-panel)}
-.setup .setup-which a{color:inherit}.setup .setup-which b{color:var(--ui-ink);font-weight:600}
-.setup .setup-note{color:var(--ui-dim);font-size:.88rem}.setup .ui-toast.bad{border-color:var(--ui-bad)}.setup .ui-toast button{flex:none}
-.setup-ask{margin:auto;padding:20px;width:min(28rem,calc(100vw - 24px));color:var(--ui-ink)}.setup-ask::backdrop{background:#000a}.setup-ask h2{font-size:1.15rem;margin:0 0 8px}.setup-ask p{color:var(--ui-dim)}.setup-ask ul{margin:8px 0 0;padding-left:1.2rem;list-style:disc}
-.setup-ask-keys{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:18px}
-@media(min-width:900px) and (max-width:1250px){.setup .setup-table tr>:first-child{width:8rem;padding-left:12px}.setup .setup-table :is(th,td){padding-left:8px}.setup .setup-table select{font-size:.88rem;padding-inline:6px 0}}
-@media(min-width:900px){.setup .setup-one,.setup [data-screen]:not(.wide){display:none}}
-@media(max-width:899px){
-  .setup tbody th .ui-chip{display:table;margin:4px 0 0}.setup .ui-head h1{flex-basis:100%}.setup .setup-few,.setup [data-screen]:not(.picked){display:none}.setup [data-screen]{padding-right:16px!important}.setup .setup-table tr>:first-child{width:42%}
-  .setup :is(button,select){min-height:44px}.setup thead button{min-width:64px}.setup .setup-one{display:grid;grid-template-columns:repeat(9,minmax(44px,1fr))}.setup .setup-one button{padding-inline:0}
-}
-@media(max-width:480px){.setup .setup-one{grid-template-columns:repeat(5,minmax(44px,1fr));width:100%}.setup .ui-toast{width:calc(100vw - 24px)}.setup .ui-toast span{flex:1}}
-
-/* The small one inside a touch screen's menu, and the vehicle picker (picker.js). Colours come from screen.css.
+/* What a screen shows, in its own menu (setup.js), and the vehicle picker (picker.js). Colours come from screen.css.
    Sizes are in pixels where a finger has to hit them: the root size of a screen changes with the window. */
 .setup-touch,.pick-card{color:var(--ink);background:var(--bg);font-size:16px;line-height:1.2;text-align:left}
 .setup-touch h2,.pick-card h2{font:600 19px/1.2 var(--display,inherit),sans-serif;margin:0 0 10px;display:block}

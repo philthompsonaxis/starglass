@@ -12,7 +12,7 @@ import { watchClock } from './storage.js';
 const ID = /^\d{8}-\d{6}-[0-9a-f]{6}$/;
 const FILE = /^(\d{8}-\d{6}-[0-9a-f]{6})\.jsonl$/;
 const TRASHED = /^(\d{8}-\d{6}-[0-9a-f]{6})\.(\d+)\.jsonl$/;
-const INDEX_VERSION = 1; // raise it when summaries change shape
+const INDEX_VERSION = 2; // raise it when summaries change shape
 export const TRASH_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** Ids become file names, so nothing else may pass. */

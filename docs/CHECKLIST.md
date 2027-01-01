@@ -26,7 +26,7 @@ About 10 minutes, without the game.
 - [ ] **0.3 Your old data.** If you used an earlier copy, right-click the Star Glass icon, choose **Bring over an older copy...** and pick its folder. Do this before you connect to the game if you want its settings too. Then open **Logbook** and **Artwork and sounds**.
   - Should happen: a window lists what was copied and what was left alone, and your earlier sessions, voice clips and pictures are there. Settings are copied only if you had none here. Nothing here is replaced, and the old folder is unchanged.
   - If not, note: what the window said, what is missing and how you started the earlier copy. Do not delete the old folder.
-- [ ] **0.4 Screens.** On **Touch screens**, open Screen 1 and Screen 2 and drag them to where you want them. Tick **Speak alerts**.
+- [ ] **0.4 Screens.** On **Screens**, open Screen 1 and Screen 2 and drag them to where you want them. Tick **Speak alerts**.
   - Should happen: both open, and the page says "Open on this PC" beside each. You hear "Alerts on".
   - If not, note: the browser and the message.
 
@@ -68,7 +68,7 @@ Bring a ship you know, some aUEC, and a short contract you can finish. Keep the 
 
 - [ ] **1.9 Changing by itself.** Go into scanning mode and back. In a ship that can, also do mining or salvage mode.
   - Should happen: Screen 2 changes to Scanning, Mining or Salvage, then goes back.
-  - If not, note: the mode, the row marked "Now" on the Situations page, and how long it took.
+  - If not, note: the mode, the tab marked "now" on the page Screens, and how long it took.
 - [ ] **1.10 The pin.** Tap the title of Screen 2, press **Pin this view**, and change mode. Then release the pin.
   - Should happen: the view stays while it is pinned, and follows again when you release it.
   - If not, note: the view before and after.
@@ -103,7 +103,7 @@ Bring a ship you know, some aUEC, and a short contract you can finish. Keep the 
 - [ ] **1.11g A cockpit for a ship.** Give the ship you sit in a cockpit of its own. Get out, walk about, take another ship and come back.
   - Should happen: the screens follow the ship you control, and nothing changes while you walk.
   - If not, note: both ships and when the screens changed.
-- [ ] **1.11h Cockpit builder by touch.** On a real touch screen, hold and drag a view onto a screen, swap two screens, and undo. With a cockpit for six on two screens, press the arrows.
+- [ ] **1.11h The page Screens by touch.** On a real touch screen, hold and drag a view onto a screen, swap two screens, and undo. With a cockpit for six on two screens, press the arrows.
   - Should happen: each drag lands where you let go, and the arrows show the other views first.
   - If not, note: the screen and what happened instead.
 
@@ -115,6 +115,18 @@ Bring a ship you know, some aUEC, and a short contract you can finish. Keep the 
   - Should happen: the move counts on that shape only, the removal on all. Turning loses nothing, and Save works.
   - If not, note: both screens and the piece.
 
+- [ ] **1.11i3 Edit all screens.** On the PC, open **Screens** and click the screens: nothing may change on them. Press **Edit screens**. Every screen must look the same as before. Move a piece from one screen to another, drag one off, and drag a new one in. Click a button, a reading and a feature in turn: the right side must stay still. Press **Save all**. The real screens must show exactly what the page shows. Change a screen once more and press **Open** under it: it must ask about what is not saved, and open on the same view as the picture, also without the game. Make that window nearly square: the picture on the page must take the same shape and arrangement.
+  - Should happen: the list of pieces stays open the whole time, and the screen shows the change after **Save**. Nothing reaches the game.
+- [ ] **1.11i5 The menu follows the ship.** Keep the main window open and sit in ships of three makers. Colours, letters and corners must change with each, and every page must stay easy to read.
+
+- [ ] **1.11i6 Logbook facts.** With **Game Telemetry Debug Info** on, play a session with a quantum jump, a landing and a contract. In the Logbook press **Customize**, **Show everything**. Note anything wrong or missing, such as the shard or the universe clock.
+
+- [ ] **1.11i4 One look.** Under **Look and effects**, pick one maker. Sit in a ship of another maker, on every screen and device. Then choose **Match my ship**.
+  - Should happen: all screens keep the look you picked, also in a ground vehicle, until you choose **Match my ship**.
+- [ ] **1.11i2 Arrows and signs.** Open four screens. On the Compass, press the right arrow. Then change the order on the page **Screens**, under **More**, and press it again. Look at each screen: can you tell readings, switches, modes and actions apart at a glance?
+  - Should happen: the first press shows Weapon Status, because the other three views are on your other screens. Nothing happens when you touch a reading.
+- [ ] **1.11i3 Engage.** With a route set and the drive ready, press **Engage** on Quantum Travel once. Then find `v_toggle_qdrive_engagement` on the **Controls** page and note whether it has **Hold 1 s**.
+  - Should happen: the jump starts. If it does not, note that here: the button may have to be held.
 - [ ] **1.11k Living cockpit.** With two or more screens open, turn the ship's power off and on, make one quantum jump and take a few hits.
   - Should happen: the screens react together, and you can read and press everything throughout.
   - Compare the game's frames per second during a jump with Living cockpit on Full and on Off.
@@ -147,7 +159,7 @@ Bring a ship you know, some aUEC, and a short contract you can finish. Keep the 
 - [ ] **2.1 The firewall question.** Right-click the icon beside the clock, choose **Add a device** and press **Turn on**. Allow devices when asked.
   - Should happen: Star Glass asks first, then Windows asks for permission once. You get an address and a code.
   - If not, note: every question in order, and who asked it. Note it too if Windows asks a second question of its own about Star Glass.
-- [ ] **2.2 A real phone.** Type the code on the phone. Then remove the phone on the Touch screens page, and add it again by scanning the picture.
+- [ ] **2.2 A real phone.** Type the code on the phone. Then remove the phone on the page Phones and tablets, and add it again by scanning the picture.
   - Should happen: both ways work, and the phone's list of screens opens.
   - If not, note: phone, browser, and what the page says.
 - [ ] **2.3 A real tablet.** Open Screen 1 on it while you play. Turn it upright and back.
@@ -160,13 +172,13 @@ Bring a ship you know, some aUEC, and a short contract you can finish. Keep the 
   - Should happen: the balance shows only there. The logbook cannot be opened on the device.
   - If not, note: where else the balance showed.
 - [ ] **2.6 Setup from the device.** Tap the title, press **Set up this screen**, and change one row.
-  - Should happen: the Situations page on the PC shows the change.
+  - Should happen: the page Screens on the PC shows the change.
   - If not, note: the message on the device.
 - [ ] **2.6b A laptop.** On its list of screens, download the file, open it, place the screens, and open it again. Close the screens and open the file once more.
   - Should happen: every screen comes back to its monitor without the browser's bars.
   - If not, note: the words in the black window, and what Windows asked.
 - [ ] **2.7 The next day.** Restart the PC and the router, start Star Glass, and open the device again.
-  - Should happen: it connects without a code. If the PC's address changed, the old address does not open and the new one is on the Touch screens page.
+  - Should happen: it connects without a code. If the PC's address changed, the old address does not open and the new one is on the page Phones and tablets.
   - If not, note: what the device says.
 - [ ] **2.8 Remove.** Press **Remove** beside the device while it shows a screen.
   - Should happen: it stops at once and asks for a code.
@@ -235,7 +247,7 @@ Bring a ship you know, some aUEC, and a short contract you can finish. Keep the 
 - [ ] **5.1 Touch panel.** Open a numbered screen full screen on a touch panel connected to the gaming PC, and play.
   - Should happen: buttons react to the first touch.
   - Note in any case: whether touching it brings the mouse pointer over the game or takes the controls away from it. This is a known fault that Star Glass cannot fix.
-- [ ] **5.1b Open my screens.** Open two or more screens, drag each to its monitor and fill one with F11. Quit Star Glass, start it, and press **Open my screens**.
+- [ ] **5.1b Open my screens.** Open two or more screens, drag each to its monitor and fill one with F11. Quit Star Glass, start it, and press **Open my screens**. Then add a screen to the desk on the page **Screens** and press **Save all**: the number beside **Open my screens** on the page **Flight** must go up by one.
   - Should happen: each opens on its own monitor, at its size, without a browser's bars, and the game keeps the keyboard.
   - If not, note: which screen, and where it opened instead.
 - [ ] **5.2 Small panel.** Do the same on a 7 inch panel of 1024 x 600.

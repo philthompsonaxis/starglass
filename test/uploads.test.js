@@ -1,4 +1,5 @@
 // Uploaded pictures and voice clips: src/uploads.js and public/art.js. All pictures here are made by the test.
+import './lib/tidy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

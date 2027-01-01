@@ -1,4 +1,5 @@
 // The parts of the Windows app that need no Electron. Nothing here changes Windows settings.
+import './lib/tidy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

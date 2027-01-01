@@ -72,7 +72,7 @@ async function start() {
     if (err.code !== 'EADDRINUSE') throw err;
     return portTaken(port);
   }
-  screens.reload();
+  screens.reload(); screens.desk(server.desk());
   tray = new Tray(here('icon.ico'));
   tray.setToolTip(tip());
   tray.on('click', () => openPage());

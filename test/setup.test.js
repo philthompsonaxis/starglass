@@ -114,7 +114,7 @@ test('a new setup is the ready-made one, and changes are saved', () => {
   assert.deepEqual(s.screen(2).views, DEFAULTS[2]);
   assert.equal(s.setCell(2, 'ship', 'quantum').views.ship, 'quantum'); s.setCell(2, 'foot', null);
   const again = new Setup(JSON.parse(JSON.stringify(saved))); assert.deepEqual(again.all(), s.all());
-  assert.deepEqual(again.reset(2).views, DEFAULTS[2]); assert.equal(DEFAULTS[2].ship, 'power');
+  assert.deepEqual(again.reset(2).views, DEFAULTS[2]); assert.equal(DEFAULTS[2].ship, 'status');
   again.all().screens[1].views.ship = 'x'; assert.equal(again.screen(1).views.ship, 'overview', 'what is handed out is a copy');
 });
 test('only known screens, situations and views are accepted', () => {
@@ -132,10 +132,10 @@ test('the two settings from before v1 carry over', () => {
   const from = (footScreen, jobScreen) => new Setup({ gamePort: 2942, footScreen, jobScreen });
   assert.deepEqual(from(1, 2).screen(3).views, DEFAULTS[3]); assert.deepEqual(from().screen(1).views, DEFAULTS[1]);
   const s = from(3, 4);
-  assert.deepEqual(s.screen(3).views, { foot: 'pilot', ship: 'weapons', ground: 'weapons', hover: 'weapons', mining: 'weapons', salvage: 'weapons', scanning: 'weapons' });
-  assert.deepEqual(s.screen(4).views, { foot: null, ship: 'quantum', ground: 'quantum', hover: 'quantum', mining: 'mining', salvage: 'salvage', scanning: 'scanning' });
+  assert.deepEqual(s.screen(3).views, { foot: 'pilot', ship: 'quantum', ground: 'quantum', hover: 'quantum', mining: 'quantum', salvage: 'quantum', scanning: 'quantum' });
+  assert.deepEqual(s.screen(4).views, { foot: null, ship: 'power', ground: 'power', hover: 'power', mining: 'mining', salvage: 'salvage', scanning: 'scanning' });
   for (const n of [1, 2, 5]) assert.ok(Object.values(s.screen(n).views).every((v) => v === null), 'screens that never changed still do not');
-  assert.deepEqual(from(2, 2).screen(2).views, { foot: 'pilot', ship: 'power', ground: 'power', hover: 'power', mining: 'mining', salvage: 'salvage', scanning: 'scanning' });
+  assert.deepEqual(from(2, 2).screen(2).views, { foot: 'pilot', ship: 'status', ground: 'status', hover: 'status', mining: 'mining', salvage: 'salvage', scanning: 'scanning' });
   assert.ok(SCREENS.every((n) => Object.values(from(0, 0).screen(n).views).every((v) => v === null)), 'none stays none');
 });
 test('slots are checked and limited', () => {
@@ -160,7 +160,7 @@ test('a reset says exactly what is lost', () => {
   const names = Object.fromEntries(Object.entries(SECTIONS).map(([k, v]) => [k, v.title])); const s = new Setup(null);
   for (const n of SCREENS) assert.deepEqual(lostByReset(n, s.screen(n), names), []);
   s.setScreen(2, { views: { ship: null, foot: 'comms' }, slots: { power: { a: 'x', b: 'y' } } });
-  assert.deepEqual(lostByReset(2, s.screen(2), names), ['On foot: Communications becomes not set', 'Flying a ship: not set becomes Power Management', '2 swapped gauges and keys go back']);
+  assert.deepEqual(lostByReset(2, s.screen(2), names), ['On foot: Communications becomes not set', 'Flying a ship: not set becomes Self Status', '2 swapped gauges and keys go back']);
   s.reset(2); assert.deepEqual(lostByReset(2, s.screen(2), names), []);
 });
 test('what the page sends for Undo brings back exactly what was there', () => {
@@ -174,7 +174,7 @@ test('a paired device changes only the screen it has open', () => {
   assert.ok(Object.keys(api).every((k) => !/import|export/.test(k)));
   const open = (n, device) => api['GET /api/screen-setup']({}, new URL(`http://x/?screen=${n}`), device);
   const set = (screen, device) => api['POST /api/screen-setup']({ screen, situation: 'ship', view: 'comms' }, null, device);
-  assert.throws(() => set(2, d), /not showing/); assert.equal(open(2, d).views.ship, 'power'); assert.throws(() => set(2, d), /not showing/, 'reading grants nothing'); has.add(2); assert.equal(set(2, d).views.ship, 'comms');
+  assert.throws(() => set(2, d), /not showing/); assert.equal(open(2, d).views.ship, 'status'); assert.throws(() => set(2, d), /not showing/, 'reading grants nothing'); has.add(2); assert.equal(set(2, d).views.ship, 'comms');
   assert.throws(() => set(3, d), /not showing/); assert.throws(() => set(2, { id: 'b' }), /not showing/); assert.throws(() => api['POST /api/screen-setup/reset']({ screen: 3 }, null, d), /not showing/);
   assert.throws(() => set(2, undefined), /gaming PC/); assert.throws(() => open('x', d), /list/); assert.equal(set(4, null).views.ship, 'comms');
   assert.deepEqual(s.screen(3).views, DEFAULTS[3]); has.clear(); assert.throws(() => set(2, d), /not showing/, 'a closed screen is no longer its own'); has.add(2); assert.deepEqual(api['POST /api/screen-setup/reset']({ screen: 2 }, null, d).views, DEFAULTS[2]);

@@ -1,5 +1,5 @@
 // The live feed from Star Glass. It reconnects by itself: phones cut connections when they sleep.
-const NAMES = ['info', 'status', 'actions', 'session', 'setup', 'uploads', 'alerts', 'speaker', 'checklists', 'living', 'frame'];
+const NAMES = ['info', 'status', 'actions', 'session', 'setup', 'seen', 'open', 'uploads', 'alerts', 'speaker', 'checklists', 'living', 'frame'];
 const QUIET_MS = 7000; // the server sends something every second
 
 /** The numbered screens of this page: none or one. Null where it cannot be known: in the worker, which serves several windows. */

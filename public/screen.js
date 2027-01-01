@@ -11,7 +11,7 @@ import { LAYOUTS } from './layouts.js';
 import { SECTIONS } from './mfd.js';
 import { say, beat, joinSpeakers, takeAlerts, takeSpeaker, reloadClips } from './voice.js';
 import { createSwitcher, situationOf, firstView, DEFAULTS } from './situations.js';
-import { arrowOrder, onArrows } from './cockpits.js';
+import { arrowPath, onArrows, shownElsewhere } from './cockpits.js';
 import { pickedCraft } from './picker.js';
 import { createArtwork } from './artwork.js';
 import { createScreenMenu } from './screen-menu.js';
@@ -20,8 +20,9 @@ import { createEditor } from './edit.js';
 import { changed } from './slots.js';
 import { createBuilder } from './builder.js';
 import { createLiving } from './living.js';
+import { kindOf, joinModes } from './kinds.js';
 import { takeLists } from './checklists.js';
-import { recipe, startOn, shapeOn, piecesOf, idsOf, onFoot, OWN_ID } from './board.js';
+import { readyView, shapeOn, piecesOf, idsOf, onFoot, OWN_ID } from './board.js';
 import { namesIn } from './setup.js';
 import { attempt, guarded, report } from './guard.js';
 import { ARMED_MS, CALM_MS, pressGuard } from './press.js';
@@ -31,8 +32,16 @@ const small = matchMedia('(max-width:620px),(max-height:620px)');
 // ?only=power fills the screen with that one section and nothing else.
 // ?screen=2 is a numbered screen: the same, but it follows the setup of that screen (situations.js) and has a pin.
 const query = new URLSearchParams(location.search);
+/**
+ * The Screens page, when it holds this one to show and change a view in (screens-page-frame.js). Only a page of this app can: see
+ * frame-ancestors in server.js. Then this page has no feed of its own, makes no sound, moves nothing, and none of its keys sends anything.
+ */
+const holder = query.get('edit') === 'here' && parent !== window ? parent.starGlassScreens?.(window) ?? null : null;
+document.documentElement.toggleAttribute('data-held', Boolean(holder));
+let held = null; // what that page wants to see: { view, own, shape, kind, chosen }
 const monitor = /^[1-9]$/.test(query.get('screen') ?? '') ? query.get('screen') : null;
-if (monitor) navigator.locks?.request(`starglass-screen-${monitor}`, { mode: 'shared' }, () => new Promise(() => {})); // held while this window is open, so the Touch screens page can say so
+if (monitor) navigator.locks?.request(`starglass-screen-${monitor}`, { mode: 'shared' }, () => new Promise(() => {})); // held while this window is open, so the Screens page can say so
+// That page can also ask where the windows stand, to lay out its picture of the desk.
 /** The views the player made, as last heard from the server: kept here so that this window can open on one at once. */
 let made = {}; try { made = JSON.parse(localStorage.getItem('own-views')) ?? {}; } catch { /* none kept */ }
 const views = [...Object.keys(SECTIONS), ...Object.keys(made)]; // the same list for as long as the page is open: takeOwn() changes what is in it
@@ -77,7 +86,15 @@ function askWallet() { feed?.(remote && money); }
 // ---- theme: follows the ship unless one is picked by hand --------------------
 const pick = $('theme');
 pick.append(new Option('Match ship', 'auto'), ...Object.entries(THEMES).map(([code, t]) => new Option(t.name, code)));
-const chosen = () => { const c = localStorage.getItem('theme'); return THEMES[c] ? c : 'auto'; };
+/** One look for every screen, saved on the gaming PC. Kept here as well, so that a screen opens in it at once. */
+const chosen = () => { const c = allSetup ? allSetup.look : localStorage.getItem('look'); return Object.hasOwn(THEMES, c ?? '') ? c : 'auto'; };
+function takeLook(look) {
+  if (look) localStorage.setItem('look', look); else localStorage.removeItem('look');
+  const old = localStorage.getItem('theme'); localStorage.removeItem('theme'); // before, each browser had its own
+  if (!look && !remote && !holder && Object.hasOwn(THEMES, old ?? '')) post('/api/look', { look: old }).catch(() => {});
+  pick.disabled = remote && !monitor; // a device changes it from a numbered screen
+  if (raw && frame) take(raw); else applyTheme();
+}
 let applied = null;
 /** The name of the cockpit. Without one for this maker, single views and ground and hover vehicles use a plain one in the maker's colours. */
 const deckOf = () => THEMES[applied].deck ?? (only || layout !== 'ship' ? 'plain' : null);
@@ -105,7 +122,7 @@ function buildDeck() {
   if (name) root.dataset.deck = name; else root.removeAttribute('data-deck');
   loadSheet(THEMES[applied].deck);
   show('deck', name);
-  const make = (maker) => createDeck($('deck'), wire, { maker, kind: layout, money: (on) => { money = on; askWallet(); }, ask: () => panel.ask(), swaps: (view) => (monitor ? slots[view] ?? {} : null), drawn: fitGrid, own: (view) => (builder.on ? builder.draft : made[view] ? { ...made[view], on: grid } : OWN_ID.test(view) ? { name: '', shape: 'wide', pieces: [], coming: true } : null) }); // coming: the server has not said yet what is in it
+  const make = (maker) => createDeck($('deck'), wire, { maker, kind: layout, money: (on) => { money = on; askWallet(); }, ask: () => panel.ask(), swaps: (view) => (monitor ? slots[view] ?? {} : held?.chosen ?? null), shape: () => grid, drawn(board) { fitGrid(board); joinSoon(); }, own: (view) => (builder.on ? builder.draft : made[view] ? { ...made[view], on: grid } : OWN_ID.test(view) ? { name: '', shape: 'wide', pieces: [], coming: true } : null) }); // coming: the server has not said yet what is in it
   deck = name ? attempt(`cockpit ${name}`, () => make(THEMES[applied]), () => make({ ...THEMES[applied], cockpit: null })) : null;
   if (page) openPage(page);
   builder.lay();
@@ -131,15 +148,15 @@ function paint(code) {
   applied = code;
   backdrop.theme(t);
 }
-pick.onchange = () => { localStorage.setItem('theme', pick.value); applyTheme(); };
+pick.onchange = async () => { try { takeLook((await post('/api/look', { look: pick.value })).look); } catch { pick.value = chosen(); } };
 addEventListener('storage', (e) => { // a choice on one screen applies to all of them
   if (switcher && e.key === KEPT && e.newValue) { kept = e.newValue; switcher.adopt(kept); follow(); }
-  if (e.key === null || e.key === 'theme' || e.key === 'driving') { if (raw && frame) take(raw); else applyTheme(); }
+  if (e.key === null || e.key === 'driving') { if (raw && frame) take(raw); else applyTheme(); }
 });
 
 // ---- motion and sound: remembered on this PC, shared by all screens -----------
-const motionOn = () => (localStorage.getItem('motion') ?? (matchMedia('(prefers-reduced-motion:reduce)').matches ? 'off' : 'on')) === 'on';
-const soundOn = () => localStorage.getItem('sound') === 'on';
+const motionOn = () => !holder && (localStorage.getItem('motion') ?? (matchMedia('(prefers-reduced-motion:reduce)').matches ? 'off' : 'on')) === 'on';
+const soundOn = () => !holder && localStorage.getItem('sound') === 'on';
 function applyOptions() {
   document.documentElement.dataset.motion = motionOn() ? 'on' : 'off';
   $('motion').setAttribute('aria-pressed', motionOn()); $('sound').setAttribute('aria-pressed', soundOn());
@@ -168,7 +185,7 @@ function wire(b, def, sub, { needsState = false, quiet = false } = {}) {
   let armed = null; let armedAt = 0; const born = guard.now();
   const disarm = () => { clearTimeout(armed); armed = null; guard.waiting.delete(disarm); b.classList.remove('armed'); note = null; dirty = true; };
   b.onclick = async (e) => {
-    if (editor.on || builder.on || def.busy?.() || !guard.meant(e, b, born)) return; // nothing is sent while the gauges are being edited, or while a key is still held
+    if (holder || editor.on || builder.on || def.busy?.() || !guard.meant(e, b, born)) return; // nothing is sent while the gauges are being edited, or while a key is still held
     if (armed && guard.now() - armedAt < CALM_MS) return;
     beep(def.confirm && !armed ? -1 : 1);
     if (motionOn()) { b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); }
@@ -194,7 +211,7 @@ function wire(b, def, sub, { needsState = false, quiet = false } = {}) {
 function makeKey(def) {
   const b = el('button', `key${def.confirm ? ' risk' : ''}`);
   const sub = el('small');
-  b.append(el('span', '', def.label), sub, el('b'));
+  b.append(el('span', '', def.label), sub, el('b')); b.dataset.kind = kindOf(def); if (b.dataset.kind !== 'action') b.append(el('i', 'km'));
   $('keys').append(b);
   return wire(b, def, sub);
 }
@@ -246,8 +263,13 @@ function follow() {
 }
 /** A view picked by hand: it lasts until the situation changes, or until the pin is released. */
 function openView(name) { menu(false); if (switcher) { switcher.choose(name); follow(); } else showView(name); }
-/** The views the arrows go through. What the screens that this desk does not have would show comes first (cockpits.js). */
-const arrowViews = () => (switcher ? arrowOrder(switcher.home, onArrows(allSetup?.screens, allSetup?.desk, switcher.situation ?? 'ship')[monitor] ?? [], views) : views);
+let openScreens = []; // the numbered screens that are open anywhere
+/** The views the arrows go through: in the player's order, without those the other open screens show (cockpits.js). */
+function arrowViews() {
+  const { screens, desk, arrows } = allSetup ?? {}; if (!switcher) return arrowPath({ now: only, home: only, all: views, arrows });
+  const situation = switcher.situation ?? 'ship';
+  return arrowPath({ now: only, home: switcher.home, extra: onArrows(screens, desk, situation)[monitor], all: views, arrows, elsewhere: shownElsewhere(screens, openScreens, monitor, situation) });
+}
 const stepView = (by) => { const all = arrowViews(); openView(all[(all.indexOf(only) + by + all.length) % all.length]); };
 /** The player's own pieces, as the server has them. The view is built again only when its own have changed. */
 function takeSlots(all) {
@@ -273,14 +295,19 @@ async function changeSlot(slot, piece) {
 /** The server's setup for this screen. The first one is where this window starts, not a change to it. */
 function takeSetup(table) {
   if (!switcher || !table) return;
-  if (setUp) switcher.setup(table); else { switcher = switching(table, switcher.save()); setUp = true; }
+  if (setUp) switcher.setup(table); else { switcher = switching(table, switcher.save()); setUp = true; if (!RELOADED) { switcher.start(query.get('at')); startLayout(); } tellSize(); }
   follow();
 }
+/** Until the game says what the player is in, a view for a ground or hover vehicle is drawn for that. */
+function startLayout() { if (!frame) { layout = Object.hasOwn(LAYOUTS, switcher.situation ?? '') ? switcher.situation : 'ship'; applyTheme(); } }
+/** A reload, such as after an update, goes on where it was. A window that is opened starts on what the page Screens shows for it. */
+const RELOADED = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+if (monitor) addEventListener('starglass-show', (e) => { if (setUp) { switcher.start(e.detail); startLayout(); follow(); } }); // opened again from the page Screens while it was open: desktop/windows.js
 /** The setup from the server. Another cockpit waits while the player edits this screen or answers a question on it. */
 function takeAll(data) {
   takeDesk(data.desk); takeOwn(data.own);
   if (allSetup && data.active !== allSetup.active && (builder.on || editor.on || panel.open)) { waiting = data; panel.another(data.cockpits?.[data.active]?.name ?? 'of this ship'); return; }
-  waiting = null; allSetup = data; panel.setup(data); takeSetup(data.screens?.[monitor]?.views); takeSlots(data.screens?.[monitor]?.slots);
+  const look = allSetup?.look; const first = !allSetup; waiting = null; allSetup = data; if (first || look !== data.look) takeLook(data.look); panel.setup(data); takeSetup(data.screens?.[monitor]?.views); takeSlots(data.screens?.[monitor]?.slots);
 }
 const step = (by) => { const all = Object.keys(PAGES); openPage(all[(all.indexOf(page) + by + all.length) % all.length]); };
 $('prev').onclick = () => step(-1);
@@ -311,7 +338,11 @@ function usedOn() {
   }
   return seen;
 }
+/** Modes side by side become one strip, once the view has its places. */
+let joining = 0; function joinSoon() { cancelAnimationFrame(joining); joining = requestAnimationFrame(() => joinModes($('deck'))); }
+new ResizeObserver(joinSoon).observe($('deck')); document.fonts?.ready.then(joinSoon);
 const builder = createBuilder({
+  reading: () => shown, desk: holder,
   board: () => deck?.board(), bar: () => deck.bar(), redraw() { deck?.rebuild(); show('off', false); dirty = true; }, ask: panel.show, shut: panel.shut, usedOn, taken: () => views.map(titleOf),
   instead: () => (monitor && Object.hasOwn(SECTIONS, only) ? named() : null),
   /** instead: the new view takes the place of the one it was made from, wherever this screen shows that one. */
@@ -326,6 +357,7 @@ const builder = createBuilder({
   onChange(saved) {
     menu(false); guard.moved(); dirty = true;
     if (builder.on) { deck?.rebuild(); return; }
+    if (holder) return openPage(page);
     reshape();
     if (saved) { takeOwn({ ...made, [saved.key]: saved.view }); openView(saved.key); }
     if (switcher) follow(); else if (!views.includes(only)) only = 'overview'; // it was deleted meanwhile
@@ -335,11 +367,13 @@ const builder = createBuilder({
 });
 /** The grid follows the window. A view that is being edited keeps the grid it was opened on. */
 function reshape() {
-  if (builder.on) return;
+  if (builder.on || holder) return;
   const next = shapeOn(innerWidth, innerHeight, { wished: desk, now: grid }); if (next === grid) return;
-  grid = next; if (made[only]) { guard.moved(); deck?.rebuild(); dirty = true; }
+  grid = next; if (only || document.documentElement.hasAttribute('data-compact')) { guard.moved(); deck?.rebuild(); dirty = true; }
 }
-let resized = null; addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(reshape, 150); }); // once it is still
+let resized = null; addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(reshape, 150); tellSize(); }); // once it is still
+/** The page Screens draws this screen at the size of its real window. */
+let telling = null; function tellSize() { if (!monitor || holder) return; clearTimeout(telling); telling = setTimeout(() => { if (Math.min(innerWidth, innerHeight) >= 200) post('/api/seen', { screen: Number(monitor), width: innerWidth, height: innerHeight }).catch(() => {}); }, 800); }
 /** all: the player's real screens, when they have said what those are. */
 function takeDesk(all) {
   if (!monitor) return;
@@ -353,7 +387,7 @@ function startOwn(what, view) {
   const old = made[only];
   if (what === 'edit') return builder.start({ id: only, ...old }, grid);
   if (what === 'copy' && old) return builder.start({ ...old, rev: undefined, name: '' }, grid, named());
-  builder.start({ name: '', shape: grid, pieces: what === 'blank' ? [] : startOn(grid, recipe(only, { kind: layout, chosen: slots[only], tab: deck.tab() })) }, grid, what === 'blank' ? '' : named());
+  builder.start(what === 'blank' ? { name: '', shape: grid, pieces: [] } : readyView(only, '', grid, { kind: layout, chosen: slots[only] }), grid, what === 'blank' ? '' : named());
 }
 $('own').onclick = () => panel.show((card) => {
   const view = only;
@@ -388,10 +422,10 @@ function settle(f) {
 /** The look follows what you are in. A screen with one view keeps the last look on foot too, and so does every seat that is not at the controls. */
 function followLook(f) {
   if (f.craft) {
-    layout = Object.hasOwn(LAYOUTS, f.craft.kind) ? f.craft.kind : 'ship';
+    layout = held?.kind ?? (Object.hasOwn(LAYOUTS, f.craft.kind) ? f.craft.kind : 'ship');
     const code = f.craft.picked ?? themeFor(f.craft);
     if (code !== shipTheme) { shipTheme = code; if (f.vehicle || code !== 'DEFAULT') localStorage.setItem('last-ship', code); }
-  } else if (!only && f.me?.on !== 'seat') { shipTheme = 'DEFAULT'; layout = 'ship'; }
+  } else if (!only && f.me?.on !== 'seat') { shipTheme = 'DEFAULT'; layout = held?.kind ?? 'ship'; }
   applyTheme();
 }
 /** Keys that wait for their second press do so for this craft and this activity. A new craft also puts its keys under a finger that is down. */
@@ -439,14 +473,17 @@ setInterval(() => { if (waiting) takeAll(waiting); if (!quiet && stalled(status.
 applyTheme();
 applyOptions();
 openPage(location.pathname.split('/')[2]);
-const living = createLiving({ root: document.documentElement, screen: monitor ? Number(monitor) : null });
-joinSpeakers({ screen: monitor ? Number(monitor) : null });
-feed = subscribe({
+const living = holder ? { reading() {}, settings() {} } : createLiving({ root: document.documentElement, screen: monitor ? Number(monitor) : null });
+if (!holder) joinSpeakers({ screen: monitor ? Number(monitor) : null });
+const handlers = {
   living(s) { living.settings(s); },
   checklists(c) { takeLists(c); dirty = true; },
   info(i) { remote = i.remote; show('own', only && (monitor || !remote)); show('demo', i.demo); document.documentElement.toggleAttribute('data-demo', Boolean(i.demo)); askWallet(); show('home', i.remote); artwork.load(); }, // also after the connection comes back
   status(s) { status = s; frameAt = Date.now(); quiet = false; if (s.state !== 'connected') { frame = null; notice(null); panel.craft(null, null); alerts.clear(); living.reading(null); } dirty = true; },
   setup(data) { takeAll(data); if (query.get('edit') && made[only]) { query.delete('edit'); startOwn('edit', only); } },
+  /** Without the game, every window and the page Screens take the look of the last craft from the same place. */
+  seen({ ship }) { if (frame || !only) return; shipTheme = THEMES[ship] ? ship : 'DEFAULT'; localStorage.setItem('last-ship', shipTheme); applyTheme(); },
+  open(list) { openScreens = list; },
   uploads() { artwork.load(); reloadClips(); },
   session(s) { session = s.current; dirty = true; beat(false); },
   alerts(a) { takeAlerts(a); if (alerts.use(a.settings)) { built = null; buildDeck(); } dirty = true; }, // some gauges have their limits drawn in
@@ -458,5 +495,19 @@ feed = subscribe({
     if (f.playing) { alerts.update(f); for (const line of alerts.lines) say(line); } else alerts.clear();
     try { take(f); } catch (e) { report('the reading', e); quiet = true; frame = null; dirty = true; } // the numbers of the one before must not stay
   },
-});
+};
+/** What the Screens page asks for: a ready-made view as every screen shows it, or one of the player's own (own). grid: with the squares to change it on. */
+function present(next) {
+  const was = held; held = next; const { view, own, shape, kind } = next; const turned = grid !== shape; grid = shape;
+  if (own && next.grid) { only = view; if (builder.on) builder.held.take(own, shape); else builder.start(own, shape); if (layout !== kind) { layout = kind; buildDeck(); } return; }
+  made = own ? { [view]: own } : {};
+  const same = !builder.on && !turned && was && !own && !was.own && only === view && JSON.stringify(was.chosen) === JSON.stringify(next.chosen); only = view;
+  if (builder.on) builder.held.end(); else if (!same) openPage(page);
+  if (layout !== kind) { layout = kind; buildDeck(); }
+}
+if (holder) {
+  for (const n of document.body.children) n.inert = true; // the grid for changing a view comes on top, and is not
+  holder.feed({ ...handlers, living() {}, speaker() {}, open() {}, uploads: () => artwork.load(), setup(d) { allSetup = d; takeLook(d.look); }, session(s) { session = s.current; dirty = true; }, alerts(a) { if (alerts.use(a.settings)) { built = null; buildDeck(); } dirty = true; } });
+  holder.ready({ show: present, held: builder.held, lit: (on) => document.documentElement.toggleAttribute('data-lit', on) });
+} else feed = subscribe(handlers);
 requestAnimationFrame(loop);

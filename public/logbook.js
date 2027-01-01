@@ -1,12 +1,17 @@
 // The Logbook page: sessions by day, one session in full, earnings, search, notes, sorting money, and export.
 import { el, set, show, post, request } from './shared.js';
-import { DASH, num, signed } from './format.js';
+import { num, signed } from './format.js';
+import { drawTimeline } from './logbook-timeline.js';
+import { RANGES, datesOf, wordsFor } from './logbook-dates.js';
+import { FACTS, STRIP, listFacts, longest, netOf, played, shortPlaces, shows } from './logbook-fields.js';
+import { customWindow } from './logbook-custom.js';
 
 const LABELS = { payout: 'Payout', purchase: 'Purchase', sale: 'Sale', transfer: 'Transfer', other: 'Other' };
 const CHOICES = { up: ['payout', 'sale', 'transfer', 'other'], down: ['purchase', 'transfer', 'other'] };
 const GROUPS = { contract: ['Contract', 'No contract'], craft: ['Vehicle', 'Not in a vehicle'], activity: ['Activity', 'No activity'] };
 const ROWS = 12; // earnings shown before "Show all"
 const TOAST_MS = 10000;
+const CALM = 7; // up to this many facts of a session stand together without headings
 
 const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
 const thisYear = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
@@ -18,12 +23,9 @@ function dayName(t) {
   if (dayKey(t) === before.toDateString()) return 'Yesterday';
   return (new Date(t).getFullYear() === now.getFullYear() ? thisYear : anyYear).format(t);
 }
-const played = (ms) => { const m = Math.round(ms / 60000); return m < 1 ? 'Under 1 min' : m < 60 ? `${m} min` : `${num(Math.floor(m / 60))} h ${m % 60} min`; };
-const netOf = (s) => (s.uecStart == null || s.uecEnd == null ? null : s.uecEnd - s.uecStart);
 const plain = (word) => (word ? word[0].toUpperCase() + word.slice(1).replaceAll('_', ' ') : '');
 const count = (n, one, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`;
 const some = (all, max = 3) => (all.length > max ? `${all.slice(0, max).join(', ')} and ${all.length - max} more` : all.join(', '));
-const longest = (times) => Object.entries(times).sort((a, b) => b[1] - a[1]);
 
 const button = (text, run, cls = '') => { const b = el('button', cls, text); b.type = 'button'; b.onclick = run; return b; };
 const named = (node, name) => { node.setAttribute('aria-label', name); return node; };
@@ -36,34 +38,6 @@ function choice(name, options, run) {
   return { node, mark: (key) => { for (const b of all) b.setAttribute('aria-pressed', b.dataset.key === key); } };
 }
 
-/** What a balance change was, as a sentence. A guess always says "likely". */
-function moneySentence(m) {
-  const sum = `${num(Math.abs(m.amount))} aUEC`; const up = m.amount > 0; const job = m.contract ? ` for ${m.contract}` : '';
-  switch (m.label) {
-    case 'payout': return `Received ${sum}${job}`;
-    case 'purchase': return `Bought something for ${sum}`;
-    case 'sale': return `Sold something for ${sum}`;
-    case 'transfer': return up ? `Received a transfer of ${sum}` : `Transferred ${sum}`;
-    case 'other': return `Balance ${up ? 'rose' : 'fell'} by ${sum}`;
-    default: return m.guess === 'payout' ? `Likely received ${sum}${job}` : m.guess === 'purchase' ? `Likely bought something for ${sum}` : `Balance ${up ? 'rose' : 'fell'} by ${sum}, reason unknown`;
-  }
-}
-/** The timeline in stays: each place, when it was reached, and what happened there. */
-function stays(s) {
-  const all = [{ place: null, t: null, lines: [] }];
-  for (const e of s.timeline) {
-    const place = !e.money && /^Arrived: (.+)$/s.exec(e.text)?.[1];
-    if (place) {
-      // The first place is where the session began, so what came just before belongs to it.
-      if (all.length === 1 && !all[0].place) Object.assign(all[0], { place, t: e.t }); else all.push({ place, t: e.t, lines: [] });
-      continue;
-    }
-    const text = e.money ? moneySentence(s.money.find((m) => m.id === e.money)) : e.text.replace(/^Tracking contract: /, 'Started tracking ');
-    all.at(-1).lines.push({ t: e.t, money: e.money, text });
-  }
-  return all.filter((x) => x.place || x.lines.length);
-}
-
 async function get(path) {
   const res = await request(path); const data = await res.json();
   if (!res.ok) throw new Error(data.error);
@@ -74,6 +48,7 @@ async function get(path) {
 export function mountLogbook(host) {
   let data = null; let list = []; let pages = 1; // pages of the list shown so far
   let open = null; let view = 'sessions'; let group = 'contract'; let allRows = false;
+  let chosen = null; // what the player chose to see
   let asked = 0; let fetching = 0; let typing; let toastTimer;
   const wide = matchMedia('(min-width:901px)');
 
@@ -85,7 +60,19 @@ export function mountLogbook(host) {
     const a = el('a', '', text); a.href = `/api/logbook/${path}`; a.download = ''; a.onclick = () => { exports.open = false; }; links.append(a);
   }
   exports.append(el('summary', 'ui-main', 'Export'), links);
-  const head = el('div', 'ui-head'); head.append(title, exports, el('p', '', 'Every session you play with Star Glass running, saved only on this PC.'));
+  const custom = customWindow({ view: () => chosen, async save(next) {
+    const before = chosen; chosen = next; redraw();
+    // One after another, so that the last one made is the last one saved.
+    const mine = saving = saving.then(() => post('/api/logbook/view', next)).then(() => true, () => false);
+    const ok = await mine; if (!ok && chosen === next) { chosen = before; redraw(); }
+    return ok;
+  } });
+  let saving = Promise.resolve(true); let shown = null; // shown: draws the picked session again as it is chosen now
+  const redraw = () => { if (data) drawDays(); shown?.(); };
+  const customize = button('Customize', () => custom.open());
+  // The line that opened it may have been drawn again, or be gone.
+  custom.node.onclose = () => { const at = document.activeElement; if (!at || at === document.body || custom.node.contains(at)) (detail.querySelector('.log-hidden') ?? customize).focus(); };
+  const head = el('div', 'ui-head'); head.append(title, customize, exports, el('p', '', 'Every session you play with Star Glass running, saved only on this PC.'));
 
   const damaged = el('p', 'ui-state warn log-damaged');
   const sums = el('dl', 'ui-totals'); const sumNote = el('p', 'ui-sub');
@@ -93,12 +80,16 @@ export function mountLogbook(host) {
 
   const q = named(el('input'), 'Search the logbook'); q.type = 'search'; q.placeholder = 'Search names and notes';
   const select = (name) => named(el('select'), name); const date = () => { const i = el('input'); i.type = 'date'; return i; };
-  const pick = { ship: select('Vehicle'), place: select('Place'), contract: select('Contract'), from: date(), to: date() };
+  const pick = { ship: select('Vehicle'), place: select('Place'), contract: select('Contract'), shard: select('Shard'), from: date(), to: date() };
   const dated = (text, input) => { const l = el('label', '', text); l.append(input); return l; };
   const clearButton = button('Clear filters', clearFilters, 'ui-quiet');
   const tools = named(el('div', 'ui-tools'), 'Filters'); tools.setAttribute('role', 'search');
+  // The quick choices fill in the two dates; the filter itself only knows those.
+  let range = 'all'; const ranges = choice('Dates', RANGES, (key) => { setRange(key); if (key === 'dates') pick.from.focus(); return filterChanged(); });
   const dates = el('div', 'log-dates'); dates.append(dated('From', pick.from), dated('To', pick.to));
-  tools.append(q, pick.ship, pick.place, pick.contract, dates, clearButton);
+  const rangeSaid = el('span'); const rangeBox = el('div', 'log-range'); rangeBox.append(rangeSaid, button('Show all dates', () => { setRange('all'); ranges.node.querySelector('[aria-pressed=true]').focus(); return filterChanged(); }, 'ui-quiet'));
+  const when = el('div', 'log-when'); when.append(ranges.node, dates, rangeBox);
+  tools.append(q, pick.ship, pick.place, pick.contract, pick.shard, clearButton, when);
   const views = choice('Show', { sessions: 'Sessions', earnings: 'Earnings' }, (key) => { view = key; draw(); });
 
   const days = el('div'); const more = button('Show older sessions', older, 'ui-quiet log-more');
@@ -116,7 +107,7 @@ export function mountLogbook(host) {
   const foot = el('div', 'log-foot'); foot.append(bin, wipe);
   const toasts = el('div'); toasts.setAttribute('role', 'status');
   const dialog = el('dialog', 'ui-panel log-ask');
-  host.replaceChildren(head, damaged, strip, tools, views.node, split, earnings, none, foot, toasts, dialog);
+  host.replaceChildren(head, damaged, strip, tools, views.node, split, earnings, none, foot, toasts, dialog, custom.node);
 
   /* ---- telling and asking ---- */
   function hush() { clearTimeout(toastTimer); toasts.replaceChildren(); }
@@ -141,6 +132,12 @@ export function mountLogbook(host) {
   });
 
   /* ---- loading ---- */
+  function setRange(key) {
+    range = key; const made = datesOf(key); if (made) { pick.from.value = made.from; pick.to.value = made.to; }
+    ranges.mark(key); show(dates, key === 'dates'); sayRange();
+  }
+  function sayRange() { const words = wordsFor({ from: pick.from.value, to: pick.to.value }); set(rangeSaid, words); show(rangeBox, words); }
+  const noFilters = () => { q.value = ''; for (const p of Object.values(pick)) p.value = ''; setRange('all'); };
   const filtering = () => Boolean(q.value.trim() || Object.values(pick).some((p) => p.value));
   const address = (page) => {
     const params = new URLSearchParams({ page });
@@ -149,6 +146,7 @@ export function mountLogbook(host) {
     return `/api/logbook?${params}`;
   };
   async function load() {
+    setRange(range); // "Today" is another day when the page stays open past midnight
     const mine = ++asked; const got = new Map(); let last;
     for (let page = 1; page <= pages; page++) {
       last = await get(address(page));
@@ -158,7 +156,7 @@ export function mountLogbook(host) {
     }
     const trash = await get('/api/logbook/trash');
     if (mine !== asked) return;
-    data = { ...last, trash }; list = [...got.values()];
+    chosen ??= last.view; data = { ...last, trash }; list = [...got.values()];
     draw();
     if (!open && list.length && wide.matches) await fetchSession(list[0].id); // never an empty right side
   }
@@ -177,7 +175,7 @@ export function mountLogbook(host) {
     const last = now?.events?.at(-1); const key = now ? [now.id, last?.t, last?.text, now.uecEnd, now.deaths].join() : '';
     const age = Date.now() - seenAt;
     if (key === seen ? !now || age < LIVE_MS : age < 2000) return;
-    if (dialog.open || exports.open || foot.contains(document.activeElement)) return; // tried again in a moment
+    if (dialog.open || custom.node.open || exports.open || foot.contains(document.activeElement)) return; // tried again in a moment
     const was = running; const first = seen === undefined; running = now?.id ?? null; seen = key; seenAt = Date.now();
     if (!first) refresh(running ?? was);
   }
@@ -186,7 +184,7 @@ export function mountLogbook(host) {
     await reload(); rowOf(list[before]?.id)?.focus();
   }
   function filterChanged() { pages = 1; return reload(); }
-  function clearFilters() { q.value = ''; for (const p of Object.values(pick)) p.value = ''; q.focus(); return filterChanged(); }
+  function clearFilters() { noFilters(); q.focus(); return filterChanged(); }
 
   /* ---- drawing ---- */
   function options(node, first, names) {
@@ -199,9 +197,10 @@ export function mountLogbook(host) {
   function draw() {
     const { totals: t, choices, trash } = data; const any = data.all > 0; const found = data.total > 0;
     options(pick.ship, 'Any vehicle', choices.ships); options(pick.place, 'Any place', choices.places); options(pick.contract, 'Any contract', choices.contracts);
+    options(pick.shard, 'Any shard', choices.shards); show(pick.shard, choices.shards.length > 0 || pick.shard.value);
     show(damaged, data.damaged > 0);
     set(damaged, `${count(data.damaged, 'session file')} could not be read. Nothing was deleted: look in logbook\\damaged in your Star Glass data folder.`);
-    show(exports, any); show(tools, any); show(clearButton, found && filtering());
+    show(exports, any); show(customize, any); show(tools, any); show(clearButton, found && filtering());
     show(strip, found); show(views.node, found); views.mark(view);
     show(split, found && view === 'sessions'); show(earnings, found && view === 'earnings'); show(none, !found);
     const unsorted = t.unconfirmed.income + t.unconfirmed.spending;
@@ -244,10 +243,12 @@ export function mountLogbook(host) {
   function row(s) {
     const li = el('li'); const b = button('', () => openSession(s.id)); b.dataset.id = s.id;
     const text = el('span', 'ui-grow', some(longest(s.ships).map(([name]) => name), 2) || 'On foot');
-    text.append(el('span', 'ui-sub', [time.format(s.startedAt), played(s.playedMs), some(s.places, 2)].filter(Boolean).join(' · ')));
-    if (s.note) text.append(el('span', 'ui-sub log-quote', s.note.split('\n')[0]));
-    const side = el('span', 'ui-num', signed(netOf(s))); const unsorted = s.sums.unconfirmed.income + s.sums.unconfirmed.spending;
-    if (s.running) side.append(el('span', 'ui-sub', 'Playing now')); else if (unsorted) side.append(el('span', 'ui-sub', `${num(unsorted)} unsorted`));
+    const on = (id) => shows(chosen, 'list', id);
+    text.append(el('span', 'ui-sub', [time.format(s.startedAt), on('played') && played(s.playedMs), on('places') && shortPlaces(s)].filter(Boolean).join(' · ')));
+    const more = listFacts(s, chosen); if (more.length) { const facts = el('span', 'ui-sub log-more-facts'); facts.append(...more.map((f) => el('span', '', f))); text.append(facts); }
+    if (s.note && on('note')) text.append(el('span', 'ui-sub log-quote', s.note.split('\n')[0]));
+    const side = el('span', 'ui-num', on('net') ? signed(netOf(s)) : ''); const unsorted = s.sums.unconfirmed.income + s.sums.unconfirmed.spending;
+    if (s.running) side.append(el('span', 'ui-sub', 'Playing now')); else if (unsorted && on('unsorted')) side.append(el('span', 'ui-sub', `${num(unsorted)} unsorted`));
     b.append(text, side); li.append(b); return li;
   }
   const mark = () => { for (const b of days.querySelectorAll('button')) if (b.dataset.id === open) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); };
@@ -280,7 +281,7 @@ export function mountLogbook(host) {
     if (!wide.matches) host.scrollIntoView();
   }
   function closeSession(focus = true) {
-    const was = open; open = null; mark(); host.classList.remove('log-open'); detail.replaceChildren(emptySide());
+    const was = open; open = null; mark(); shown = null; host.classList.remove('log-open'); detail.replaceChildren(emptySide());
     if (focus) (rowOf(was) ?? title).focus();
   }
   const emptySide = () => { const d = el('div', 'ui-empty'); d.append(el('span', '', 'Pick a session to see its money and timeline.')); return d; };
@@ -292,36 +293,34 @@ export function mountLogbook(host) {
     const top = el('header'); top.append(button('Back to sessions', () => closeSession(), 'log-back'), h);
     const side = (up) => s.money.filter((m) => m.label !== 'transfer' && (m.amount > 0) === up).reduce((n, m) => n + Math.abs(m.amount), 0);
     const strip = el('dl', 'ui-totals');
-    const fill = (now) => { s = now; strip.replaceChildren(...totalsOf([['Played', played(s.playedMs)], ...(s.imported ? [] : [['Income', num(side(true))], ['Spending', num(side(false))]]), ['Net change', signed(netOf(s))], ['Deaths', num(s.deaths)]])); };
-    fill(s);
-    const facts = el('dl', 'log-facts'); const times = (all) => longest(all).map(([name, ms]) => `${name} (${played(ms).toLowerCase()})`).join(', ');
-    if (Object.keys(s.ships).length) facts.append(about('Vehicles', times(s.ships)));
-    if (s.places.length) facts.append(about('Places', s.places.join(', ')));
-    if (Object.keys(s.contracts).length) facts.append(about('Contracts', Object.keys(s.contracts).join(', ')));
-    const body = el('div', 'ui-body'); body.append(facts, noteBox(s));
+    const on = (id) => shows(chosen, 'session', id); const facts = el('div', 'log-all'); const note = noteBox(s);
+    const known = (group, want) => group.facts.filter((f) => STRIP.includes(f.id) === want && on(f.id)).map((f) => [f.name, f.id === 'net' ? signed(netOf(s)) : f.say(s)]).filter(([, text]) => text != null);
+    const fill = (now) => {
+      s = now; const income = { ...s, sums: { income: side(true), spending: side(false) } };
+      const top = known(FACTS[0], true).map(([name, text]) => [name, name === 'Income' ? num(income.sums.income) : name === 'Spending' ? num(income.sums.spending) : text]);
+      strip.replaceChildren(...totalsOf(top)); show(strip, top.length);
+      // The usual few stand together without a heading. Each further group says what it is about.
+      const groups = FACTS.map((g) => [g.group, known(g, false)]).filter(([, all]) => all.length); const plainly = groups.reduce((n, [, all]) => n + all.length, 0) <= CALM;
+      facts.classList.toggle('log-grouped', !plainly);
+      facts.replaceChildren(...(plainly ? [['', groups.flatMap(([, all]) => all)]] : groups).filter(([, all]) => all.length).flatMap(([name, all]) => { const dl = el('dl', 'log-facts'); dl.append(...all.map(([n, text]) => about(n, text))); return name && name !== FACTS[0].group ? [el('h3', 'ui-sub', name), dl] : [dl]; }));
+      show(note, on('note')); show(body, on('note') || groups.length);
+    };
+    const body = el('div', 'ui-body'); body.append(facts, note); fill(s);
 
     const sorted = el('span', 'ui-state'); const moneyHead = el('h3', 'log-h', 'Money'); moneyHead.append(sorted);
     const lines = el('div', 'log-lines');
     const update = (now) => {
       fill(now); const left = s.money.filter((m) => !m.label).length;
       show(sorted, s.money.length > 0); sorted.className = `ui-state ${left ? 'warn' : 'good'}`; set(sorted, left ? `${num(left)} of ${num(s.money.length)} unsorted` : 'All sorted');
-      drawTimeline(lines, s);
+      drawTimeline(lines, s, chosen, (n) => button(`${count(n, 'more line')} hidden. Choose what to show`, () => custom.open('timeline'), 'ui-quiet log-hidden'));
+      show(moneyHead, on('money')); show(moneyRows, on('money')); show(timeHead, on('timeline')); show(lines, on('timeline'));
     };
-    update(s);
     const rows = el('ul', 'ui-rows'); rows.append(...s.money.map((m) => moneyRow(s.id, m, update)));
+    const moneyRows = s.money.length ? rows : el('p', 'log-none', s.imported ? 'This session is from before balance changes were recorded.' : 'Your balance did not change.'); const timeHead = el('h3', 'log-h', 'Timeline');
+    update(s); shown = () => update(s);
     const gone = button('Delete this session', () => removeSession(s), 'ui-danger'); const end = el('div', 'log-end'); end.append(gone);
-    detail.replaceChildren(top, strip, body, moneyHead, s.money.length ? rows : el('p', 'log-none', s.imported ? 'This session is from before balance changes were recorded.' : 'Your balance did not change.'), el('h3', 'log-h', 'Timeline'), lines, end);
+    detail.replaceChildren(top, strip, body, moneyHead, moneyRows, timeHead, lines, end);
   }
-  function drawTimeline(node, s) {
-    const all = stays(s);
-    node.replaceChildren(...(all.length ? all.map((x) => {
-      const box = el('section'); const line = (t, text) => { const li = el('li'); const when = el('time', '', time.format(t)); when.dateTime = new Date(t).toISOString(); li.append(when, el('span', '', text)); return li; };
-      if (x.place) { const h = el('h4', '', x.place); box.append(h); }
-      const ol = el('ol'); ol.append(...(x.place && x.t !== s.startedAt ? [line(x.t, 'Arrived')] : []), ...x.lines.map((l) => line(l.t, l.text)));
-      box.append(ol); return box;
-    }) : [el('p', 'log-none', 'Nothing was recorded.')]));
-  }
-
   function noteBox(s) {
     const box = el('div', 'log-note'); const text = el('textarea', 'ui-field'); text.rows = 2; text.maxLength = 4000; text.value = s.note; text.placeholder = 'What do you want to remember?';
     const state = el('span', 'ui-sub'); state.setAttribute('role', 'status'); let saved = s.note;
@@ -388,7 +387,7 @@ export function mountLogbook(host) {
   async function deleteAll() {
     if (!await ask('Delete the whole logbook?', `You lose ${count(data.all, 'session')} with every note and category, ${count(data.trash.length, 'recently deleted session')}, and the backup of any older logbook. This cannot be undone. Export first if you may want it later. Backups made on the Backup page are not touched, and still hold it.`, 'Delete everything')) return;
     const done = await attempt(() => post('/api/logbook/clear'));
-    if (done) { closeSession(false); for (const p of [q, ...Object.values(pick)]) p.value = ''; pages = 1; }
+    if (done) { closeSession(false); noFilters(); pages = 1; }
     await reload();
     if (done) { say('The logbook is empty.'); title.focus(); }
   }

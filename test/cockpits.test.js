@@ -19,9 +19,9 @@ test('every finished cockpit is complete', () => {
   for (const code of ['ORIG', 'DRAK', 'MISC', 'CNOU', 'XNAA', 'MRAI', 'KRIG']) assert.ok(maker(code).finished, code);
 });
 
-test('the Compass view on a screen of its own has the maker\'s middle, and its lights and keys when it says so', () => {
+test('the Compass view on a screen of its own has the maker\'s middle, and its lights when it says so', () => {
   const by = (code) => layoutFor('ship', MAKERS.find((m) => m.code === code), {}).compass;
-  assert.deepEqual(by('RSI').middle, ['panel']); assert.equal(by('ORIG').middle, null, 'the shared dial'); assert.deepEqual(by('MRAI').pad, ['rack']); assert.deepEqual(by('ANVL').top, ['caution']);
+  assert.deepEqual(by('RSI').middle, ['panel']); assert.equal(by('ORIG').middle, null, 'the shared dial'); assert.deepEqual(by('ANVL').top, ['caution']);
   assert.equal(layoutFor('ship', { cockpit: { ship: { middle: 'own', compass: { middle: null } } } }, {}).compass.middle, null, 'a maker can say no');
   for (const m of MAKERS.filter((x) => x.cockpit)) for (const p of Object.values(by(m.code)).filter(Boolean)) assert.ok(PIECES[p[0]] ?? m.cockpit.pieces?.[p[0]], `${m.name} ${p[0]}`);
 });

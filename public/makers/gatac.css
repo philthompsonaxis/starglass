@@ -70,3 +70,5 @@
 
 /* the Compass view on a screen of its own (compact.css) */
 html[data-deck=gatac][data-compact] #deck .fly>.lamprow{display:grid;margin:0;height:3rem}
+/* the shards end in a point, so the mark sits there (kinds.css) */
+[data-deck=gatac] .lamprow .opens-view{right:50%;margin-right:-.25rem;bottom:.3rem;clip-path:polygon(0 30%,100% 30%,50% 100%)}

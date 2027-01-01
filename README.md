@@ -3,7 +3,7 @@
 Star Glass is a Windows app that turns your extra monitors, touchscreens, phones and tablets into cockpit instruments and buttons for Star Citizen. Use one or several at once. The look follows the maker of the ship you are in: all 19 makers have a cockpit of their own. It also keeps a logbook of where you went, what you flew and how your balance changed.
 
 - [Install and connect](#install)
-- [Touch screens and Situations](#touch-screens)
+- [Your screens](#your-screens)
 - [Phones and tablets](#phones-and-tablets)
 - [Logbook](#logbook)
 - [Artwork](#artwork)
@@ -19,7 +19,7 @@ Star Glass is a Windows app that turns your extra monitors, touchscreens, phones
 
 You need Windows on the PC that runs the game. Everything else is included.
 
-1. Get `Star-Glass-Setup-<version>.exe` from the person who gave you Star Glass.
+1. Download `Star-Glass-Setup-<version>.exe` from the [latest release](https://github.com/philthompsonaxis/starglass/releases/latest).
 2. Open it. Windows will probably warn you first. See below.
 3. Read **Before you install**: what the app does, its limits and your data. Then go on.
 
@@ -29,9 +29,10 @@ It is installed for you only, so it does not ask for administrator rights.
 
 The installer is not signed. A signature is a paid certificate that tells Windows who made a program. Without one, Windows says something like "Windows protected your PC", with an unknown publisher. This means that Windows does not know the file. It does not say whether the file is safe or harmful.
 
-- Go on only if the file came straight from someone you trust. **More info** then shows the file name and the choice to run it.
-- If you are not sure where the file came from, delete it and ask for it again.
-- Leave your virus protection on. Star Glass does not need it turned off. If Windows blocks the file with no choice to run it, or says it found a threat, stop and tell the person who sent it.
+- Go on only if you downloaded the file from the releases page of this project. **More info** then shows the file name and the choice to run it.
+- To be sure, compare its fingerprint with the SHA-256 on the releases page. In PowerShell: `Get-FileHash .\Star-Glass-Setup-<version>.exe`
+- If you are not sure where the file came from, delete it and download it again.
+- Leave your virus protection on. Star Glass does not need it turned off. If Windows blocks the file with no choice to run it, or says it found a threat, stop and write to starglass.support@proton.me.
 
 ### First run
 
@@ -71,11 +72,12 @@ Keep **Remember it on this PC** ticked and Star Glass connects by itself from th
 
 | Page | What it is for |
 |---|---|
-| Live | Everything the game sends right now |
+| Overview | Your ship at a glance, and a short menu |
+| Live readings | Everything the game sends right now |
+| Screens | What all your screens show, edited together |
+| Phones and tablets | Adding devices |
+| Look and effects | The look of your screens, and how the screens react to the ship |
 | Logbook | Your sessions and your money |
-| Touch screens | Opening screens here and adding devices |
-| Situations | What each screen shows, and when it changes |
-| Cockpit builder | What all your screens show, for each ship |
 | Checklists | Lists that tick themselves |
 | Alerts and voice | What you are warned about, how, and in which voice |
 | Artwork | Your own pictures |
@@ -83,15 +85,17 @@ Keep **Remember it on this PC** ticked and Star Glass connects by itself from th
 | Connection | The checklist above |
 | Backup | Saving everything you made to a file, and putting it back |
 
-## Touch screens
+The menu is at the top. **Q** and **E** go from part to part, and **Ctrl+K** searches for anything. The colours, letters and corners follow the maker of your ship. To keep one theme, pick it under **Theme** at the top. That changes only the app; your screens have their own look under **Screens**, **Look and effects**.
 
-Open **Touch screens**. There are three kinds:
+## Your screens
+
+Open **Screens** and say how many you have. There are three kinds:
 
 - **Screen 1 to Screen 9** show one view each and change by themselves with what you are doing. Use these for a monitor, a touch panel, a phone or a tablet.
-- **Open one view** starts on the view you pick. It does not change by itself.
-- **Open a whole cockpit** shows several displays in one window, for a large monitor.
+- **Open one view**, under **More**, starts on the view you pick. It does not change by itself.
+- **Open a whole cockpit**, under **More**, shows several displays in one window, for a large monitor.
 
-Press **Open**, drag the window to the monitor you want, and press **Full** for full screen. [Open my screens](#open-my-screens) puts them back next time. A window opens again on the view it had last time.
+Press **Open**, drag the window to the monitor you want, and press **Full** for full screen. [Open my screens](#open-my-screens) puts them back next time. A window opens on the view that the page **Screens** shows for it, and changes with the game from then on. A pinned view stays.
 
 The views are Compass, Configuration, Power Management, Weapon Status, Self Status, Communications, Scanning, Quantum Travel, Mining, Salvage, Ship Systems, Crew and Exit, and Mobi-Glass. Mobi-Glass has your vitals, the contract you track, and your wallet.
 
@@ -100,7 +104,7 @@ The views are Compass, Configuration, Power Management, Weapon Status, Self Stat
 Give each monitor its own numbered screen, for example power on one, weapons on another and quantum travel on a third.
 
 1. Press **Open** for Screen 1, drag it to its monitor and press **Full**. Do the same for Screen 2, Screen 3 and so on, up to nine.
-2. In **Situations**, choose what each one shows.
+2. On the page **Screens**, drag a view onto each one. See [Change what they show](#change-what-they-show).
 3. If a touch lands on the wrong monitor, open **Tablet PC Settings** in Windows and use **Setup** to tell Windows which panel is which.
 
 The monitors can also be on another computer, such as a laptop. Add it once as a [device](#phones-and-tablets), then use the file under [Open my screens](#open-my-screens).
@@ -111,7 +115,7 @@ You can add up to 20 devices and use them together with the monitors. Two of the
 
 In the Windows app, a numbered screen opens in a window of its own, without a browser's bars. Press **F11** or **Full** to fill the monitor. Star Glass remembers the monitor, the size and full screen of each one.
 
-**Open my screens**, on the Touch screens page and in the menu of the icon, opens all of them again in their places. A screen you open becomes one of your screens; untick **My screens** to leave it out. If its monitor is not connected, the window opens on another one.
+**Open my screens**, on the page **Screens** and in the menu of the icon, opens every screen on your desk in its place. Untick one under **More** to leave it out, for example because it is on a tablet. With the game, only screens that you opened here before open by themselves. If its monitor is not connected, the window opens on another one.
 
 **On another Windows computer, such as a laptop,** nothing is installed. It needs Edge or Chrome:
 
@@ -124,9 +128,9 @@ If the address of the gaming PC changes, download the file again. To remove it, 
 
 ### Using a screen
 
-- On a screen with one view, the arrows at the bottom go to the next view. **Tap the title** between them for the menu: every view, the look, and the options below.
+- On a screen with one view, the arrows at the bottom go to the next view. They skip views that your other open screens already show. Change the order on the page **Screens**, under **More**, where you can also take views off the arrows. **Tap the title** between them for the menu: every view, the look, and the options below.
 - In a whole cockpit, the arrows change what that display shows. The tabs along the bottom change the page.
-- **Match ship** follows the maker of what you are in. Pick a maker in the same list to keep that look.
+- **Match ship** follows the maker of what you are in. Pick a maker in the same list to keep that look for every ship, vehicle and screen, phones and tablets too. You can also pick it with pictures: **Screens**, then **Look and effects**.
 - **Motion** turns the moving pictures on or off. **Sound** adds a tone to each press.
 - Some buttons ask for a second press within 3 seconds: eject, self destruct, jettison, exit seat, all power off, the main power switch and IFCS core.
 
@@ -141,6 +145,23 @@ Small words on a button tell you why it does nothing:
 | Not available now | The game does not accept it at this moment |
 | Too fast | Wait a moment and press again |
 
+### Change what they show
+
+The page **Screens** shows all your screens at once, live, as they stand on your desk.
+
+- **On the left** are your cockpits and the views, your own first.
+- **In the middle** are the screens. The tabs above them are the situations, and the one you are in says **now**.
+- **On the right** is the screen you picked, with every reading, button and checklist you can add.
+
+1. Pick a situation. Drag a view from the left onto a screen, or drag one screen onto another to swap them.
+2. Press **Edit screens** to change what is on them, all at once. **Focus** under a screen shows only that one, large; **All screens** in the same place goes back. Drag a piece to move it, also to another screen. Drag it off a screen to remove it. Drag new pieces in from the right, or click them. Hold the mouse over a piece to see whether it is an action, a feature or a reading.
+   Buttons come in small, medium and large, and readings in small and medium. A feature is a picture and has one size. Sizes a piece does not have are greyed out.
+3. Press **Save all**. Until then nothing changes on your screens. **Undo** goes back step by step, over all of them.
+
+Each screen is drawn in the shape of its own window, once that window has been open. Views are arranged differently on a square or 4:3 window than on a wide one.
+
+Changing a ready-made view makes a copy under **Mine**. The ready-made ones never change.
+
 ### Situations
 
 A numbered screen changes its view when your situation changes. This is the setup it starts with:
@@ -148,7 +169,7 @@ A numbered screen changes its view when your situation changes. This is the setu
 | | Screen 1 | Screen 2 | Screen 3 | Screen 4 |
 |---|---|---|---|---|
 | On foot | Mobi-Glass | no change | no change | no change |
-| Flying a ship | Compass | Power Management | Weapon Status | Quantum Travel |
+| Flying a ship | Compass | Self Status | Quantum Travel | Power Management |
 | Ground vehicle | Compass | Weapon Status | Mobi-Glass | Communications |
 | Hover vehicle | Compass | Power Management | Weapon Status | Self Status |
 | Mining | Compass | Mining | Self Status | Scanning |
@@ -157,50 +178,64 @@ A numbered screen changes its view when your situation changes. This is the setu
 
 In a ground or hover vehicle, the Compass view is called Driving or Hover, and has a layout for that vehicle. Screens 5 to 9 start empty and keep the view you give them.
 
-- Change the table on the **Situations** page. Each change is saved at once, and you can press **Undo**. **Not set: keeps view** means the screen stays as it is.
-- Or tap the title of a screen and press **Set up this screen**. This also works on a phone or tablet, for the screen it is showing.
+- Change it on the page **Screens**. A screen with no view for a situation stays as it is.
+- Or tap the title of a screen and press **Set up this screen**. Your own views are at the top of the list. This also works on a phone or tablet, for the screen it is showing.
 - A view you pick by hand stays until your situation changes. **Pin this view**, in the same menu, holds it until you release the pin.
 - **Edit gauges**, in the same menu of a numbered screen, lets you swap the marked readings and keys of a view for others. Nothing is sent to the game while you edit. **Reset** puts the view back as it was. Keys that ask for a second press are not offered.
 - Very short changes are ignored, so a screen can wait up to 2 seconds.
-- **Save to a file** and **Load from a file** move the table and your own views to another PC. The file never holds your passphrase, devices, pictures or logbook.
+- **Save to a file** and **Load from a file**, under **More**, move the table and your own views to another PC. The file never holds your passphrase, devices, pictures or logbook.
 
 ### Living cockpit
 All your screens react together to the ship. They start one by one when the power comes on and go dim when it is off. They streak during quantum travel, turn red for a missile and jolt when you are hit. Boost, hard G, heat, landing, scanning and going down have smaller effects.
 
-It is looks only: nothing is sent to the game, and numbers and buttons stay readable and in place. Choose Off, Calm or Full under **Touch screens, Living cockpit**, switch off any kind you do not want, and press **Try it** to see it on your open screens. The **Motion** switch on a screen, or reduced motion in Windows, leaves only calm changes of light.
+It is looks only: nothing is sent to the game, and numbers and buttons stay readable and in place. Choose Off, Calm or Full under **Look and effects**, switch off any kind you do not want, and press **Try it** to see it on your open screens. The **Motion** switch on a screen, or reduced motion in Windows, leaves only calm changes of light.
 
 To see the large effects without the game: `node src/server.js --demo=living --open`.
 
 ### Cockpits
 
-A cockpit is what all your screens show, in every situation. Open **Cockpit builder** in the main window.
+A cockpit is what all your screens show, in every situation. They are at the top left of the page **Screens**.
 
-1. Say how many screens you have. Under **Arrange screens**, drag them to where they stand and pick each one's shape. Screen 1 is the most important.
-2. Under **Place views**, pick a situation and drag a view onto a screen. Drag one screen onto another to swap them. You can also press one, then the other. **Undo** takes back a change.
-3. **New cockpit** starts from a ready-made one, by number of screens or by what you do.
+- **Arrange the desk** adds, moves and reshapes the screens. Screen 1 is the most important.
+- **New cockpit** starts from a ready-made one, by number of screens or by what you do.
 
-**A cockpit for each ship.** Sit in the ship, pick a cockpit and press **Use ... for this ship**, or add a ship by name. "Cutlass" covers every Cutlass. It comes up when you take the controls. Every other ship uses the normal cockpit.
+**A cockpit for each ship.** Sit in the ship, pick a cockpit and choose it for this ship under **Options**, or add a ship by name. "Cutlass" covers every Cutlass. It comes up when you take the controls. Every other ship uses the normal cockpit.
 
 **Fewer screens than the cockpit fills?** The views of the missing screens come first when you press the arrows on a screen.
 
 **Sharing.** Save to file writes one cockpit with the views and checklists of your own that it uses, never your desk, ships or logbook. Load from a file adds it beside yours and replaces nothing.
 
+### What you can press
+
+**Self Status** is only for reading: warnings, hull, shields on each side, fuel, decoys, gear, doors, locks and lights. **Quantum Travel** has two buttons, **Engage** and **Star map**, and a short list of what a jump still needs. Want other buttons there? Make a view of your own from it.
+
+Every maker's cockpit uses the same signs:
+
+| Kind | How it looks | What a press does |
+|---|---|---|
+| Reading | Plain text, no box | Nothing. It only shows a value |
+| Switch | A raised button with a round light | Turns something on or off. The light is filled when it is on |
+| Mode | A raised button with a bar. Modes side by side form one strip | Picks that mode. The active one is lit |
+| Action | A raised button with no light | Does one thing. The game does not report its state |
+| Warning light with a small corner | A light you can tap | Opens the view about it. Nothing is sent to the game |
+
+Buttons with a red edge ask for a second press.
+
 ### Your own views
 
-You can make views of your own from the same readings and buttons. Any screen can show them, and the ready-made views never change.
+You can make views of your own from the same readings and buttons, on the page **Screens** as [above](#change-what-they-show), or start with **New empty view**. Any screen can show them.
 
-1. On a numbered screen, tap the title and press **Make my own view**. Choose a copy of the view you are looking at, or an empty one. You can also start from any view under **My views** on the **Touch screens** page.
-2. Drag a piece to move it. Others make room if they can. Tap a piece to change its size or remove it. Tap a **+** or press **Add** for more.
-3. Press **Save** and give it a name. Leave the tick on to show it here instead of the view you started from, or choose it on the **Situations** page.
+On a touch screen or a device: tap the title of a numbered screen and press **Make my own view**. Tap a **+** or press **Add** for the list of pieces. Leave the tick on when you save to show it there at once.
 
 - A view is a grid of 8 by 4 squares that fills any screen. Screens of other shapes have a grid of their own.
 - Any button can be small (1 square), medium (2 by 1) or large (2 by 2). Readings are small or medium. Features have one size: most are 4 by 4, the compass is 4 by 3, the warning lights 4 by 1.
+- The list has three parts: **Show** (readings and features), **Control** (what you press) and **Checklists**. On a touch screen, each piece is drawn as it looks, and **Pairs** adds two pieces that go well together, such as Shields and Shield power.
 - The list marks what is already on this view or on another numbered screen.
 - Nothing is sent to the game while you edit. Eject, Self destruct and the like ask for a second press at every size.
-- Screens of another shape get their own grid: 4:3, square, ultrawide and long bars, lying or upright. A view made on one is arranged for the others by itself. **Edit this view** on such a screen changes the places and sizes for that shape only, and **Automatic** goes back to the arrangement Star Glass makes. Adding or removing a piece counts on every shape.
+- Screens of another shape get their own grid: 4:3, square, ultrawide and long bars, lying or upright. A view made on one is arranged for the others by itself. Pick the shape above the view, or press **Edit this view** on such a screen, to change the places and sizes for that shape only. **Arrange for me** (**Automatic** on a screen) goes back to the arrangement Star Glass makes. Adding or removing a piece counts on every shape.
 - If a screen has no room for everything, it says which pieces are missing. They stay in the view and come back when there is room.
-- To change a view later, show it, tap its title and press **Edit this view**. A change shows on every screen that has it.
-- Delete a view on the **Touch screens** page. Screens that showed it go back to their ready-made view.
+- To change a view later, press **Edit screens** on the page **Screens**, or tap its title on the screen and press **Edit this view**. A change shows on every screen that has it.
+- You can delete a view on the page **Screens**. Screens that showed it go back to their ready-made view.
 
 Star Glass sends a command to the game only when you press a button. Changing a view never sends anything.
 
@@ -210,7 +245,7 @@ Show the view **Checklists** on any screen, or add a list to a view of your own.
 
 Items with a round mark tick themselves when the game reports them. Tap the square ones. If the game does not report something, you tap that too. An item that was true and is not any more turns yellow. A checklist never presses anything in the game.
 
-Ticks are the same on every screen. A list starts over by itself at a sensible moment, such as when you land, or when you press **Start over**.
+Ticks are the same on every screen. Each list says when it starts over: when you land, take off, finish a quantum jump or take a seat. All of those also start over when you take another model of ship, respawn or go back to the main menu. **Hauling and delivery** starts over only when you press **Start over**, because the game reports one contract at a time.
 
 On the page **Checklists** you can change the ready-made lists and make up to 20 of your own. Save a list to a file to share it. Loading a file never replaces a list of yours.
 
@@ -218,7 +253,7 @@ On the page **Checklists** you can change the ready-made lists and make up to 20
 
 In the Windows app, your screens open by themselves when the game starts, each on its own monitor. The game keeps the keyboard. A screen you close stays closed until the game starts again. If a monitor is off, its screen opens when you turn it on.
 
-Two switches under **Your screens** on the Touch screens page, and in the menu of the icon:
+Two switches on the page **Screens**, under **More**, and in the menu of the icon:
 
 - **Open my screens when the game starts**: on until you turn it off.
 - **Close them when the game is closed**: off until you turn it on. It waits five minutes.
@@ -244,16 +279,16 @@ Use any phone, tablet or other computer on your home network as a screen. It is 
 1. Right-click the Star Glass icon beside the clock and choose **Add a device**.
 2. Press **Turn on**. This question comes only the first time.
 3. If Star Glass asks to allow devices through Windows Firewall, press **Allow devices** and say yes to Windows. This opens one port, 4271, only on private networks, only for devices on the same network.
-4. You get an address and a code. Open the address on the device and type the code. Or press **Open Star Glass**, go to **Touch screens**, and scan the picture with the device's camera.
+4. You get an address and a code. Open the address on the device and type the code. Or press **Open Star Glass**, go to **Phones and tablets**, and scan the picture with the device's camera.
 5. Pick a screen on the device.
 
-You can also press **Add a device** on the Touch screens page. That way skips the firewall step, so use the icon the first time.
+You can also press **Add a device** on the page **Phones and tablets**. That way skips the firewall step, so use the icon the first time.
 
 - To use the whole display, add the screen to the device's home screen from the browser's share or menu button, and open it from there.
 - Set the device's own screen timeout to its longest. Star Glass cannot keep the display lit.
 - **Screens**, in the menu of a screen, goes back to the list.
 
-A code works for 10 minutes. A device you added stays connected after that, until you remove it on the Touch screens page or do not use it for 90 days. **Turn off** stops all of them and keeps the list.
+A code works for 10 minutes. A device you added stays connected after that, until you remove it on the page **Phones and tablets** or do not use it for 90 days. **Turn off** stops all of them and keeps the list.
 
 A device can show the screens, press the buttons on them, change the setup of the screen it shows, and make or edit your own views. It cannot delete a view, or open the logbook, the passphrase, your files or the list of devices.
 
@@ -264,6 +299,12 @@ The connection is not encrypted. Use it only on a home network you trust, never 
 There is nothing to switch on. Every session is recorded while Star Glass runs and is connected: time played, vehicles, places, contracts you tracked, deaths, and each change of your balance. A session ends when you go back to the main menu or close the game. If you are back within 10 minutes, the same session goes on.
 
 You can search, filter by vehicle, place, contract and date, and write a note on a session or on a balance change. **Export** saves everything as JSON, or two lists for a spreadsheet. A deleted session stays under **Recently deleted** for 30 days. **Delete the whole logbook** cannot be undone.
+
+### Choose what it shows
+
+Much more is recorded than you see at first: the shard, the server and universe clocks, every quantum jump, landings, hits, CrimeStat, seats, top speed, fuel, health, frames per second and more. Press **Customize** to choose what the list, an opened session and its timeline show, or press **Show everything**. Sessions from before this version do not have the new facts.
+
+Shard, universe clock and performance arrive only while **Game Telemetry Debug Info** is on in the game. These numbers are saved every five minutes, so a crash can lose the last ones.
 
 ### What the game does not say
 
@@ -307,7 +348,7 @@ A recording is an MP3, WAV, OGG or M4A file of up to 5 MB. A few seconds is best
 
 **Backup** in the menu keeps what you made in Star Glass safe, and moves it to another PC.
 
-- **Save a backup** downloads one file, such as `star-glass-backup-2026-12-29.zip`. It is an ordinary zip. In it are your logbook (with what you deleted lately), cockpits, views, Situations, checklists, alerts, the living cockpit, your pictures and voice clips, and where your screens were.
+- **Save a backup** downloads one file, such as `star-glass-backup-2026-12-29.zip`. It is an ordinary zip. In it are your logbook (with what you deleted lately), cockpits, views, what each screen shows, checklists, alerts, the living cockpit, your pictures and voice clips, and where your screens were.
 - **Not in it:** the telemetry passphrase, your paired devices, spoken lines, support logs, and what a browser remembers. The file is not locked, so whoever has it can read your logbook.
 - **Automatic backup** is on. It makes one at most once a day, and only when something changed. The newest 5 are kept, in the `backups` folder of your data. A backup on the same drive does not help when that drive breaks, so choose a folder on another drive or in the cloud there (Windows app only). If that drive is not connected, the page says so and Star Glass tries again by itself.
 
@@ -330,7 +371,7 @@ Press **Check for updates** at the bottom of the menu, or in the menu of the ico
 
 Update between flights: your screens and buttons do not work meanwhile. Your settings, logbook, devices and files are kept.
 
-You can also download the installer from the releases page and run it over the old version. Until there is a public release, the button answers **No public release was found**.
+You can also download the installer from the releases page and run it over the old version.
 
 If you used an earlier copy from a folder, right-click the Star Glass icon, choose **Bring over an older copy...** and pick that folder (the one with `start.bat`). It copies the old logbook, and the pictures and voice clips you do not have here yet. It copies the old settings only if you have none here. Nothing is replaced, the old folder is not changed, and a window says what was copied and what was not. Devices have to be added again.
 
@@ -362,7 +403,7 @@ A game patch can change what is sent. Parts of Star Glass can then stop working 
 | Readings work but buttons say **Check game options** | Set **Game Telemetry Actions** to Yes. Buttons start working within a few seconds. |
 | **You are not at the controls** | You sit in a passenger seat or a turret. Mobi-Glass still works there. |
 | A screen does not change by itself | Its view may be pinned, or that situation is not set. It must be a numbered screen. |
-| A screen keeps the wrong look | Set the list of makers in its menu to **Match ship**. |
+| The screens keep one look | Choose **Match my ship** under **Look and effects**. |
 | **The browser blocked the new window** | Allow pop-ups for this address and press **Open** again. |
 | No spoken alerts | Tick **Speak alerts** and keep the main page or one of your screens open. Click once anywhere on it. **Alerts and voice** says which one is speaking. |
 | Touching a second Windows touch display brings the mouse pointer over the game | Windows does this, and Star Glass cannot stop it. Use a tablet instead. |
@@ -374,7 +415,7 @@ If a phone or tablet cannot connect:
 | Check | What to do |
 |---|---|
 | Firewall | Use **Add a device** in the menu of the icon and allow devices. |
-| Private network | On your home network, Windows must treat the connection as private. The Touch screens page tells you when it does not, and where to change it. |
+| Private network | On your home network, Windows must treat the connection as private. The page **Phones and tablets** tells you when it does not, and where to change it. |
 | Same network | The device must use the same home network. A guest network or a VPN gets in the way. |
 | Address | If the page offers another address, try that one. Your PC's address can change, so an old bookmark may stop working. |
 | Code | It works for 10 minutes. After ten wrong codes in a minute, wait a minute. Press **Add a device** for a new one. |
@@ -445,6 +486,8 @@ Read these before you change something:
 ## License
 
 Star Glass's own code is under the [GNU General Public License, version 3](LICENSE), with [one exception](LICENSE-EXCEPTION.md) that lets it be shared together with the game's telemetry files. You may use, change and share it. If you share a changed version, share its code under the same license. See [CONTRIBUTING.md](CONTRIBUTING.md) to help.
+
+The cockpit frames are under the same license. The logo, the banner and the name Star Glass are not: [a changed version that you share needs its own](LICENSE-EXCEPTION.md#name-logo-and-banner).
 
 The files in `proto` are from the Star Citizen SDK, under the [Star Citizen Developer Terms](licenses/StarCitizen-Developer-Terms.txt). Those terms allow only free, non-commercial projects, so Star Glass as a whole cannot be sold, carry ads or have paid features. The fonts are under the SIL Open Font License, in `licenses/fonts`.
 

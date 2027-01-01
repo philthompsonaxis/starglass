@@ -1,19 +1,12 @@
-// The Touch screens page: open a screen here, and let phones, tablets and other computers show one.
+// The page Phones and tablets: let phones, tablets and other computers on the home network show a screen.
 import { el, set, show, list, svg, post } from './shared.js';
 import { qrPath } from './qr.js';
-import { PAGES } from './pages.js';
-import { SECTIONS } from './mfd.js';
-import { SCREENS, SITUATIONS } from './situations.js';
+import { SITUATIONS } from './situations.js';
 import { namesIn } from './setup.js';
 import { askFirst } from './ask.js';
-import { recipe, piecesOf } from './board.js';
 import { watchNetwork, publicNet } from './network.js';
 import { firewallHelp } from './connection-steps.js';
-import { mountAuto } from './auto-screens.js';
-import { openScreen, openHere, whereOpen } from './open-screens.js';
-import { mountLiving } from './living-setup.js';
 
-const BLOCKED = 'The browser blocked the new window. Allow pop-ups for this address, then press it again.';
 const day = (ms) => new Date(ms).toLocaleDateString([], { month: 'short', day: 'numeric' });
 const button = (text, press, cls = '') => { const b = el('button', cls, text); b.type = 'button'; b.onclick = press; return b; };
 const named = (node, name) => { node.setAttribute('aria-label', name); return node; };
@@ -28,37 +21,21 @@ export function showsNow(n, { setup, situation, viewNames }) {
 /** How to let devices through the firewall: the Windows app asks for it itself, a copy run from its folder has a file for it. */
 export const helpFor = (info, port, agent = navigator.userAgent) => firewallHelp({ app: info?.app === true, port, windows: /Windows/.test(agent) });
 
-export function mountScreens(host) {
-  let net = null; let here = new Set(); let state = null;
-  let mine = null; // the screens "Open my screens" opens; null without the Windows app
+/** The web addresses a device can open, the plainest first: by number, then by the name of the PC, which stays the same. None while devices are not let in. */
+export const addressesOf = (net) => (net?.on && !net.error && net.addresses.length ? [net.addresses[0].address, net.pcName].filter(Boolean).map((at) => `http://${at}:${net.port}`) : []);
+
+export function mountDevices(host) {
+  let net = null; let state = null;
   let asking = false; // the step before home network access is on
-  host.classList.add('ui-page', 'screens');
+  host.classList.add('ui-page', 'screens', 'devices');
 
   // ---- head ----
   const add = button('Add a device', startAdding, 'ui-main');
   const head = el('div', 'ui-head');
-  const openMine = button('Open my screens', async () => { fail(); try { await post('/api/my-screens/open'); } catch (err) { fail(err.message); } look(); }); openMine.hidden = true;
-  head.append(el('h1', '', 'Touch screens'), openMine, add, el('p', '', 'Open a screen in a window and drag it to a monitor, or show it on a phone or tablet.'));
+  head.append(el('h1', '', 'Phones and tablets'), add, el('p', '', 'Show a screen on a phone, a tablet or another computer in your home.'));
   const problem = el('p', 'app-note bad'); problem.setAttribute('role', 'alert'); problem.hidden = true;
   const fail = (text = '') => { set(problem, text); show(problem, text); };
 
-  // ---- your screens ----
-  const rows = SCREENS.map((n) => {
-    const li = el('li'); const sub = el('span', 'ui-sub'); const where = el('span', 'ui-state good');
-    const name = el('div', 'ui-grow', `Screen ${n}`); name.append(sub);
-    const open = named(button('Open', async () => { fail(); try { await openScreen(n, state?.info?.app); } catch (err) { fail(err.message); } look(); }), `Open Screen ${n}`);
-    const tick = el('input'); tick.type = 'checkbox'; tick.onchange = async () => { fail(); try { mine = (await post('/api/my-screens', { screen: n, on: tick.checked })).mine; look(); } catch (err) { fail(err.message); } drawScreens(); };
-    const keep = el('label', 'screens-mine'); keep.append(tick, 'My screens'); named(tick, `Screen ${n} is one of my screens`); keep.hidden = true;
-    li.append(name, where, keep, open);
-    return { n, li, sub, where, keep, tick };
-  });
-  const first = el('ul', 'ui-rows'); first.append(...rows.slice(0, 4).map((r) => r.li));
-  const rest = el('ul', 'ui-rows'); rest.append(...rows.slice(4).map((r) => r.li));
-  const more = el('details', 'app-more'); more.append(el('summary', '', 'Screens 5 to 9'), rest);
-  const yours = panel('Your screens', 'Each one changes by itself with your situation.'); const setUp = el('a', 'ui-button', 'Set up what they show'); setUp.href = '#situations'; yours.title.after(setUp);
-  const placed = el('p', 'app-text', 'Open my screens opens the ticked ones, each on the monitor and at the size it had last. Opening a screen ticks it.'); placed.hidden = true;
-  const auto = mountAuto((list) => { mine = list.mine; drawScreens(); }, fail);
-  yours.node.append(first, more, placed, auto.node);
   function panel(title, text) {
     const node = el('section', 'ui-panel'); const top = el('header'); const h = el('h2', '', title); h.tabIndex = -1;
     top.append(h); if (text) top.append(el('p', '', text)); node.append(top);
@@ -66,9 +43,15 @@ export function mountScreens(host) {
   }
 
   // ---- devices ----
-  const devices = panel('Phones, tablets and other computers'); devices.node.id = 'devices';
+  const devices = panel('Let devices connect'); devices.node.id = 'devices';
   const onState = el('span', 'ui-state'); const toggle = button('', () => (net?.on ? turnOff() : startAdding()));
-  devices.head.append(onState, toggle);
+  const web = el('div', 'screens-web'); const webAt = el('b'); const webToo = el('span', 'ui-sub'); const copied = el('span', 'ui-sub'); copied.setAttribute('role', 'status');
+  const copy = named(button('Copy', async () => {
+    try { await navigator.clipboard.writeText(webAt.textContent); set(copied, 'Copied'); } catch { getSelection().selectAllChildren(webAt); set(copied, 'Press Ctrl+C to copy it'); }
+    setTimeout(() => set(copied, ''), 4000);
+  }), 'Copy the web address');
+  web.append(el('span', '', 'On the device, open'), webAt, copy, copied, webToo);
+  devices.head.append(onState, toggle, web);
   const about = el('p', 'app-text');
   const warning = el('p', 'app-note'); warning.setAttribute('role', 'alert');
   // The first device needs the firewall opened, or it finds nothing. So it is said before and beside the code, not only once it fails.
@@ -92,50 +75,10 @@ export function mountScreens(host) {
   const told = el('p', 'app-told'); told.setAttribute('role', 'status');
   devices.node.append(about, warning, allow, adding, known, end);
 
-  // ---- the player's own views ----
-  const own = panel('My views', 'Views you made. Any screen can show them.'); const views = el('ul', 'ui-rows'); const none = el('p', 'app-text', 'None yet. Start from a ready-made view here, or open the menu on a touch screen and press Make my own view.');
-  const base = el('select', 'ui-field'); base.append(new Option('Empty', ''), ...Object.entries(SECTIONS).map(([k, v]) => new Option(v.title, k))); base.value = 'overview';
-  const start = el('label', 'screens-other', 'Start from'); start.append(base); const make = button('Make a view', newView, 'ui-main'); const makeRow = el('div', 'ui-tools screens-make'); makeRow.append(start, make); own.node.append(views, none, makeRow);
-  /** Opens a view, or brings its window to the front. A window where something is being edited is never loaded again. */
-  function openOwn(id, edit) {
-    const w = window.open('', `kneeboard-only-${id}`, 'popup,width=1280,height=800'); if (!w) return fail(BLOCKED);
-    let busy = false; try { busy = w.document.documentElement.hasAttribute('data-building'); } catch { /* it shows something else now */ }
-    if (!busy) w.location = `/screen/flight?only=${id}${edit ? '&edit=1' : ''}`;
-    w.focus(); fail(busy ? 'This view is already being edited in its own window.' : '');
-  }
-  /** The screens and situations that show a view. */
-  const usesOf = (id) => { const all = Object.values(state?.setup?.cockpits ?? {}); return all.flatMap((c) => SCREENS.flatMap((n) => Object.entries(c.screens[n]?.views ?? {}).filter(([, v]) => v === id).map(([s]) => `${all.length > 1 ? `${c.name}: ` : ''}Screen ${n}, ${SITUATIONS[s]}`))); };
-  async function newView() {
-    const names = new Set(Object.values(state?.viewNames ?? {}).map((x) => x.toLowerCase())); const first = base.value ? `My ${SECTIONS[base.value].title}` : 'My view'; let name = first; for (let n = 2; names.has(name.toLowerCase()); n++) name = `${first} ${n}`;
-    const tab = window.open('', '_blank', 'popup,width=1280,height=800'); // asked for at once: a browser blocks a window that comes later
-    make.disabled = true;
-    const ok = await step(async () => { const r = await post('/api/views', { view: { name, shape: 'wide', pieces: base.value ? recipe(base.value) : [] } }); if (tab) { tab.name = `kneeboard-only-${r.id}`; tab.location = `/screen/flight?only=${r.id}&edit=1`; } }, `${name} was made. You can change its name while editing.`);
-    make.disabled = false; if (!ok) tab?.close(); else if (!tab) fail(BLOCKED);
-  }
-  async function dropView(id, name) {
-    const uses = usesOf(id);
-    if (!await askFirst(`Delete ${name}?`, `${uses.length ? `It is shown on ${uses.join('; ')}. A ready-made view comes in its place. ` : ''}This cannot be undone.`, 'Delete')) return;
-    if (await step(() => post('/api/views/delete', { id }), `${name} was deleted.`)) own.title.focus();
-  }
-  function drawOwn() {
-    const all = Object.entries(state?.setup?.own ?? {}).sort(([, a], [, b]) => a.name.localeCompare(b.name)); show(none, !all.length);
-    list(views, JSON.stringify([all, state?.setup?.cockpits]), () => all.map(([id, v]) => {
-      const li = el('li'); const text = el('div', 'ui-grow'); const uses = usesOf(id).length; text.append(v.name, el('span', 'ui-sub', `${piecesOf(v).length} ${piecesOf(v).length === 1 ? 'piece' : 'pieces'}, ${v.shape}. ${uses ? `Used in ${uses} ${uses === 1 ? 'place' : 'places'}` : 'Not on a screen yet: pick it under Situations'}`));
-      li.append(text, named(button('Open', () => openOwn(id)), `Open ${v.name}`), named(button('Edit', () => openOwn(id, true)), `Edit ${v.name}`), named(button('Delete', () => dropView(id, v.name), 'ui-quiet'), `Delete ${v.name}`)); return li;
-    }));
-  }
-
-  // ---- single views and whole cockpits ----
-  const direct = panel('Open one view', 'It starts on the view you pick.');
-  const tiles = (entries, address, name) => { const box = el('div', 'screens-tiles'); box.append(...entries.map(([key, v]) => button(v.title, () => fail(window.open(address(key), name(key), 'popup,width=1280,height=800') ? '' : BLOCKED)))); return box; };
-  direct.node.append(tiles(Object.entries(SECTIONS), (k) => `/screen/flight?only=${k}`, (k) => `kneeboard-only-${k}`));
-  const cockpits = panel('Open a whole cockpit', 'Several displays in one window, for a large screen.');
-  cockpits.node.append(tiles(Object.entries(PAGES), (k) => `/screen/${k}`, (k) => `kneeboard-${k}`));
-
-  host.append(head, problem, yours.node, own.node, devices.node, told, direct.node, cockpits.node);
+  host.append(head, problem, devices.node, told);
 
   // ---- changes ----
-  const watch = watchNetwork((n) => { net = n; draw(); look(); });
+  const watch = watchNetwork((n) => { net = n; draw(); });
   async function step(change, done = '') {
     fail();
     try { await change(); set(told, done); return true; } catch (err) { set(told, ''); fail(err.message); return false; }
@@ -159,24 +102,7 @@ export function mountScreens(host) {
   }
 
   // ---- drawing ----
-  async function look() {
-    here = await openHere();
-    if (state?.info?.app) try { const res = await fetch('/api/my-screens'); if (res.ok) { const all = await res.json(); mine = all.mine; auto.draw(all); } } catch { /* the sidebar says that Star Glass stopped */ }
-    drawScreens();
-  }
-  function drawScreens() {
-    const all = new Set([...here, ...(net?.here ?? [])]);
-    show(openMine, mine?.length); show(placed, mine);
-    for (const { n, sub, where, keep, tick } of rows) {
-      show(keep, mine); tick.checked = Boolean(mine?.includes(n));
-      const text = state ? showsNow(n, state) : ''; set(sub, text); show(sub, text);
-      const at = whereOpen(n, all, net?.devices); set(where, at); show(where, at);
-    }
-    const used = SCREENS.slice(4).some((n) => mine?.includes(n) || whereOpen(n, all, net?.devices));
-    if (used) more.open = true;
-  }
   function draw() {
-    drawScreens();
     const n = net;
     show(devices.node, n); if (!n) return;
     const places = [...n.addresses.map((a) => a.address), ...(n.addresses.length && n.pcName ? [n.pcName] : [])];
@@ -184,6 +110,7 @@ export function mountScreens(host) {
     if (n.on) asking = false;
     show(add, !busy && !asking);
     onState.className = `ui-state ${n.on ? 'good' : ''}`; set(onState, n.on ? 'On' : 'Off');
+    const [at, too] = addressesOf(n); show(web, at); set(webAt, at ?? ''); set(webToo, too ? `Or ${too}, which stays the same when the number changes.` : '');
     set(toggle, n.on ? 'Turn off' : 'Turn on'); show(toggle, !asking);
     show(allow, asking); show(adding, busy);
     const how = helpFor(state?.info, n.port); const fresh = how && !n.devices.length;
@@ -223,9 +150,5 @@ export function mountScreens(host) {
     if (focused) [...known.querySelectorAll('button')].find((b) => b.dataset.id === focused)?.focus();
   }
 
-  const living = mountLiving(host.appendChild(el('section')));
-  return {
-    opened() { watch.follow(host); look(); living.opened(); },
-    draw(s) { const before = state; state = { ...s }; if (before?.setup !== s.setup || before?.situation !== s.situation) { drawScreens(); drawOwn(); } if (before?.info !== s.info) look(); },
-  };
+  return { opened() { watch.follow(host); }, draw(s) { const before = state; state = { ...s }; if (before?.info !== s.info) draw(); } };
 }

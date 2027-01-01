@@ -58,3 +58,5 @@ html[data-deck=banu][data-compact] #deck .fly>.lamprow{display:grid;padding:0 0 
 html[data-deck=banu][data-deck] #deck :is(.headline,.mtabs button,.dname strong,.message){font-family:var(--font)}
 html[data-deck=banu] :is(#banner,#boot strong,#boot span){font-family:var(--font)}
 @media(orientation:portrait){html[data-deck=banu]:not([data-compact]) #deck .decks>.dmid .sdial :is(.deg,.unit){font-size:12.5px}}
+/* shared marks on round shapes (kinds.css) */
+[data-deck=banu] .lamprow .opens-view{right:50%;margin-right:-.25rem;bottom:.08rem;clip-path:polygon(0 30%,100% 30%,50% 100%)}[data-deck=banu] #deck .mkey[data-kind=switch]>.km{left:.62rem;top:.42rem}[data-deck=banu] #deck .orb .coin[data-kind=switch]>.km{left:50%;margin-left:-.31rem;top:.5rem}[data-deck=banu] #deck .orb .coin[data-kind=mode]>.km{bottom:.75rem;width:1.8rem}

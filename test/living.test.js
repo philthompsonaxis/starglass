@@ -1,4 +1,5 @@
 // The living cockpit: from readings to effects, with a clock, and the settings the server keeps.
+import './lib/tidy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

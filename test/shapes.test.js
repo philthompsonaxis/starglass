@@ -1,7 +1,8 @@
 // Grids for every screen shape: which one a screen gets, a view on a shape it was not made for, and what is kept.
+import './lib/tidy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CATALOGUE, SHAPES, SHAPE_NAMES, MOST, MAX_VIEW, shapeFor, shapeOn, recipe, startOn, layoutOf, withLayout, without, piecesOf, checkView, usable, sizeOf, turned, sameView } from '../public/board.js';
+import { CATALOGUE, SHAPES, SHAPE_NAMES, MOST, MAX_VIEW, shapeFor, shapeOn, recipe, readyView, startOn, layoutOf, withLayout, without, piecesOf, checkView, usable, sizeOf, turned, sameView } from '../public/board.js';
 import { SECTIONS } from '../public/mfd.js';
 import { Setup, MAX_IMPORT } from '../src/setup.js';
 import { startServer } from '../src/server.js';
@@ -91,4 +92,15 @@ test('a screen draws the grid of its own shape, and says what has no room', asyn
   const view = { name: 'Full', shape: 'bar', pieces: grid(small(35), 16) }; const at = (on, more) => { const { node } = boardView({ ...view, on, ...more }, context); return { node, board: node.matches('.board') ? node : node.querySelector('.board'), text: picture(node) }; };
   assert.equal(at('bar').board.dataset.shape, 'bar'); assert.ok(!at('bar').text.includes('No room')); const wide = at('wide'); assert.equal(wide.board.dataset.shape, 'wide'); assert.equal(wide.board.children.length, 32); assert.match(wide.text, /No room on this screen: /);
   assert.ok(!at('wide', { editing: true }).text.includes('No room'));
+});
+test('every ready-made view has all its pieces on every shape, each in a size it has and none in the way of another', () => {
+  for (const kind of ['ship', 'ground', 'hover']) for (const name of Object.keys(SECTIONS)) for (const shape of Object.keys(SHAPES)) {
+    const { pieces } = readyView(name, name, shape, { kind, chosen: {} }); const what = `${kind} ${name} ${shape}`; assert.deepEqual(pieces.map(({ p }) => p).sort(), recipe(name, { kind }).map(({ p }) => p).sort(), what);
+    for (const one of pieces) assert.ok(sizeOf(one), `${what} ${one.p} ${one.s}`); assert.equal(usable({ shape, pieces }).length, pieces.length, what); checkView({ name: 'x', shape, pieces });
+  }
+});
+
+test('every piece has its sizes in the three places small, medium and large, or one size of its own', async () => {
+  const { sizesOf } = await import('../public/screens-page-piece.js'); const { CATALOGUE: every } = await import('../public/board.js');
+  for (const p of every.values()) { const names = Object.keys(p.sizes); const three = sizesOf(names); assert.equal(three.length, 3); assert.deepEqual(three.filter(Boolean).sort(), names.filter((x) => x !== 'fixed').sort(), p.id); }
 });

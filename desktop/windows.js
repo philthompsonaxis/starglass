@@ -17,9 +17,10 @@ export function createWindows({ dataDir, site, chosen = () => {}, changed = () =
   const places = new Places(dataDir); const open = new Map(); // number: { w, since, lost, goBack }
   const areasNow = () => screen.getAllDisplays().map((d) => d.workArea);
 
-  function show(n) {
+  /** at: the situation whose view it starts on, when it is opened from the page Screens. */
+  function show(n, from) {
     const old = open.get(n)?.w;
-    if (old) { if (old.isMinimized()) old.restore(); old.moveTop(); return; }
+    if (old) { if (from) old.webContents.executeJavaScript(`dispatchEvent(new CustomEvent('starglass-show', { detail: ${JSON.stringify(from)} }))`).catch(() => {}); if (old.isMinimized()) old.restore(); old.moveTop(); return; }
     const areas = areasNow(); const main = areas[screen.getAllDisplays().findIndex((d) => d.id === screen.getPrimaryDisplay().id)];
     const saved = places.at[n]; const at = saved && reachable(saved, areas) ? saved : firstPlace(n, areas, main);
     const { full, max, ...bounds } = at;
@@ -73,7 +74,7 @@ export function createWindows({ dataDir, site, chosen = () => {}, changed = () =
       else mine.lost = at !== saved;
     });
     page.on('render-process-gone', () => { if (!w.isDestroyed()) w.close(); });
-    w.loadURL(`${site()}/screen/flight?screen=${n}`).catch((err) => { console.error(`Screen ${n} could not be opened: ${err.message}`); if (!w.isDestroyed()) w.close(); });
+    w.loadURL(`${site()}/screen/flight?screen=${n}${from ? `&at=${from}` : ''}`).catch((err) => { console.error(`Screen ${n} could not be opened: ${err.message}`); if (!w.isDestroyed()) w.close(); });
   }
 
   // Windows reports a monitor that wakes up in several steps, and moves windows itself meanwhile.
@@ -89,11 +90,13 @@ export function createWindows({ dataDir, site, chosen = () => {}, changed = () =
   return {
     list, watchMonitors, reload: () => places.load(),
     include(n, on) { return after(() => { places.include(n, on); if (!on) chosen(n); }); },
+    /** The screens on the player's desk, whenever the setup changed. */
+    desk(numbers) { try { if (places.setDesk(numbers)) changed(); } catch (err) { console.error(`The list of your screens could not be saved: ${err.message}`); } },
     setAuto(how) { return after(() => places.setAuto(how)); },
     /** One screen, which then belongs to "my screens"; or all of those. */
-    open(n) {
+    open(n, from) {
       return after(() => {
-        if (n === undefined) { if (!places.mine.length) throw new Error('Open a screen first. It is then one of your screens.'); for (const m of places.mine) { chosen(m); show(m); } } else { places.include(n, true); chosen(n); show(n); }
+        if (n === undefined) { if (!places.mine.length) throw new Error('Open a screen first. It is then one of your screens.'); for (const m of places.mine) { chosen(m); show(m, from); } } else { places.include(n, true); chosen(n); show(n, from); }
       });
     },
     /** For the report of the check-up: sizes only. */
@@ -101,7 +104,8 @@ export function createWindows({ dataDir, site, chosen = () => {}, changed = () =
 
     // ---- for with-game.js ----
     get auto() { return places.auto; },
-    get mine() { return places.mine; },
+    /** A screen that was never opened here may be on a tablet: only Open my screens opens that one. */
+    get mine() { return places.mine.filter((n) => places.at[n]); },
     /** Opens a screen in its own place. One that is open is left alone, also when it is minimised. False: its monitor is not there. */
     place(n) {
       if (open.has(n)) return true;

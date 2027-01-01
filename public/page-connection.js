@@ -79,7 +79,7 @@ export function mountConnection(host) {
   const demo = el('p', 'app-text ui-panel', 'The demo is running, so Star Glass is not connected to your game. To connect it, stop Star Glass and start it again without the demo. This page then shows the steps.');
 
   // ---- optional ----
-  const extra = el('section', 'ui-panel'); const line = el('ul', 'ui-rows'); const li = el('li'); const devices = el('span', 'ui-state'); const link = el('a', 'ui-button', 'Open Touch screens'); link.href = '#screens';
+  const extra = el('section', 'ui-panel'); const line = el('ul', 'ui-rows'); const li = el('li'); const devices = el('span', 'ui-state'); const link = el('a', 'ui-button', 'Open Phones and tablets'); link.href = '#devices';
   const what = el('div', 'ui-grow', 'Phones and tablets'); what.append(el('span', 'ui-sub', 'Optional: use one as a touch screen.')); li.append(what, devices, link); line.append(li); extra.append(line);
   const told = el('p', 'app-told'); told.setAttribute('role', 'status');
   host.append(head, checkup.node, demo, ol, extra, told, el('p', 'ui-sub', 'Star Glass is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.'));

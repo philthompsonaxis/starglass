@@ -8,11 +8,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createZip, openZip } from './zip.js';
 
-export const MARK = { app: 'Star Glass', kind: 'backup', version: 1 }; // raise version when an older Star Glass would lose something of it
+export const MARK = { app: 'Star Glass', kind: 'backup', version: 2 }; // raise version when an older Star Glass would lose something of it
 export const ABOUT = 'star-glass-backup.json';
 const MB = 1024 * 1024;
 /** Settings that stand in the data folder as they are. config.json and setup.json are written from memory instead. */
-const KEPT = ['checklists.json', 'alerts.json', 'living.json', 'screens.json', 'logbook.json'];
+const KEPT = ['checklists.json', 'alerts.json', 'living.json', 'screens.json', 'logbook.json', 'logbook-view.json'];
+/** Files that a Star Glass of version 1 refuses. A backup without them can still go back into it. */
+const SINCE_2 = ['logbook-view.json'];
 const JSONS = ['config.json', 'setup.json', 'uploads.json', ...KEPT];
 /** Everything of the data folder that a restore replaces. */
 export const REPLACED = [...JSONS, 'logbook', 'art', 'voice'];
@@ -123,7 +125,7 @@ export async function makeBackup(target, { dataDir, setup, gamePort, version = n
       for (const name of missing) { const c = await contents(path.join(dataDir, name), mostFor(name), 'A picture or voice clip'); if (c) await add(name, c.data, { pack: false, at: c.at }); else gone.add(name); }
     }
     const counts = countUp([...done], (n) => jsons[n]);
-    await add(ABOUT, Buffer.from(JSON.stringify({ ...MARK, starGlass: version, made: new Date(now).toISOString(), counts }, null, 2)), { at: now });
+    await add(ABOUT, Buffer.from(JSON.stringify({ ...MARK, version: SINCE_2.some((n) => done.has(n)) ? 2 : 1, starGlass: version, made: new Date(now).toISOString(), counts }, null, 2)), { at: now });
     await zip.finish(); go();
     const back = await openZip(part); await back.close(); if (back.entries.length !== done.size) throw told('The file could not be written completely.');
     for (let tries = 1; ; tries++) try { await fs.promises.rename(part, target); break; } catch (err) { if (tries >= 6 || !['EBUSY', 'EPERM', 'EACCES'].includes(err.code)) throw err; await wait(200 * tries); } // scanned, or taken to the cloud, just now

@@ -1,4 +1,5 @@
 // Faults found in the review of the server: each test failed before its fix.
+import './lib/tidy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -3,6 +3,7 @@
 // and everything under it is inert, so nothing can reach the game.
 import { el, set } from './shared.js';
 import { PIECES } from './slots.js';
+import { kindOf, KIND_NAMES } from './kinds.js';
 
 /**
  * title() names the open view, as the setup does. places() gives its places with their nodes; bar() the node the bar goes over. ask(build) opens the panel.
@@ -43,7 +44,7 @@ export function createEditor({ title, places, bar, ask, shut, change, onChange }
         const b = el('button', 'edit-choice'); b.type = 'button'; b.append(el('span', '', label)); if (small) b.append(el('small', '', small));
         b.setAttribute('aria-pressed', piece === p.now); b.onclick = () => { shut(); if (piece !== p.now) save(slot, piece, `${label} is in its place`); }; list.append(b);
       };
-      option(null, p.own, 'The view’s own'); for (const id of p.offer) option(id, PIECES[id].label);
+      option(null, p.own, 'The view’s own'); for (const id of p.offer) option(id, PIECES[id].label, p.type === 'key' ? KIND_NAMES[kindOf(PIECES[id])] : '');
       card.append(el('h2', '', p.type === 'key' ? 'Choose a key' : 'Choose a reading'), list); (list.querySelector('[aria-pressed=true]') ?? list.firstChild).focus();
     });
   }

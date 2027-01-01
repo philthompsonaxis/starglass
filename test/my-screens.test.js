@@ -1,4 +1,5 @@
 // "Open my screens": the windows of the app, and the file for another Windows computer.
+import './lib/tidy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -8,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { Places, firstPlace, reachable } from '../desktop/places.js';
 import { browserOf, screensIn, shortcut } from '../src/shortcut.js';
 import { startServer } from '../src/server.js';
+import { startDesk } from '../public/cockpits.js';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'starglass-'));
 const EDGE = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0';
@@ -26,6 +28,20 @@ test('places are kept, and a damaged file only means placing the windows again',
   fs.writeFileSync(path.join(dir, 'screens.json'), 'null');
   assert.deepEqual(new Places(dir).at, {});
   new Places(null).include(1, true); // the demo writes nothing
+});
+
+test('the screens on the desk are the ones that open, until the player says no', () => {
+  const dir = tmp(); fs.writeFileSync(path.join(dir, 'screens.json'), '{"mine":[1,2,3]}'); const p = new Places(dir); // from before the desk counted
+  assert.equal(p.setDesk([1, 2, 3, 4]), true); assert.deepEqual(new Places(dir).mine, [1, 2, 3, 4]); assert.equal(p.setDesk([1, 2, 3, 4]), false);
+  p.include(4, false); const again = new Places(dir); assert.equal(again.setDesk([1, 2, 3, 4]), false); assert.deepEqual(again.mine, [1, 2, 3], 'unticked stays unticked');
+  again.include(7, true); again.setDesk([1, 2, 4]); assert.deepEqual(again.mine, [1, 2, 7], 'off the desk, and one that was opened without being on it');
+  again.include(4, true); assert.deepEqual(new Places(dir).mine, [1, 2, 4, 7]);
+});
+
+test('the server tells the windows which screens are on the desk', async (t) => {
+  const told = []; const app = await startServer({ port: 0, dataDir: tmp(), windowsApp: true, screenWindows: { list: () => ({ mine: [] }), desk: (n) => told.push(n) } }); t.after(() => app.close());
+  const res = await fetch(`${app.url}/api/desk`, { method: 'POST', headers: { 'X-Kneeboard': '1' }, body: JSON.stringify({ desk: startDesk(4) }) });
+  assert.equal(res.status, 200, await res.text()); assert.deepEqual(told.at(-1), [1, 2, 3, 4]); assert.deepEqual(app.desk(), [1, 2, 3, 4]);
 });
 
 test('a window whose monitor is gone starts on one that is there', () => {
@@ -69,4 +85,14 @@ test('the server hands out the file, and only the Windows app opens windows', as
   const file = await fetch(`${plain.url}/api/shortcut?screens=1,2`, { headers: { 'User-Agent': EDGE } });
   assert.match(file.headers.get('content-disposition'), /star-glass-screens\.cmd/); assert.ok((await file.text()).includes(plain.url));
   assert.equal((await fetch(`${plain.url}/api/shortcut?screens=x`, { headers: { 'User-Agent': EDGE } })).status, 400);
+});
+
+test('the server remembers how large each window is, and tells every page', async (t) => {
+  const dir = tmp(); let app = await startServer({ port: 0, dataDir: dir }); t.after(() => app.close()); const at = app.url;
+  const say = (body) => fetch(`${at}/api/seen`, { method: 'POST', headers: { 'X-Kneeboard': '1' }, body: JSON.stringify(body) }).then((r) => r.status);
+  assert.equal(await say({ screen: 2, width: 1024, height: 768 }), 200);
+  for (const bad of [{ screen: 0, width: 800, height: 600 }, { screen: 1, width: 1, height: 600 }, { screen: '__proto__', width: 800, height: 600 }, { screen: 1, width: '800', height: 600 }]) assert.equal(await say(bad), 400);
+  const first = async (url) => { const stop = new AbortController(); const r = await fetch(`${url}/api/stream`, { signal: stop.signal }); const from = r.body.getReader(); let text = ''; let m; while (!(m = /event: seen\ndata: (.*)\n/.exec(text))) text += Buffer.from((await from.read()).value).toString(); stop.abort(); return JSON.parse(m[1]); };
+  assert.deepEqual(await first(at), { sizes: { 2: [1024, 768] }, ship: null }); await app.close();
+  app = await startServer({ port: 0, dataDir: dir }); assert.deepEqual(await first(app.url), { sizes: { 2: [1024, 768] }, ship: null }, 'also after a restart');
 });

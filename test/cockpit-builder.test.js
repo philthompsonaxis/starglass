@@ -1,4 +1,5 @@
 // Cockpits: the model in src/setup.js and the rules in public/cockpits.js.
+import './lib/tidy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,7 +13,7 @@ import { SCREENS, SITUATIONS, DEFAULTS, createSwitcher } from '../public/situati
 import { SECTIONS } from '../public/mfd.js';
 import { recipe, SHAPES } from '../public/board.js';
 import * as ck from '../public/cockpits.js';
-import { layoutOf, tells } from '../public/cockpit-preview.js';
+import { layoutOf } from '../public/cockpit-preview.js';
 
 const lights = [{ p: 'key.v_lights', s: 'small', x: 0, y: 0 }];
 const view = (more = {}) => ({ name: 'Mine', shape: 'wide', pieces: lights, ...more });
@@ -57,9 +58,9 @@ test('old routes act on the cockpit in use, and on another one when it is named'
   for (const id of ['__proto__', 'cp-nothing', 5, null]) assert.throws(() => s.setCell(1, 'ship', 'power', { cockpit: id }), /not there/);
 });
 test('two devices never undo each other without a word', () => {
-  const { s } = make(); s.setCell(2, 'ship', 'comms', { was: 'power' });
-  assert.throws(() => s.setCell(2, 'ship', 'quantum', { was: 'power' }), /changed somewhere else/); assert.equal(s.screen(2).views.ship, 'comms');
-  assert.throws(() => s.setCells({ situation: 'ship', views: { 1: 'comms', 2: 'overview' }, was: { 1: 'overview', 2: 'power' } }), /somewhere else/); assert.equal(s.screen(1).views.ship, 'overview', 'all or nothing');
+  const { s } = make(); s.setCell(2, 'ship', 'comms', { was: 'status' });
+  assert.throws(() => s.setCell(2, 'ship', 'quantum', { was: 'status' }), /changed somewhere else/); assert.equal(s.screen(2).views.ship, 'comms');
+  assert.throws(() => s.setCells({ situation: 'ship', views: { 1: 'comms', 2: 'overview' }, was: { 1: 'overview', 2: 'status' } }), /somewhere else/); assert.equal(s.screen(1).views.ship, 'overview', 'all or nothing');
   s.setCells({ situation: 'ship', views: { 1: 'comms', 2: 'overview' }, was: { 1: 'overview', 2: 'comms' } }); assert.equal(s.screen(2).views.ship, 'overview');
   const desk = ck.startDesk(2); s.setDesk(desk, []); assert.throws(() => s.setDesk(ck.startDesk(3), []), /somewhere else/); s.setDesk(ck.startDesk(3), json(desk).map(({ y, x, shape, screen }) => ({ y, x, shape, screen }))); assert.equal(s.all().desk.length, 3);
   s.setScreen(1, { slots: { power: { a: 'read.fuel' } }, was: {} }); assert.throws(() => s.setScreen(1, { slots: { power: { b: 'read.g' } }, was: {} }), /somewhere else/);
@@ -130,7 +131,7 @@ test('a file that differs under the same id gets a new id, and odd files change 
   const r = a.s.addFile(file); const id = r.cockpits[r.id].screens[1].views.ship; assert.notEqual(id, v.id); assert.deepEqual(r.own[v.id].pieces, []); assert.deepEqual(r.own[id].pieces, lights); assert.equal(r.own[id].name, 'Mine 2');
   const b = new Setup(null, () => assert.fail('saved')); for (const bad of [null, [], 'x', {}, { ...file, app: 'x' }, { ...file, kind: 'logbook' }, { ...file, version: 0 }, { ...file, screens: [] }]) assert.throws(() => b.addFile(bad), /not a Star Glass cockpit/); assert.throws(() => b.addFile({ ...file, screens: { 40: {} } }), /nothing/);
   const odd = JSON.parse(JSON.stringify(file).replace('"screens":{', '"screens":{"__proto__":{"views":{"ship":"power"}},').replace('"own":{', '"own":{"__proto__":{},')); const c = make().s; const out = c.addFile({ ...odd, name: { a: 1 }, version: 7 }); assert.equal(out.cockpits[out.id].name, 'Loaded cockpit'); assert.ok(out.ignored >= 1); assert.equal(({}).views, undefined);
-  assert.throws(() => c.import(file), /Cockpit builder/); assert.ok(c.addFile(json(c.file())).id, 'a setup file from a friend works too');
+  assert.throws(() => c.import(file), /Screens page/); assert.ok(c.addFile(json(c.file())).id, 'a setup file from a friend works too');
 });
 test('a file that is too large is refused, and an older copy brings all its cockpits', async () => {
   const s = new Setup(null); const raw = setupRawApi(s)['POST /api/cockpits/import']; await assert.rejects(raw(Readable.from([Buffer.from('x'.repeat(MAX_IMPORT + 1))])), /too large/); await assert.rejects(raw(Readable.from([Buffer.from('{')])), /not a Star Glass cockpit/);
@@ -155,9 +156,37 @@ test('with fewer screens the rest comes first on the arrows, shared out and neve
   const nine = ck.screensOf('nine'); const desk = (n) => ck.startDesk(n); const two = ck.onArrows(nine, desk(2), 'ship');
   assert.deepEqual(two, { 1: ['power', 'comms', 'systems'], 2: ['status', 'quantum', 'scanning', 'config'] }); assert.deepEqual(ck.onArrows(nine, desk(9), 'ship')[1], []); assert.deepEqual(ck.onArrows(nine, [], 'ship'), {}); assert.deepEqual(ck.onArrows(nine, desk(2), 'foot'), { 1: [], 2: [] });
   assert.deepEqual(ck.onArrows(nine, [{ screen: 1 }, { screen: 5 }], 'ship')[5][0], 'weapons', 'any numbers can be on the desk');
-  const twice = ck.screensOf('three'); twice[3].views.ship = 'weapons'; twice[4].views.ship = 'power'; twice[5].views.ship = 'power'; assert.deepEqual(ck.onArrows(twice, desk(2), 'ship'), { 1: [], 2: ['power'] });
+  const twice = ck.screensOf('three'); twice[2].views.ship = 'weapons'; twice[3].views.ship = 'weapons'; twice[4].views.ship = 'power'; twice[5].views.ship = 'power'; assert.deepEqual(ck.onArrows(twice, desk(2), 'ship'), { 1: [], 2: ['power'] });
   const all = Object.keys(SECTIONS); const order = ck.arrowOrder('weapons', two[2], all); assert.deepEqual(order.slice(0, 5), ['weapons', ...two[2]]); assert.deepEqual([...order].sort(), [...all].sort(), 'every view can still be reached'); assert.equal(ck.arrowOrder('weapons', [], all), all, 'without a desk the arrows are as they were');
   assert.ok(!ck.arrowOrder('gone', ['also-gone', 'power'], all).includes('gone'));
+});
+test('the arrows follow the player\'s order and pass over what other open screens show', () => {
+  const all = Object.keys(SECTIONS); const four = ck.screensOf('four'); const open = [1, 2, 3, 4]; const { ARROWS, arrowPath, viewOrder, shownElsewhere } = ck;
+  assert.deepEqual([1, 2, 3, 4].map((n) => four[n].views.ship), ['overview', 'status', 'quantum', 'power']);
+  const from = (n, more = {}, o = open) => arrowPath({ now: four[n].views.ship, home: four[n].views.ship, all, arrows: ARROWS, elsewhere: shownElsewhere(four, o, n, 'ship'), ...more });
+  const next = (path, now) => path[(path.indexOf(now) + 1) % path.length];
+  assert.equal(next(from(1), 'overview'), 'weapons', 'right of the Compass is something the other screens do not show');
+  for (const n of open) { const path = from(n); assert.ok(path.includes(four[n].views.ship)); for (const m of open) if (m !== n) assert.ok(!path.includes(four[m].views.ship), `${n} ${m}`); }
+  assert.deepEqual(from(1, {}, [1]).slice(0, 4), ['overview', 'status', 'quantum', 'power'], 'alone it reaches everything'); assert.equal(from(1, {}, [1]).length, all.length);
+  assert.equal(from(1, { arrows: { ...ARROWS, skip: false } }).length, all.length);
+  assert.deepEqual(shownElsewhere(four, open, '1', 'foot'), [], 'a screen that keeps its view says nothing'); assert.deepEqual(shownElsewhere(undefined, open, 1, 'ship'), []);
+  const mine = { skip: false, order: ['comms', 'overview', 'gone'], hidden: ['power', 'overview'] }; const path = from(1, { arrows: mine, extra: ['mining'] });
+  assert.deepEqual(path.slice(0, 2), ['comms', 'overview'], 'the own order counts, and what is showing is always there'); assert.ok(!path.includes('power') && !path.includes('gone'));
+  assert.ok(from(1, { now: 'power', arrows: mine }).includes('power'), 'a hidden view that is open can be left');
+  assert.deepEqual(viewOrder([...all, 'my-1'], ['comms']).slice(0, 2), ['comms', 'overview']); assert.equal(viewOrder([...all, 'my-1']).at(-1), 'my-1');
+  assert.ok(from(1, { arrows: { ...ARROWS, hidden: all } }).length > 1, 'the arrows always do something');
+  assert.equal(arrowPath({ now: 'power', home: 'power', all, arrows: undefined }).length, all.length);
+});
+test('the order of the arrows is kept, checked, and never changed unseen', () => {
+  const { s, saved } = (() => { let kept; const x = new Setup(null, (d) => { kept = json(d); }); return { s: x, saved: () => kept }; })(); const usual = json(s.all().arrows); assert.deepEqual(usual, ck.ARROWS);
+  const mine = { skip: false, order: ['comms', 'my-12ab'], hidden: ['config'] }; assert.deepEqual(s.setArrows(mine, usual).arrows, mine); assert.deepEqual(new Setup(saved()).all().arrows, mine); assert.deepEqual(s.forDevices().arrows, mine);
+  assert.throws(() => s.setArrows(usual, usual), /somewhere else/);
+  for (const bad of [null, {}, { ...mine, skip: 'yes' }, { ...mine, order: ['a', 'a'] }, { ...mine, hidden: [5] }, { ...mine, order: ['<b>'] }, { ...mine, order: Array.from({ length: 101 }, (_, i) => `v${i}`) }]) { assert.throws(() => s.setArrows(bad), /order of views/); assert.deepEqual(new Setup({ ...saved(), arrows: bad }).all().arrows, usual); }
+  assert.deepEqual(s.all().arrows, mine);
+});
+test('a setup that was saved before keeps its views when the starting ones change', () => {
+  const old = json(new Setup(null).all()); old.screens[2].views.ship = 'power'; old.cockpits[old.base].screens[2].views.ship = 'power'; delete old.arrows;
+  assert.equal(new Setup(old).screen(2).views.ship, 'power');
 });
 test('the arrows start from what the screen shows by itself', () => {
   const known = Object.keys(SECTIONS); const sw = createSwitcher({ setup: { ship: 'weapons', foot: null }, known, first: 'overview' }); assert.equal(sw.home, 'overview'); sw.read(flying({ kind: 'ship' })); assert.equal(sw.home, 'weapons'); sw.choose('comms'); assert.equal(sw.home, 'weapons');
@@ -172,8 +201,8 @@ test('the desk: screens never cover each other and stay in place', () => {
   for (const s of [null, ...Object.keys(SHAPES), 'ultra', 'barTall']) { assert.ok(ck.shapeName(s)); assert.equal(ck.sizeOnDesk(s).length, 2); }
 });
 test('the previews show the pieces a view really has', () => {
-  assert.equal(layoutOf('power').pieces.length, recipe('power').length); assert.match(tells(layoutOf('overview').pieces), /^Warning lights, Compass, 4 readings and 8 buttons$/); assert.match(tells(layoutOf('overview', { kind: 'ground' }).pieces), /Driving panel/);
-  const own = { 'my-aaaa': view({ pieces: [...lights, { p: 'view.hologram', s: 'fixed', x: 4, y: 0 }] }) }; assert.equal(layoutOf('my-aaaa', { own }).pieces.length, 1, 'what this version cannot show is not promised'); assert.equal(tells([]), 'Empty');
+  assert.equal(layoutOf('power').pieces.length, recipe('power').length); assert.notDeepEqual(layoutOf('overview', { kind: 'ground' }).pieces, layoutOf('overview').pieces, 'a ground vehicle has its own Compass');
+  const own = { 'my-aaaa': view({ pieces: [...lights, { p: 'view.hologram', s: 'fixed', x: 4, y: 0 }] }) }; assert.equal(layoutOf('my-aaaa', { own }).pieces.length, 1, 'what this version cannot show is not promised');
   for (const v of Object.keys(SECTIONS)) for (const shape of Object.keys(SHAPES)) { const l = layoutOf(v, { shape }); assert.equal(l.pieces.length, recipe(v).length); assert.ok(l.pieces.every((p) => p.x < l.cols && p.y < l.rows)); }
 });
 
@@ -189,4 +218,11 @@ test('on a running server: the ship brings its cockpit, and the builder is only 
     for (const p of ['/api/cockpits/new', '/api/cockpits/cells', '/api/cockpits/use', '/api/cockpits/ship', '/api/cockpits/import', '/api/cockpits/delete', '/api/desk']) { const r = await fetch(lan + p, { method: 'POST', headers: { 'x-kneeboard': '1', cookie }, body: '{}' }); assert.equal(r.status, 403, p); } for (const p of ['/api/cockpits/export', '/api/setup', '/api/logbook']) assert.equal((await fetch(lan + p, { headers: { cookie } })).status, 403, p);
     const stop = new AbortController(); const stream = await fetch(`${lan}/api/stream`, { headers: { cookie }, signal: stop.signal }); let text = ''; for await (const chunk of stream.body) { text += Buffer.from(chunk).toString(); if (/event: setup\ndata: .*\n/.test(text)) break; } stop.abort(); const sent = JSON.parse(/event: setup\ndata: (.*)\n/.exec(text)[1]); assert.deepEqual(sent.cockpits[id], { name: 'Bike', from: 'one' }); assert.ok(sent.screens[1]);
   } finally { await app.close(); mock.stop(); fs.rmSync(dataDir, { recursive: true, force: true }); }
+});
+
+test('a window that is opened shows what is set for it, not what it showed last', () => {
+  const known = Object.keys(SECTIONS); const saved = { view: 'pilot', pinned: false, manual: true, situation: 'foot' }; const make = (more = {}) => createSwitcher({ setup: { ship: 'overview', mining: 'mining', foot: null }, known, first: 'status', saved: { ...saved, ...more } });
+  assert.equal(make().view, 'pilot', 'a reload goes on where it was');
+  const sw = make(); assert.equal(sw.start(), 'overview'); assert.equal(sw.manual, false); assert.equal(make().start('mining'), 'mining'); assert.equal(make().start('nonsense'), 'overview');
+  assert.equal(make({ pinned: true }).start('ship'), 'pilot', 'a pin stays');
 });

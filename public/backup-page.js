@@ -14,16 +14,18 @@ export const sizeText = (bytes) => (bytes < 1e6 ? `${Math.max(1, Math.round(byte
 /** What a backup holds, as [name, number]. */
 export const holds = (c) => [['Sessions', c.sessions], ['Cockpits', c.cockpits], ['Your views', c.views], ['Checklists', c.checklists], ['Pictures', c.pictures], ['Voice clips', c.clips]];
 
-/** The state of the automatic backup in words: [mark, text]. */
-export function autoText({ on, making, problem, last }) {
-  if (!on) return ['', last ? `Off. The last one was made on ${when(last.at)}.` : 'Off.'];
-  if (making) return ['', 'Making one now.'];
+/** The state of the automatic backup: [mark, what it is, more about it]. */
+function autoParts({ on, making, problem, last }) {
+  if (!on) return ['', 'Off.', last ? `The last one was made on ${when(last.at)}.` : ''];
+  if (making) return ['', 'Making one now.', ''];
   const parts = last?.left ?? [];
-  if (!problem && parts.length) return ['bad', `Made on ${when(last.at)}, but without ${parts.join(', ')}: ${parts.length === 1 ? 'that file is' : 'those files are'} damaged. The last complete backup is kept.`];
-  if (problem) return ['bad', `The last try did not work. ${problem} ${last ? `The last good one is of ${when(last.at)}.` : 'There is none yet.'} Star Glass tries again by itself.`];
-  if (!last) return ['', 'None yet. The first one is made soon after there is something to save.'];
-  return last.there ? ['good', `Last made on ${when(last.at)}.`] : ['warn', `The last one, of ${when(last.at)}, is not in the folder any more.`];
+  if (!problem && parts.length) return ['bad', `Made on ${when(last.at)}, but without ${parts.join(', ')}.`, `${parts.length === 1 ? 'That file is' : 'Those files are'} damaged. The last complete backup is kept.`];
+  if (problem) return ['bad', 'The last try did not work.', `${problem} ${last ? `The last good one is of ${when(last.at)}.` : 'There is none yet.'} Star Glass tries again by itself.`];
+  if (!last) return ['', 'None yet.', 'The first one is made soon after there is something to save.'];
+  return last.there ? ['good', `Last made on ${when(last.at)}.`, ''] : ['warn', 'The last one is not in the folder any more.', `It was made on ${when(last.at)}.`];
 }
+/** The same in one text: [mark, text]. */
+export const autoText = (auto) => { const [mark, what, more] = autoParts(auto); return [mark, `${what} ${more}`.trim()]; };
 
 const drive = (dir) => dir.slice(0, 3).toLowerCase();
 /** Whether the folder is any help when a drive breaks. The same letter is the same drive. */
@@ -35,7 +37,12 @@ export function placeText({ own, folder }, dataFolder, canChoose) {
 export function mountBackup(host) {
   let s = null; let busy = false; let timer = null; let restarting = 0; let run = null; let open = false;
   host.classList.add('ui-page', 'bu-page');
-  const panel = (title, about) => { const p = el('section', 'ui-panel'); const h = el('header'); h.append(el('h2', '', title)); if (about) h.append(el('p', '', about)); const body = el('div', 'ui-body'); p.append(h, body); return { p, body }; };
+  let ids = 0;
+  /** A small heading, a line about it when that helps, and one panel below. */
+  const panel = (title, ...inside) => { const p = el('section', 'bu-part'); const h = el('h2', '', title); h.id = `bu-${++ids}`; p.setAttribute('aria-labelledby', h.id); const body = el('div', 'ui-panel'); body.append(...inside); p.append(h, body); return { p, body }; };
+  /** Words on the left, what to press on the right. */
+  const row = (words, ...acts) => { const li = el('li'); const text = el('div', 'ui-grow'); text.append(...words); li.append(text, ...acts); return li; };
+  const rowsOf = (...some) => { const ul = el('ul', 'ui-rows'); ul.append(...some); return ul; };
   const path = (text) => el('span', 'bu-path', text);
 
   const save = button('Save a backup', () => work('Making the backup.', async () => {
@@ -48,24 +55,27 @@ export function mountBackup(host) {
 
   const note = el('section', 'ui-panel bu-note'); note.setAttribute('aria-label', 'The backup that was put back');
 
-  const what = panel('What is in it'); const dl = el('dl', 'bu-in');
-  for (const [k, v] of [['In the file', 'Your logbook with what was deleted lately, cockpits, views, Situations, checklists, alerts, the living cockpit, your pictures and voice clips, and where your screens were.'],
-    ['Not in it', 'The telemetry passphrase and your paired devices, as they belong to this PC. Also not: spoken lines, which are made again, support logs, and what a browser remembers, such as the look you picked for a screen.'],
-    ['Good to know', 'The file is not locked. Whoever has it can read your logbook.']]) dl.append(el('dt', '', k), el('dd', '', v));
-  what.body.append(dl);
+  const dl = el('dl', 'bu-in');
+  for (const [k, v] of [['In the file', 'Your logbook with what was deleted lately, cockpits, views, what each screen shows, checklists, alerts, the living cockpit, your pictures and voice clips, and where your screens were.'],
+    ['Not in it', 'The telemetry passphrase and your paired devices, as they belong to this PC. Also not: spoken lines, which are made again, support logs, and what a browser remembers, such as the look you picked for a screen.']]) dl.append(el('dt', '', k), el('dd', '', v));
+  const more = el('details', 'app-more bu-more'); more.append(el('summary', '', 'What is in the file, and what is not'), dl);
+  const what = panel('About the file', rowsOf(row([el('b', '', 'The file is not locked'), el('span', 'ui-sub', 'Whoever has it can read your logbook.')])), more);
 
-  const day = panel('Automatic backup'); const box = el('input'); box.type = 'checkbox'; const on = el('label', 'bu-on'); on.append(box, ' Make one each day, when something changed');
+  const state = el('b', 'ui-state bu-state bu-now'); const stateMore = el('span', 'ui-sub');
+  const box = el('input'); box.type = 'checkbox'; box.id = 'bu-daily'; const daily = el('label', '', 'Make one each day'); daily.htmlFor = box.id;
   box.onchange = () => work('', async () => { await take(await post('/api/backup/auto', { on: box.checked })); return ''; });
-  const state = el('p', 'ui-state bu-state'); const where = el('p'); const keys = el('div', 'ui-tools');
+  const where = el('span', 'ui-sub'); const keys = el('div', 'ui-tools');
   const other = button('Choose another folder', () => work('A window to choose the folder is open. It may be behind this one.', async () => { await take(await post('/api/backup/folder')); return ''; }));
-  const usual = button('Use the usual folder', () => work('', async () => { await take(await post('/api/backup/folder', { usual: true })); return ''; }), 'ui-quiet'); keys.append(other, usual);
-  const warn = el('p', 'bu-dim'); day.body.append(on, state, where, keys, warn);
+  const usual = button('Use the usual folder', () => work('', async () => { await take(await post('/api/backup/folder', { usual: true })); return ''; }), 'ui-quiet'); keys.append(usual, other);
+  const warn = el('span', 'ui-sub bu-warn');
+  const day = panel('Automatic backup', rowsOf(row([state, stateMore]), row([daily, el('span', 'ui-sub', 'When something changed. The newest 5 are kept.')], box), row([el('b', '', 'Folder'), where, warn], keys)));
 
-  const back = panel('Put a backup back', 'First you see what is in it. Nothing changes until you agree.'); const file = el('input'); file.type = 'file'; file.accept = '.zip,application/zip'; file.hidden = true;
-  const pick = button('Choose a file', () => file.click()); const rows = el('ul', 'ui-rows'); back.body.append(pick, file); back.p.append(rows);
+  const file = el('input'); file.type = 'file'; file.accept = '.zip,application/zip'; file.hidden = true;
+  const pick = button('Choose a file', () => file.click()); const rows = el('ul', 'ui-rows');
+  const back = panel('Put a backup back', rowsOf(row([el('b', '', 'From a file'), el('span', 'ui-sub', 'First you see what is in it. Nothing changes until you agree.')], pick, file)), rows);
   file.onchange = () => { const f = file.files[0]; file.value = ''; if (f) work('Checking the backup.', async () => { await look(await send('/api/backup/open', {}, f)); return ''; }, `${f.name} was not opened, and nothing was changed.`); };
 
-  const found = panel(''); const foundTitle = found.p.querySelector('h2'); foundTitle.tabIndex = -1;
+  const found = panel(''); found.body.classList.add('ui-body'); const foundTitle = found.p.querySelector('h2'); foundTitle.tabIndex = -1;
   host.append(head, live, note, demo, found.p, day.p, back.p, what.p);
 
   // ---- doing things ----
@@ -92,17 +102,17 @@ export function mountBackup(host) {
   function states() { for (const b of host.querySelectorAll('button')) b.disabled = busy || Boolean(restarting) || Boolean(s?.demo); box.disabled = busy; }
   function draw() {
     if (!s) return;
-    show(demo, s.demo); for (const n of [day.p, back.p]) show(n, !s.demo); show(found.p, s.waiting); show(note, s.result);
+    show(demo, s.demo); for (const n of [day.p, back.p]) show(n, !s.demo); show(found.p, s.waiting); save.classList.toggle('ui-main', !s.waiting); show(note, s.result);
     if (s.demo) return states();
     const { auto, waiting, result, folder } = s;
-    box.checked = auto.on; const [mark, text] = autoText(auto); state.className = `ui-state bu-state ${mark}`; set(state, text);
-    list(where, auto.folder, () => ['Folder: ', path(auto.folder)]);
+    box.checked = auto.on; const [mark, text, about] = autoParts(auto); state.className = `ui-state bu-state bu-now ${mark}`; set(state, text); set(stateMore, about);
+    list(where, auto.folder, () => [path(auto.folder)]);
     show(keys, s.can.choose || auto.own); show(other, s.can.choose); show(usual, auto.own);
-    set(warn, `The newest 5 are kept. ${placeText(auto, folder, s.can.choose)}`);
+    set(warn, placeText(auto, folder, s.can.choose));
     show(back.p, !waiting); show(rows, s.list.length);
     list(rows, JSON.stringify([s.list, auto.folder]), () => s.list.map((f) => {
-      const li = el('li'); const words = el('span', 'ui-grow', when(f.at)); words.append(el('small', 'ui-sub', `Automatic, ${sizeText(f.size)}`)); const b = button('Look inside', () => work('Checking the backup.', async () => { await look(await post('/api/backup/look', { name: f.name })); return ''; }, 'This backup was not opened, and nothing was changed.'));
-      b.setAttribute('aria-label', `Look inside the backup of ${when(f.at)}`); li.append(words, b); return li;
+      const b = button('Look inside', () => work('Checking the backup.', async () => { await look(await post('/api/backup/look', { name: f.name })); return ''; }, 'This backup was not opened, and nothing was changed.'));
+      b.setAttribute('aria-label', `Look inside the backup of ${when(f.at)}`); return row([el('b', '', when(f.at)), el('span', 'ui-sub', `Automatic, ${sizeText(f.size)}`)], b);
     }));
     if (result) list(note, JSON.stringify(result), () => {
       const body = el('div', 'ui-body'); const ok = button('OK', () => work('', async () => { await take(await post('/api/backup/seen')); return ''; }));

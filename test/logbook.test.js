@@ -1,3 +1,4 @@
+import './lib/tidy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -56,7 +57,7 @@ test('ground vehicles count, also when the game does not name them', () => {
   const log = new Logbook(); const read = (s) => createReader()(SCENARIOS[s](Object.assign(demoFrame(30, SW, ++seq), { sw: SW })));
   log.absorb(read('ground'), T0); log.absorb(read('ground'), T0 + 1000); log.absorb(read('unknown-seat'), T0 + 2000); log.absorb(read('passenger'), T0 + 3000);
   assert.deepEqual({ ...log.current.ships }, { 'Ursa Rover': 1000, 'Ground vehicle': 1000 });
-  assert.equal(log.current.events.at(-1).text, 'Left the controls of Ground vehicle');
+  assert.equal(log.current.events.filter((e) => /controls?/.test(e.text)).at(-1).text, 'Left the controls of Ground vehicle');
 });
 
 test('the menu ends the session; loading and gaps are not play time', () => {

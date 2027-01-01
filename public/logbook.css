@@ -6,24 +6,44 @@
 .log-export{position:relative}.log-export summary{list-style:none;border-radius:6px;padding:8px 16px}.log-export summary::-webkit-details-marker{display:none}
 .log-export>div{position:absolute;z-index:5;right:0;top:calc(100% + 6px);display:grid;width:max-content;padding:4px;background:var(--ui-raise);border:1px solid var(--ui-line-strong);border-radius:var(--ui-radius)}
 .log-export a{padding:10px 12px;border-radius:5px;color:var(--ui-ink);text-decoration:none}.log-export a:hover{background:var(--ui-line)}
-.log-dates{display:flex;gap:8px}.log .ui-tools label{display:flex;gap:6px;align-items:center;color:var(--ui-dim)}.log .ui-tools select{width:9.5rem}.log>.ui-pick{justify-self:start}
+.log-when{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.log-dates{display:flex;gap:8px}
+/* The dates in use, in words, with the way back to all of them. */
+.log-range{display:flex;align-items:center;gap:2px;color:var(--ui-ink)}.log-range>span{padding-left:12px;border-left:3px solid var(--ui-pick)}.log-range button{color:var(--ui-ink);text-decoration:underline;text-underline-offset:3px;padding-inline:10px}
+.log .ui-tools label{display:flex;gap:6px;align-items:center;color:var(--ui-dim)}.log .ui-tools select{width:9.5rem}.log>.ui-pick{justify-self:start}
 /* The list. The whole row is the button; blue marks the picked one. */
 .log-list li{padding:0}.log-list li button{display:flex;gap:4px 14px;align-items:flex-start;width:100%;padding:10px 16px;border:0;border-radius:0;background:none;text-align:left}
-.log-list li button:hover{background:var(--ui-raise)}.log-list li [aria-current]{background:var(--ui-raise);box-shadow:inset 3px 0 var(--ui-pick)}.log-list :focus-visible{outline-offset:-2px}
+.log-list li button:hover{background:var(--ui-raise)}.log-list li [aria-current]{background:color-mix(in srgb,var(--ui-pick) 14%,var(--ui-panel));box-shadow:inset 3px 0 var(--ui-pick)}.log-list :focus-visible{outline-offset:-2px}
 .log-list .ui-grow{flex-basis:0}.log-list section:first-child .ui-day{border-radius:var(--ui-radius) var(--ui-radius) 0 0}.log-quote{color:var(--ui-ink);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .log-more{display:block;width:100%;border-top:1px solid var(--ui-line);border-radius:0;padding:12px}
 /* The picked session. Parts are divided by lines, so there is no panel in a panel. */
 .log-detail{overflow-wrap:anywhere}.log-detail .ui-totals{border-width:0 0 1px;border-radius:0;overflow:hidden}.log-detail .ui-totals>div{flex-basis:7rem}.log-detail .ui-totals dd{font-size:1.1rem}
-.log-facts{display:grid;gap:6px}.log-facts>div{display:grid;grid-template-columns:5.5rem minmax(0,1fr)}.log-facts dt{color:var(--ui-dim)}.log-facts dd{white-space:normal}
+.log-facts{display:grid;gap:6px 12px;margin:0;grid-template-columns:fit-content(11rem) minmax(0,1fr)}.log-facts>div{display:contents}.log-grouped .log-facts{grid-template-columns:minmax(7rem,11rem) minmax(0,1fr)}.log-facts dt{color:var(--ui-dim)}.log-facts dd{white-space:normal}
 .log-note{margin-top:14px}.log-note label{display:grid;gap:4px;color:var(--ui-dim)}.log-note textarea{width:100%;resize:vertical}
 .log .log-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:18px 16px 8px;border-top:1px solid var(--ui-line);color:var(--ui-ink);font-size:1rem;font-weight:600}.log-h .ui-state{font-weight:400;font-size:.9rem}
 .log-none{padding:0 16px 16px;color:var(--ui-dim)}
 .log-keys{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}.log-keys select{max-width:100%}.log-keys input{flex:1 1 9rem;min-width:0}
-.log-lines{padding:0 16px 8px}.log-lines section{padding-bottom:12px}.log-lines h4{font-size:.95rem;font-weight:600;padding:4px 0}.log-lines li{display:grid;grid-template-columns:5rem minmax(0,1fr);padding:3px 0}.log-lines time{color:var(--ui-dim)}
+/* The timeline: the time, a mark on a thin line, and the words. The kind sets the colour, the icon and the words say it too. */
+.log-lines{padding:4px 16px 12px}.log-lines .log-none{padding:0 0 8px}
+.log-event{--kind:var(--ui-dim);position:relative;display:grid;grid-template-columns:4.6rem 28px minmax(0,1fr);gap:0 10px;align-items:start;padding-bottom:10px}
+.log-event>*{padding-top:3px}.log-event time{color:var(--ui-dim);font-size:.9rem;padding-top:4px}
+.log-mark{display:grid;place-items:center;width:28px;height:28px;padding:0!important;border-radius:50%;color:var(--kind);background:color-mix(in srgb,var(--kind) 16%,var(--ui-panel))}.log-mark .ui-icon{width:16px;height:16px}
+.log-event::before{content:"";position:absolute;left:calc(4.6rem + 23px);top:28px;bottom:0;width:1px;background:var(--ui-line-strong);opacity:.6}.log-lines section:last-child>:last-child:is(.log-event)::before,.log-lines section:last-child li:last-child::before{display:none}
+.log-event[data-kind=place]{--kind:var(--ui-hydrogen)}.log-event[data-kind=craft]{--kind:var(--ui-shields)}.log-event[data-kind=contract]{--kind:var(--ui-boost)}.log-event[data-kind=in]{--kind:var(--ui-good)}.log-event[data-kind=out],.log-event[data-kind=transfer]{--kind:var(--ui-hull)}.log-event[data-kind=hurt]{--kind:var(--ui-warn)}.log-event[data-kind=dead]{--kind:var(--ui-bad)}
+.log-lines h4{font-size:1rem;font-weight:600}.log-lines h4+.ui-sub{margin-top:-1px}.log-lines section:not(:last-child)>:last-child:is(.log-event),.log-lines section:not(:last-child) li:last-child{padding-bottom:18px}
 .log-end{padding:8px;border-top:1px solid var(--ui-line)}
 .log-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}.log-foot details{flex:1 1 20rem;color:var(--ui-dim)}
 .log-ask{max-width:min(30rem,calc(100vw - 24px));padding:20px;color:var(--ui-ink)}.log-ask::backdrop{background:#000a}.log-ask p{margin:8px 0 18px;color:var(--ui-dim)}.log-ask .ui-tools{justify-content:flex-end}
 @media(min-width:901px){.log-back{display:none}.log-detail{position:sticky;top:calc(var(--ui-top,0px) + 12px);max-height:calc(100vh - var(--ui-top,0px) - 24px);overflow:auto}}
 /* One column: the picked session takes the page, and Back returns to the list. */
 @media(max-width:900px){.log:not(.log-open) .log-detail,.log-open>:not(.ui-split,[role=status],dialog),.log-open .log-list{display:none}.log-detail>header h2{flex-basis:100%}}
-@media(max-width:720px){.log summary,.log-export a{min-height:44px;align-content:center}.log .ui-tools>*{flex:1 1 40%;max-width:none!important;min-width:0}.log .ui-tools>[type=search]{flex-basis:100%}.log .ui-tools>.log-dates{flex-basis:100%}.log .ui-tools label{flex:1;display:grid;min-width:0}.log .ui-tools label input{min-width:0;width:100%}}
+@media(max-width:720px){.log summary,.log-export a{min-height:44px;align-content:center}.log .ui-tools>*{flex:1 1 40%;max-width:none!important;min-width:0}.log .ui-tools>[type=search]{flex-basis:100%}.log .ui-tools>.log-when{flex-basis:100%}.log-when .ui-pick{display:flex;width:100%}.log-when .ui-pick button{flex:1 1 auto;padding-inline:6px}.log-dates{width:100%}.log-when .ui-pick button{min-width:44px}.log-range{flex:1;justify-content:space-between}.log .ui-tools label{flex:1;display:grid;min-width:0}.log .ui-tools label input{min-width:0;width:100%}}
+/* Further facts: names on the left like the first ones, a small heading above each group. */
+.log-all{display:grid;gap:6px}.log-all:empty{display:none}.log-all h3{margin:12px 0 0;font-size:.88rem;font-weight:600}.log-more-facts{display:flex;flex-wrap:wrap;gap:0 12px}
+.log-all:empty+.log-note{margin-top:0}.log-hidden{margin:0 0 4px -10px;text-align:left}
+/* The Customize window. The choices scroll; the parts and the buttons stay. */
+.log-custom{width:min(46rem,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;color:var(--ui-ink);overflow:hidden}.log-custom[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}.log-custom::backdrop{background:#000a}
+.log dialog.log-custom>header{padding:14px 16px}.log-custom>.ui-tools{padding:12px 16px;border-top:1px solid var(--ui-line)}.log-custom>.ui-tools .ui-main{margin-left:auto}
+.log-custom-body{overflow:auto;padding:4px 16px 16px;display:grid;gap:4px}.log-custom fieldset{border:0;margin:0;padding:12px 0 0;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:0 20px}
+.log-custom legend{float:left;grid-column:1/-1;padding:0;font-weight:600}.log-custom label{display:flex;gap:10px;align-items:center;min-height:38px;cursor:pointer}.log-custom fieldset p{grid-column:1/-1;margin:2px 0}
+@media(max-width:720px){.log-custom label{min-height:44px}.log-custom>header .ui-pick{width:100%}.log-custom .ui-pick button{flex:1}}
+.log-event[data-kind=jump]{--kind:var(--ui-quantum)}.log-event[data-kind=shields]{--kind:var(--ui-shields)}.log-event:is([data-kind=warn],[data-kind=hit],[data-kind=hull],[data-kind=body]){--kind:var(--ui-warn)}.log-event[data-kind=progress]{--kind:var(--ui-boost)}

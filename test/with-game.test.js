@@ -1,4 +1,5 @@
 // The screens that open with the game, on a clock that the test moves.
+import './lib/tidy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

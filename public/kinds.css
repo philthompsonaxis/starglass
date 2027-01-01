@@ -1,0 +1,38 @@
+/* How a player tells the pieces apart (kinds.js), the same in every maker's cockpit: by shape, never by colour alone.
+   A reading is flat text without a box. A key is raised. A switch has a round light, a mode a bar, and an action has neither. */
+#deck :is(.mkey,.rocker){position:relative}
+.km{position:absolute;box-sizing:border-box;pointer-events:none;font-size:1rem}
+[data-kind=switch]>.km{top:.32rem;left:.38rem;width:.62rem;height:.62rem;border:.12rem solid currentColor;border-radius:50%;opacity:.85}
+[data-kind=switch].on>.km{background:currentColor;opacity:1}[data-kind=switch].unsent>.km{border-style:dotted;opacity:.6}
+[data-kind=mode]>.km{left:50%;bottom:.32rem;width:min(3.4rem,46%);height:.24rem;border-radius:.12rem;transform:translateX(-50%);background:currentColor;opacity:.32}
+[data-kind=mode].on>.km{opacity:1}[data-kind=mode].unsent>.km{opacity:.15}
+/* modes side by side are one strip: each reaches half way over the gap (joinModes) */
+html #deck .mkey[data-join=right]{margin-right:calc(var(--join)*-1);border-top-right-radius:0!important;border-bottom-right-radius:0!important}
+html #deck .mkey[data-join=left]{margin-left:calc(var(--join)*-1);border-top-left-radius:0!important;border-bottom-left-radius:0!important}
+html #deck .mkey[data-join=both]{margin-inline:calc(var(--join)*-1);border-radius:0!important}
+html #deck .bp.pad .mkey[data-join]{width:calc(100% + var(--join))}html #deck .bp.pad .mkey[data-join=both]{width:calc(100% + 2*var(--join))}
+html[data-building]:not([data-held]) #deck .bp.pad .mkey[data-join]{margin:0;width:100%} /* each piece stays in its own frame while it can be moved */
+/* a warning light that opens a view: a folded corner, clear of the word */
+.opens-view{position:absolute;right:.12rem;bottom:.16rem;width:.5rem;height:.5rem;background:currentColor;clip-path:polygon(100% 0,100% 100%,0 100%);opacity:.75;pointer-events:none}
+#deck .lamp:has(>.opens-view){position:relative;cursor:pointer}
+
+/* ---- the list of pieces in "Make a view" ---- */
+.build-card.build-card .build-about{margin:0 0 4px;color:#dfe6ec;font-size:16px}
+.build-top{position:sticky;top:-16px;z-index:1;margin:0 -16px 10px;padding:8px 16px;background:#0b0e12}
+.build-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.build-chips[hidden]{display:none}.build-chips button{min-height:44px;padding:0 14px;border:1.5px solid #6d7a86;border-radius:22px;background:none;color:#fff;font:600 16px/1 var(--font);cursor:pointer}.build-chips button[aria-pressed=true]{border-color:#fff;background:#fff;color:#0b0e12}
+.build-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}.build-items.pairs{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.build-item{display:grid;grid-template-rows:auto;align-content:start;gap:4px;min-width:0;padding:8px;border:1px solid #333d47;border-radius:8px;background:none;color:#fff;text-align:left;font:500 14px/1.25 var(--font);cursor:pointer}.build-item:hover{border-color:#8b98a5}.build-item:active{background:#1a2129}.build-item:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.build-item small{font-size:14px;color:#dfe6ec}.build-item small+small{color:#a9b5c0}.build-item.used{background:#10151b}
+.smps{display:flex;gap:6px}
+.smp{position:relative;flex:1;min-width:0;height:74px;box-sizing:border-box;overflow:hidden;font:600 16px/1.1 var(--font)}.smp .ico{width:26px;height:26px}.smp small,.build-item .smp small{font-size:13px;color:inherit;opacity:.85}
+.smp[data-kind=read]{display:grid;align-content:center;padding:0 4px;white-space:nowrap}.smp[data-kind=read]>span{color:#c3ccd4;font-size:14px;overflow:hidden;text-overflow:ellipsis}.smp[data-kind=read] b{font-size:25px;line-height:1.05;overflow:hidden;text-overflow:ellipsis}
+.smp:is([data-kind=switch],[data-kind=mode],[data-kind=action]){display:grid;place-content:center;justify-items:center;text-align:center;gap:2px;padding:3px 16px;border:1.5px solid #8b98a5;border-radius:6px;background:#232c35;box-shadow:inset 0 -4px #0008,inset 0 1px #ffffff2e}
+.smp.on.on.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.smp.risk.risk{border-color:#ff5c4a}
+.smp .km{font-size:16px}.smp[data-kind=switch]>.km{top:7px;left:7px;width:11px;height:11px;border-width:2px}.smp[data-kind=mode]>.km{bottom:5px;width:44px;height:4px}
+.smp:is([data-kind=feature],[data-kind=list]){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;padding:0 4px}
+.smp-box{width:calc(var(--w)*11px);height:calc(var(--h)*11px);border:1.5px solid #c3ccd4;border-radius:3px;background:linear-gradient(#c3ccd440 1px,transparent 1px) 0 0/100% 11px,linear-gradient(90deg,#c3ccd440 1px,transparent 1px) 0 0/11px 100%}
+.smp-tick{width:22px;height:22px;box-sizing:border-box;border:2px solid #c3ccd4;border-radius:4px;display:grid;place-items:center}.smp-tick::after{content:"";width:10px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-2px) rotate(-45deg)}
+/* while a view is being made: a line of dashes round what only shows, a full line round what is pressed */
+.build-piece:is([data-kind=read],[data-kind=feature]):not([aria-pressed=true]){border:1px dashed color-mix(in srgb,var(--ink) 45%,transparent)}
+/* small panels: more room for the list */
+@media(max-height:620px) and (min-width:700px){.build-card:has(.build-top)>h2{position:absolute;clip-path:inset(50%)}.build-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.build-top .build-tabs{flex:1 1 300px}.build-top .build-chips{margin:0}.build-top .build-chips button{padding:0 11px}.build-card.build-card .build-about{font-size:15px}}

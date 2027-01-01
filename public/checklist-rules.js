@@ -56,11 +56,22 @@ export const wordsOf = (item) => item.text || conditionOf(item)?.label(item.leve
 /** true, false, or null when the game does not send it, when nothing is asked of the game, or without a reading. */
 export const valueOf = (item, reading) => { const c = conditionOf(item); return c && reading?.playing ? c.read(reading, item.level) : null; };
 
-/** When a list starts over by itself. The words end the sentence "Starts over". */
-export const FRESH = {
-  landing: 'when you land, or take another craft', takeoff: 'when you take off, or take another craft', jump: 'after a quantum jump, or in another craft', craft: 'in another craft',
-  seat: 'when you take a seat, or respawn', contract: 'with another contract', hand: 'only when you press Start over',
-};
+/**
+ * When a list starts over. The words end the sentence "Starts over". Every one but hand also starts over with all that ends a
+ * flight (ALSO). Only moments the game reports for certain belong here: an old tick that stays is worse than one tap more.
+ * Older versions know these names too, so a list can go back to one of them.
+ */
+export const FRESH = { landing: 'when you land', takeoff: 'when you take off', jump: 'when you finish a quantum jump or land', seat: 'when you take a seat', hand: 'only when you press Start over' };
+const ALSO = 'Also when you take another model of ship or vehicle, respawn or go back to the main menu.';
+/** What belongs with that choice, and the whole truth in two sentences. */
+export const freshNote = (fresh) => (fresh === 'hand' ? 'Ticks are not kept when you quit Star Glass.' : ALSO);
+export const freshWords = (fresh) => `Starts over ${FRESH[fresh]}. ${freshNote(fresh)}`;
+/**
+ * Choices of older versions, still in saved lists and files. contract: the game tells only which contract is tracked, so looking
+ * at a second one wiped the ticks of the first. craft: getting back into the same vehicle kept the ticks of the last drive.
+ */
+const OLD_FRESH = { contract: 'hand', craft: 'seat' };
+const freshOf = (raw) => { if (typeof raw !== 'string') return 'hand'; const now = Object.hasOwn(OLD_FRESH, raw) ? OLD_FRESH[raw] : raw; return Object.hasOwn(FRESH, now) ? now : 'hand'; };
 
 const items = (...all) => all.map((one, i) => { const [text, when, level] = typeof one === 'string' ? [one] : one; return { id: `r${i + 1}`, text, ...(when && { when }), ...(level && { level }) }; });
 const wait = (when, level) => ['', when, level ?? CONDITIONS[when].level?.from];
@@ -72,9 +83,9 @@ export const READY = {
   combat: { name: 'Combat', fresh: 'landing', items: items(wait('mode.scm'), wait('mode.guns'), wait('guns'), wait('shields'), wait('boost'), wait('decoys'), wait('noise'), wait('hull'), wait('gear.up'), 'Crew at their stations', 'You know the way out') },
   mining: { name: 'Mining run', fresh: 'landing', items: items('Room left for ore', 'Modules and gadgets loaded', wait('shields.on'), 'No other ships on the radar', wait('lights.on'), wait('mode.mining'), 'Rock scanned: your laser can break it', wait('slow', 5), 'Volatile cargo watched') },
   salvage: { name: 'Salvage run', fresh: 'landing', items: items('Room left for material', 'The wreck is yours to take', wait('shields.on'), 'No other ships on the radar', wait('lights.on'), wait('mode.salvage'), 'The right head or beam picked', wait('slow', 5)) },
-  hauling: { name: 'Hauling and delivery', fresh: 'contract', items: items(wait('contract'), 'Cargo matches the contract', 'Cargo is on the grid and secured', wait('doors.closed'), wait('hydrogen'), wait('quantum.fuel'), 'Destination checked', 'Arrived at the delivery point', 'Cargo handed over', wait('contract.done')) },
+  hauling: { name: 'Hauling and delivery', fresh: 'hand', items: items(wait('contract'), 'Cargo matches the contract', 'Cargo is on the grid and secured', wait('doors.closed'), wait('hydrogen'), wait('quantum.fuel'), 'Destination checked', 'Arrived at the delivery point', 'Cargo handed over', wait('contract.done')) },
   foot: { name: 'Leaving the ship on foot', fresh: 'seat', items: items(['Helmet on, or the air is safe', 'air'], wait('oxygen'), wait('health'), wait('food'), wait('water'), wait('radiation'), 'Weapon and ammunition', 'Medical supplies', 'Tools for the job', ['Ship locked behind you', 'doors.locked']) },
-  ground: { name: 'Ground vehicle', fresh: 'craft', items: items(wait('power.on'), wait('hydrogen'), wait('lights.on'), wait('doors.closed'), wait('oxygen', 50), 'Everyone on board', 'You know the way back to the ship', 'Room to turn on the ramp') },
+  ground: { name: 'Ground vehicle', fresh: 'seat', items: items(wait('power.on'), wait('hydrogen'), wait('lights.on'), wait('doors.closed'), wait('oxygen', 50), 'Everyone on board', 'You know the way back to the ship', 'Room to turn on the ramp') },
 };
 
 // ---- what the server keeps ----
@@ -104,7 +115,7 @@ export function checkList(raw) {
     if (known) { const v = typeof one.level === 'number' && Number.isFinite(one.level) ? one.level : known.from; kept.level = Math.min(known.max, Math.max(known.min, Math.round(v))); } else if (!conditionOf(kept) && typeof one.level === 'number' && Math.abs(one.level) < 1e6) kept.level = one.level;
     return kept;
   });
-  return { name, fresh: typeof raw.fresh === 'string' && Object.hasOwn(FRESH, raw.fresh) ? raw.fresh : 'hand', items: out };
+  return { name, fresh: freshOf(raw.fresh), items: out };
 }
 /** Every list by its id, the ready-made ones first, each as the player changed it. */
 export const allLists = (own = {}) => ({ ...Object.fromEntries(Object.entries(READY).map(([id, list]) => [id, Object.hasOwn(own, id) ? own[id] : list])), ...Object.fromEntries(Object.entries(own).filter(([id]) => !isReady(id))) });

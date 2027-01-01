@@ -72,7 +72,7 @@ test('every place of every cockpit can take the pieces it offers, and shows noth
         const chosen = Object.fromEntries(places.map((p, i) => [p.slot, p.offer[(n + i) % p.offer.length]])); const v = view(name, { maker, kind, chosen });
         for (const p of v.deck.places()) { assert.equal(p.type, PLACES[p.slot]); assert.equal(p.now, chosen[p.slot]); assert.ok(p.node.textContent.includes(PIECES[p.now].label), `${maker.name} ${kind} ${name} ${p.now}`); }
         v.show(f); v.show(null);
-        for (const { node, type } of v.deck.places()) { assert.ok(!node.classList.contains('on')); assert.ok(node.classList.contains('unsent') || type === 'key'); if (type === 'read') assert.equal(node.querySelector('b').textContent, '–'); }
+        for (const { node: box, type } of v.deck.places()) { const node = box.querySelector('.tl, .mkey'); assert.ok(!node.classList.contains('on')); assert.ok(node.classList.contains('unsent') || type === 'key'); if (type === 'read') assert.equal(node.querySelector('b').textContent, '–'); }
       }
     }
   }
@@ -88,7 +88,7 @@ test('while the gauges are edited the page is inert, and one choice saves one pl
   const under = document.createElement('main'); document.body.append(under); const v = view('power'); const saved = []; let card = null; const states = [];
   const editor = createEditor({ title: () => 'Driving (Compass)', places: v.deck.places, bar: v.deck.bar, ask: (build) => { card = document.createElement('div'); build(card); }, shut() {}, change: async (...a) => { saved.push(a); if (a[1] === 'key.map') throw new Error('Star Glass is closed.'); }, onChange: (on) => states.push(on) });
   editor.start(); assert.equal(under.inert, true); const glass = document.body.children.at(-1); const marks = glass.children.filter((n) => n.classList.contains('edit-place')); assert.equal(marks.length, 4);
-  assert.match(glass.textContent, /Driving \(Compass\): tap a marked/); marks[2].onclick(); const pick = (id) => card.querySelectorAll('.edit-choice').find((b) => b.textContent === PIECES[id].label); assert.deepEqual(saved, [], 'opening the list saves nothing');
+  assert.match(glass.textContent, /Driving \(Compass\): tap a marked/); marks[2].onclick(); const pick = (id) => card.querySelectorAll('.edit-choice').find((b) => b.firstChild.textContent === PIECES[id].label); assert.deepEqual(saved, [], 'opening the list saves nothing');
   pick('key.doors').onclick(); await new Promise(setImmediate); assert.deepEqual(saved, [['c', 'key.doors']]);
   marks[2].onclick(); pick('key.map').onclick(); await new Promise(setImmediate); assert.match(glass.textContent, /Not saved. Star Glass is closed./);
   editor.alert('Missile incoming'); assert.match(glass.textContent, /Missile incoming/);

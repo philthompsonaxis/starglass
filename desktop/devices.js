@@ -11,7 +11,7 @@ export async function addDevice({ call, ask, tell, check, allow }) {
   const { port } = before;
   if (!before.on && !await ask({
     title: 'Let devices on your home network use Star Glass?', yes: 'Turn on',
-    detail: 'Each device needs a code first. The connection is not encrypted, so use this only on a home network you trust. You can turn it off on the Touch screens page.',
+    detail: 'Each device needs a code first. The connection is not encrypted, so use this only on a home network you trust. You can turn it off on the Phones and tablets page.',
   })) return false;
 
   const found = await check(port);
@@ -30,7 +30,7 @@ export async function addDevice({ call, ask, tell, check, allow }) {
   const { code } = now.adding;
   const open = await ask({
     title: `Code: ${code.slice(0, 4)}-${code.slice(4)}`, yes: 'Open Star Glass', no: 'Close',
-    detail: `On the device, open http://${home.address}:${now.port} and type the code. It works for 10 minutes.\n\nTo scan a picture instead, open Touch screens in Star Glass.${home.public ? `\n\nWindows treats "${home.name}" as a public network, so it blocks your devices. If it is your home network, change it to Private in Windows Settings.` : ''}`,
+    detail: `On the device, open http://${home.address}:${now.port} and type the code. It works for 10 minutes.\n\nTo scan a picture instead, open Phones and tablets in Star Glass.${home.public ? `\n\nWindows treats "${home.name}" as a public network, so it blocks your devices. If it is your home network, change it to Private in Windows Settings.` : ''}`,
   });
   return open;
 }

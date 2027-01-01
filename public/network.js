@@ -1,4 +1,4 @@
-// Home network access as the server last told it. Touch screens and Connection both show it, and it is asked for only while one of them is open.
+// Home network access as the server last told it. Phones and tablets and Connection both show it, and it is asked for only while one of them is open.
 import { post } from './shared.js';
 
 const EVERY_MS = 3000;
