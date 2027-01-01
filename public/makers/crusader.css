@@ -73,3 +73,5 @@ html[data-deck=crusader][data-compact] #deck .fly .tl{padding-block:0;line-heigh
 /* the gauges stay inside their place on every shape of screen, and very wide ones get a lower arch */
 html[data-deck=crusader][data-compact] #deck .fly .epair{grid-template-rows:minmax(0,1fr);align-items:stretch}html[data-deck=crusader][data-compact] #deck .fly .egauge{grid-template-rows:minmax(0,1fr) auto}html[data-deck=crusader][data-compact] #deck .fly .egauge svg{height:100%;min-height:0}
 @media(min-aspect-ratio:2/1){html[data-deck=crusader][data-compact] #deck .fly .harch{height:3.6rem}html[data-deck=crusader][data-compact] #deck .fly:not(.lone) .tl b{font-size:1.4rem}html[data-deck=crusader][data-compact] #deck .fly:not(.lone) .tl :is(span,small){font-size:.84rem}}
+/* the shared light, clear of the round corner (kinds.css) */
+[data-deck=crusader] #deck .mkey[data-kind=switch]>.km{left:.62rem;top:.42rem}

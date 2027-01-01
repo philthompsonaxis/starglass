@@ -1,34 +1,50 @@
 /* Shared parts for the pages around the touch screens. See docs/DESIGN.md. Every class starts with ui- so cockpit styles are never touched. */
-:root{--ui-bg:#121311;--ui-panel:#191a18;--ui-raise:#21231f;--ui-line:#30322e;--ui-line-strong:#6f7168;--ui-ink:#ece8dc;--ui-dim:#a3a196;--ui-pick:#338ced;--ui-good:#0aac23;--ui-warn:#fbb315;--ui-bad:#ff6b6b;--ui-radius:8px;--ui-gap:16px}
-.ui-page{display:grid;gap:24px;max-width:72rem;min-width:0;color:var(--ui-ink)}
+:root{--ui-bg:#070b10;--ui-panel:#0c141b;--ui-raise:#182a37;--ui-line:#1e3747;--ui-line-strong:#407693;--ui-ink:#eef6fb;--ui-dim:#9db4c4;--ui-pick:#6fd0ff;--ui-on-pick:#04182a;--ui-theme:#5aa9d6;--ui-glow:#1c6fb0;--ui-display:Jost;--ui-ds:.95;--ui-style:normal;--ui-cut:none;--ui-radius:0px;--ui-gap:16px;
+--ui-good:#3ccb74;--ui-warn:#fbb315;--ui-bad:#ff6b6b;--ui-shields:var(--ui-theme);--ui-hull:var(--ui-ink);--ui-hydrogen:var(--ui-theme);--ui-quantum:var(--ui-pick);--ui-boost:var(--ui-pick)}
+/* The colours, the font of the titles and the corners come from the maker of the ship (menu-look.js); these are Star Glass's own.
+   Barlow Condensed has one weight here, so weight never carries meaning: colour and size do. */
+body{background:var(--ui-bg);color:var(--ui-ink);font:600 17px/1.38 "Barlow Condensed",Bahnschrift,"Roboto Condensed","Segoe UI",sans-serif;letter-spacing:.012em}
+:is(main,.jump,.ui-ask) :is(h1,h2){font-family:var(--ui-display),"Barlow Condensed",sans-serif;font-style:var(--ui-style);font-weight:600}:is(main) h1{font-size:calc(2.35rem*var(--ui-ds));line-height:1.1}:is(main,.jump,.ui-ask) h2{font-size:calc(1.22rem*var(--ui-ds))}
+b,strong,dd{font-weight:600}
+button,.ui-button{border:0;border-radius:var(--ui-radius);background:var(--ui-raise);color:var(--ui-ink)}button:hover:not(:disabled),.ui-button:hover{background:color-mix(in srgb,var(--ui-theme) 34%,var(--ui-bg))}
+.ui-main,.ui-button.ui-main{background:var(--ui-pick);color:var(--ui-on-pick);padding-inline:22px;clip-path:var(--ui-cut)}.ui-main:hover:not(:disabled),.ui-button.ui-main:hover{background:color-mix(in srgb,var(--ui-pick) 82%,#fff)}
+:focus-visible{outline:2px solid var(--ui-pick);outline-offset:2px}.ui-main:focus-visible{outline-offset:-5px;outline-color:var(--ui-on-pick)} /* inside: a cut corner would cut the line off */
+.ui-page{display:grid;gap:32px;max-width:84rem;min-width:0;color:var(--ui-ink)}
 .ui-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.ui-head h1{margin:0 auto 0 0}.ui-head p{flex:0 0 100%;margin:0;color:var(--ui-dim)}
-.ui-panel{background:var(--ui-panel);border:1px solid var(--ui-line);border-radius:var(--ui-radius);min-width:0}
-.ui-panel>header{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--ui-line)}.ui-panel>header h2{margin:0 auto 0 0;font-size:1rem;display:block}.ui-panel>header p{flex-basis:100%;margin:0;color:var(--ui-dim);font-size:.9rem}
+.ui-panel{min-width:0}dialog.ui-panel{background:var(--ui-panel);border:1px solid var(--ui-line-strong)}dialog.ui-panel>header{padding-top:14px}dialog.ui-panel>header>:is(h2,p){margin-left:0!important}
+.ui-panel>header{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:0 16px 10px;border-bottom:1px solid var(--ui-line)}.ui-panel>header h2{margin:0 auto 0 -16px;display:block}.ui-panel>header p{flex-basis:100%;margin:0 0 0 -16px;color:var(--ui-dim)}
 .ui-body{padding:16px}
 /* One strip of totals: never a row of separate cards. */
-.ui-totals{display:flex;flex-wrap:wrap;margin:0;overflow:hidden;background:var(--ui-panel);border:1px solid var(--ui-line);border-radius:var(--ui-radius)}
-.ui-totals>div{flex:1 1 9rem;padding:12px 16px;border:solid var(--ui-line);border-width:1px 0 0 1px;margin:-1px 0 0 -1px}.ui-totals dt{color:var(--ui-dim);font-size:.85rem}.ui-totals dd{margin:2px 0 0;font-size:1.35rem;font-weight:600;white-space:nowrap}
+.ui-totals{display:flex;flex-wrap:wrap;margin:0;gap:16px 44px}
+.ui-totals>div{flex:0 1 auto;min-width:6rem}.ui-totals dt{color:var(--ui-dim);font-size:.94rem}.ui-totals dd{margin:0;font:600 calc(1.7rem*var(--ui-ds))/1.2 var(--ui-display);white-space:nowrap}
 /* Filters above a list. */
 .ui-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ui-tools [type=search]{flex:1 1 14rem;min-width:0;max-width:26rem}
-.ui-field,.ui-tools input,.ui-tools select{font:inherit;color:var(--ui-ink);background:var(--ui-bg);border:1px solid var(--ui-line-strong);border-radius:6px;padding:7px 10px;min-height:38px}
+.ui-field,.ui-tools input,.ui-tools select{font:inherit;color:var(--ui-ink);background:color-mix(in srgb,var(--ui-theme) 11%,var(--ui-bg));border:0;border-bottom:2px solid var(--ui-line-strong);border-radius:0;padding:7px 10px;min-height:38px}
 /* A choice between two to five things. Real radio buttons or aria-pressed buttons go inside. */
-.ui-pick{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--ui-bg);border:1px solid var(--ui-line);border-radius:var(--ui-radius)}
-.ui-pick button{border:0;background:none;color:var(--ui-dim);padding:6px 12px;min-height:32px}.ui-pick [aria-pressed=true],.ui-pick [aria-selected=true],.ui-pick [aria-current]{background:var(--ui-raise);color:var(--ui-ink);box-shadow:inset 0 -2px var(--ui-pick)}
+.ui-pick{display:inline-flex;flex-wrap:wrap;gap:0 4px;border-bottom:1px solid var(--ui-line)}
+.ui-pick button{position:relative;background:none;color:var(--ui-dim);padding:6px 12px;min-height:36px;border-radius:0}.ui-pick button:hover:not(:disabled){background:none;color:var(--ui-ink)}.ui-pick [aria-pressed=true],.ui-pick [aria-selected=true],.ui-pick [aria-current]{background:none;color:var(--ui-ink)}:is(.ui-pick [aria-pressed=true],.ui-pick [aria-selected=true],.ui-pick [aria-current])::after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:var(--ui-pick)}
 /* Rows. */
-.ui-rows{margin:0;padding:0;list-style:none}.ui-rows>li{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:10px 16px;border-top:1px solid var(--ui-line)}.ui-rows>li:first-child{border-top:0}
-.ui-grow{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}.ui-sub{display:block;color:var(--ui-dim);font-size:.88rem}.ui-num{margin-left:auto;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.ui-day{position:sticky;top:var(--ui-top,0px);z-index:1;margin:0;padding:8px 16px;background:var(--ui-raise);color:var(--ui-dim);font-size:.85rem;font-weight:400;display:flex;justify-content:space-between;gap:12px}
+.ui-rows{margin:0;padding:0;list-style:none}.ui-rows>li{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:10px 16px;border-top:1px solid color-mix(in srgb,var(--ui-line) 60%,transparent)}.ui-rows>li:first-child{border-top:0}
+.ui-grow{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}.ui-sub{display:block;color:var(--ui-dim);font-size:.94rem}.ui-num{margin-left:auto;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ui-day{position:sticky;top:var(--ui-top,0px);z-index:1;margin:0;padding:8px 16px;background:var(--ui-raise);color:var(--ui-dim);font-size:.94rem;font-weight:400;display:flex;justify-content:space-between;gap:12px}
 /* State: always a word beside the mark, never colour alone. */
 .ui-state{display:inline-flex;align-items:center;gap:7px;color:var(--ui-dim);white-space:nowrap}.ui-state::before{content:"";width:9px;height:9px;border-radius:50%;border:2px solid var(--ui-dim)}
 .ui-state.good::before{background:var(--ui-good);border-color:var(--ui-good)}.ui-state.warn::before{background:var(--ui-warn);border-color:var(--ui-warn);border-radius:2px}.ui-state.bad::before{background:var(--ui-bad);border-color:var(--ui-bad);transform:rotate(45deg);border-radius:0}
-.ui-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ui-line);border-radius:5px;padding:1px 8px;font-size:.88rem;color:var(--ui-dim)}
+.ui-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ui-line);padding:1px 8px;font-size:.92rem;color:var(--ui-dim)}
 .ui-empty{padding:32px 16px;display:grid;gap:8px;justify-items:start;color:var(--ui-dim)}.ui-empty b{color:var(--ui-ink);font-size:1.1rem}
 /* Main action, plain action, and an action that cannot be undone. */
-.ui-main{background:var(--ui-ink);color:var(--ui-bg);border-color:var(--ui-ink)}.ui-quiet{background:none;border-color:transparent;color:var(--ui-dim)}.ui-danger{background:none;border-color:transparent;color:var(--ui-bad)}
+.ui-quiet{background:none;color:var(--ui-dim)}.ui-quiet:hover:not(:disabled){color:var(--ui-ink)}.ui-danger{background:none;color:var(--ui-bad)}
 /* A message with an Undo button. Put it in an element with role=status. */
-.ui-toast{position:fixed;z-index:20;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 24px);padding:10px 12px 10px 16px;background:var(--ui-raise);border:1px solid var(--ui-line-strong);border-radius:var(--ui-radius);box-shadow:0 8px 28px #0009}
+.ui-toast{position:fixed;z-index:20;left:50%;bottom:calc(var(--ui-bottom,0px) + 16px);transform:translateX(-50%);display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 24px);padding:10px 12px 10px 16px;background:var(--ui-raise);border:1px solid var(--ui-line-strong);border-radius:var(--ui-radius);box-shadow:0 8px 28px #0009}
 /* A question before something is lost. See ask.js. */
 .ui-ask{margin:auto;padding:20px;width:min(28rem,calc(100vw - 24px));color:var(--ui-ink)}.ui-ask::backdrop{background:#000a}.ui-ask h2{font-size:1.15rem}.ui-ask p{margin:8px 0 18px;color:var(--ui-dim);white-space:pre-line;overflow-wrap:anywhere}.ui-ask .ui-tools{justify-content:flex-end}.ui-progress{display:block;width:100%;height:8px;margin:0 0 18px;accent-color:var(--ui-ink)}
 /* List on the left, detail on the right; one column when there is no room. */
 .ui-split{display:grid;grid-template-columns:minmax(17rem,2fr) minmax(0,3fr);gap:var(--ui-gap);align-items:start}@media(max-width:900px){.ui-split{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){.ui-page{gap:16px}.ui-page button,.ui-page select,.ui-page input:not([type=checkbox],[type=radio]){min-height:44px}}
+/* A line icon, always beside a name. */
+.ui-icon{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* A tick box in the pages is a switch: on or off, and it works at once. */
+.ui-page input[type=checkbox],.foot input[type=checkbox]{appearance:none;position:relative;flex:none;width:36px!important;height:20px!important;min-height:0;border-radius:calc(var(--ui-radius)*2);background:var(--ui-raise);box-shadow:inset 0 0 0 1px var(--ui-line-strong);cursor:pointer;transition:background .12s}
+:is(.ui-page,.foot) input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:var(--ui-radius);background:var(--ui-dim);transition:transform .12s}
+:is(.ui-page,.foot) input[type=checkbox]:checked{background:var(--ui-pick)}:is(.ui-page,.foot) input[type=checkbox]:checked::before{transform:translateX(16px);background:var(--ui-on-pick)}
+.ui-page select{appearance:none;padding-right:30px;background-image:url(/chevron.svg);background-repeat:no-repeat;background-position:right 9px center;background-size:12px;text-overflow:ellipsis}

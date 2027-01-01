@@ -13,6 +13,7 @@ import { shipShape, left } from './status.js';
 import { DRIVE_PIECES } from './drive.js';
 import { controlFor } from './mfd.js';
 import { attempt, guarded } from './guard.js';
+import { kindOf } from './kinds.js';
 
 const { el, set, svg, clamp, list } = dom;
 const { DASH, num, pct, altitude, distance, inSpace } = format;
@@ -30,7 +31,8 @@ export const line = ([label, read]) => { const node = el('div', 'line'); const v
 export function button(def, wire, cls = 'mkey') {
   const b = el('button', `${cls}${def.confirm ? ' risk' : ''}`); const sub = el('small');
   if (def.slot) b.dataset.slot = def.slot; // a place the player can change (slots.js)
-  b.append(el('span', '', def.label), sub);
+  b.append(el('span', '', def.label), sub); b.dataset.kind = kindOf(def);
+  if (/\b(mkey|rocker)\b/.test(cls) && b.dataset.kind !== 'action') b.append(el('i', 'km')); // the light of a switch or a mode (kinds.css); a maker's own toggles have one already
   return { node: b, update: wire(b, def, sub) };
 }
 

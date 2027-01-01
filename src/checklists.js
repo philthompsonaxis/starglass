@@ -4,7 +4,7 @@
 import { randomBytes } from 'node:crypto';
 import { Download } from './api.js';
 import { keep } from './keep.js';
-import { MOST, OWN_LIST, GONE_LIST, STALE_LIST, READY, checkList, allLists, listOf, listFor, isReady, valueOf, look } from '../public/checklist-rules.js';
+import { MOST, FRESH, OWN_LIST, GONE_LIST, STALE_LIST, READY, checkList, allLists, listOf, listFor, isReady, valueOf, look } from '../public/checklist-rules.js';
 
 const MARK = { app: 'Star Glass', kind: 'checklists', version: 1 };
 const MAX_FILE = 200000; // characters
@@ -12,6 +12,7 @@ const SURE_MS = 3000; // a change of craft, of ground or air, counts once it has
 const SOON_MS = 1500; // the same for which list belongs to what the player does
 const LANDED_MS = 120000; // after this long on the ground the landing is over, whatever was ticked
 const DELETED_KEPT = 10;
+const BY_ITSELF = Object.keys(FRESH).filter((k) => k !== 'hand'); // what starts over when a flight is over
 const isObject = (o) => Boolean(o) && typeof o === 'object' && !Array.isArray(o);
 
 /** What was in the file. A list that cannot be read is left out; a ready-made one then is as it came. */
@@ -45,7 +46,7 @@ export class Checklists {
     this.ticks = new Map(); // list id: { by: Map(item id: { how, at }), seen: Set }
     this.gone = new Map(); // what was deleted lately, so that it can be put back
     this.suggested = null; this.soon = null; // the list to come, once it has lasted
-    this.watch = { craft: steady(SURE_MS), landed: steady(SURE_MS), jump: steady(SOON_MS), seat: steady(SURE_MS), contract: steady(SURE_MS), menu: steady(SURE_MS) };
+    this.watch = { craft: steady(SURE_MS), landed: steady(SURE_MS), jump: steady(SOON_MS), seat: steady(SURE_MS), menu: steady(SURE_MS) };
     this.landedAt = null; // since when, while on the ground
   }
   get own() { return this.file.value.own; }
@@ -90,18 +91,17 @@ export class Checklists {
   /** Called for every reading: starts lists over when it is time, then ticks. */
   reading(r) {
     const at = this.now(); const began = []; let news = false;
-    if (this.watch.menu(r.state === 'menu' ? 'menu' : r.playing ? 'play' : null, at)?.[0] === 'play') began.push([['landing', 'takeoff', 'jump', 'craft', 'seat', 'contract'], at]); // back to the main menu: that flight is over
+    const menu = this.watch.menu(r.state === 'menu' ? 'menu' : r.playing ? 'play' : null, at); if (menu?.[0] === 'play') began.push([BY_ITSELF, menu[1]]); // also after a crash: the game then starts at its menu
     if (r.playing) {
       const { craft, vehicle: v, me } = r;
       const kind = craft && `${craft.kind} ${craft.className ?? craft.name ?? craft.seatKey ?? ''}`; const other = this.watch.craft(kind, at);
-      if (other) began.push([['landing', 'takeoff', 'jump', 'craft'], other[1]]);
+      if (other) began.push([BY_ITSELF, other[1]]);
       const ground = this.watch.landed(v?.landed, at);
-      if (ground) { began.push([[ground[0] ? 'takeoff' : 'landing'], ground[1]]); if (ground[0]) { this.suggested = 'takeoff'; news = true; } }
+      if (ground) { began.push([ground[0] ? ['takeoff'] : ['landing', 'jump'], ground[1]]); if (ground[0]) { this.suggested = 'takeoff'; news = true; } }
       if (v?.landed === false) this.landedAt = null; else if (v?.landed) this.landedAt ??= at;
       const jump = this.watch.jump(v?.jump?.state == null ? null : v.jump.state === 'traveling', at); if (jump?.[0]) began.push([['jump'], jump[1]]);
       const seat = this.watch.seat(me?.on == null ? null : me.on === 'seat', at); if (seat && !seat[0]) began.push([['seat'], seat[1]]);
-      if (r.events?.some((e) => e === 'respawn' || e === 'spawn')) began.push([['seat'], at]);
-      const job = this.watch.contract(r.contract?.id, at); if (job) began.push([['contract'], job[1]]);
+      if (r.events?.some((e) => e === 'respawn' || e === 'spawn')) began.push([BY_ITSELF, at]);
       news = this.#suggest(r, at) || news;
     }
     for (const [id, list] of Object.entries(allLists(this.own))) {

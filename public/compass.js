@@ -1,7 +1,6 @@
 // The Compass view on its own screen: warning lights, compass with four gauges, readings and buttons.
 import { el, set, show, svg, clamp } from './shared.js';
 import { DASH, num, pct, altitude, distance, inSpace } from './format.js';
-import { icon } from './icons.js';
 import { lamp } from './lamp.js';
 import { HARD_G, low } from './limits.js';
 
@@ -10,11 +9,12 @@ export const WARNINGS = [
   ['pwr', 'Power', 'power'], ['wpn', 'Weapons', 'weapons'], ['thr', 'Thrust', 'power'], ['shld', 'Shields', 'status'], ['cool', 'Cooling', 'power'],
   ['qdrv', 'Quantum', 'quantum'], ['radr', 'Radar', 'scanning'], ['prox', 'Proximity'], ['hit', 'Hit'], ['misl', 'Missile'],
 ];
-export function warnings(open) {
+/** open(view): what a tap on a light does; without it they only show. */
+export function warnings(open = null) {
   const node = el('div', 'wlamps');
   const ups = WARNINGS.map(([key, label, view]) => {
-    const l = lamp(key, { label, base: 'wlamp', tag: view ? 'button' : 'div' }); const word = el('small');
-    l.node.append(word); if (view) l.node.onclick = () => open(view);
+    const l = lamp(key, { label, base: 'wlamp', tag: view && open ? 'button' : 'div' }); const word = el('small');
+    l.node.append(word); if (view && open) { l.node.append(el('i', 'opens-view')); l.node.onclick = () => open(view); }
     node.append(l.node);
     return (f) => { const lamps = f?.vehicle?.lamps; l.update(lamps); const state = lamps?.[key]; set(word, state === 'off' ? 'Off' : ''); show(word, state === 'off'); };
   });
@@ -71,37 +71,21 @@ export const CLIMB = ['Climb', (f) => { const v = f.vehicle?.climb; return v == 
 export const GROUND = ['Ground', (f) => (inSpace(f.vehicle) ? [DASH, 'In space'] : altitude(f.vehicle?.groundHeight))];
 export const BOOST = ['Boost', (f) => { const v = f.vehicle?.boost?.reserves; return v == null ? [DASH, ''] : [`${pct(v)}%`, 'left', low('boost', v)]; }];
 export const QUANTUM_FUEL = ['Quantum', (f) => { const v = f.vehicle?.quantumFuel; return v == null ? [DASH, ''] : [`${pct(v)}%`, 'fuel', low('quantumFuel', v)]; }];
-const READINGS = [G_FORCE, CLIMB, GROUND, HULL];
-/** Beside a maker's own middle, which may show other things than the round compass does. */
-const EIGHT = [HULL, SHIELDS, BOOST, HYDROGEN, QUANTUM_FUEL, G_FORCE, CLIMB, GROUND];
-/** A reading may have a third part: the name of its place, when the player can change it (slots.js). */
-export function tiles(defs) {
+/** bars: a share also gets a bar. A reading may have a third part: the name of its place, when the player can change it (slots.js). */
+export function tiles(defs, { bars = false } = {}) {
   const node = el('div', 'tls');
   const ups = defs.map(([label, read, slot]) => {
     const n = el('div', 'tl'); if (slot) n.dataset.slot = slot; const v = el('b'); const note = el('small'); n.append(el('span', '', label), v, note); node.append(n);
-    return (f, session) => { const [a, b, hot] = f ? read(f, session) : [DASH, '']; set(v, a); set(note, b); n.classList.toggle('hot', Boolean(hot)); n.classList.toggle('unsent', a === DASH); };
+    return (f, session) => { const [a, b, hot] = f ? read(f, session) : [DASH, '']; set(v, a); set(note, b); n.classList.toggle('long', a.length > 7); if (bars) { const full = /%$/.test(a); n.classList.toggle('level', full); n.style.setProperty('--v', full ? parseFloat(a) / 100 : 0); } n.classList.toggle('hot', Boolean(hot)); n.classList.toggle('unsent', a === DASH); };
   });
   return { node, update: (f, session) => ups.forEach((u) => u(f, session)) };
 }
 
 /** A maker's own warning lights: a tap on one opens the same view as in the shared row. */
-function tappable(lights, open) {
+export function tappable(lights, open) {
   for (const [key, label, view] of WARNINGS) for (const n of view ? lights.node.querySelectorAll('.lamp') : []) {
     if (n.dataset.lamp !== key) continue;
-    n.setAttribute('role', 'button'); n.tabIndex = 0; n.title = label; n.onclick = () => open(view); n.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) open(view); } };
+    n.setAttribute('role', 'button'); n.tabIndex = 0; n.title = label; n.append(el('i', 'opens-view')); n.onclick = () => open(view); n.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) open(view); } };
   }
   return lights;
-}
-
-/**
- * keys: ready-made buttons, each { node, update, action }. open(view) shows another view on this screen.
- * own: the maker's pieces in the places of the shared ones: middle for the compass, top for the warning lights, pad for the buttons.
- * reads(list) puts the player's own readings in.
- */
-export function compassView(keys, open, { middle = null, top = null, pad = null } = {}, reads = (r) => r) {
-  const node = el('div', `fly${middle ? ' mine' : ''}${top ? ' topped' : ''}`);
-  if (!pad) { pad = { node: el('div', 'pad'), update: (f) => keys.forEach((k) => k.update(f)) }; for (const k of keys) { k.node.prepend(icon(k.action)); pad.node.append(k.node); } }
-  const parts = [top ? tappable(top, open) : warnings(open), tiles(reads(middle ? EIGHT : READINGS)), middle ?? dial(), pad];
-  if (top) top.node.classList.add('flytop'); node.append(...parts.map((p) => p.node));
-  return { node, update(f, alert) { parts.forEach((p) => p.update(f, p.node.classList.contains('tls') ? null : alert)); } };
 }

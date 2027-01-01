@@ -1,4 +1,4 @@
-// Which screens belong to "Open my screens", and where each window was. Kept in screens.json beside the other settings.
+// Which screens belong to "Open my screens" (those on the desk, and any other that was opened here), and where each window was. Kept in screens.json beside the other settings.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -28,15 +28,24 @@ export class Places {
     let saved = {};
     try { saved = JSON.parse(fs.readFileSync(this.#file, 'utf8')) ?? {}; } catch { /* none yet, or damaged: windows are only placed again */ }
     this.mine = SCREENS.filter((n) => Array.isArray(saved.mine) && saved.mine.includes(n));
+    /** Taken out by the player: being on the desk does not bring these back. */
+    this.off = SCREENS.filter((n) => Array.isArray(saved.off) && saved.off.includes(n) && !this.mine.includes(n));
     /** Whether my screens open when the game starts, and close when it is gone. */
     this.auto = { open: saved.auto?.open !== false, close: saved.auto?.close === true };
     this.at = Object.fromEntries(SCREENS.map((n) => [n, place(saved.at?.[n])]).filter(([, p]) => p));
   }
   include(n, on) {
     if (!SCREENS.includes(n)) throw new Error('Pick a screen from the list.');
-    if (this.mine.includes(n) === on) return;
-    this.mine = SCREENS.filter((s) => (s === n ? on : this.mine.includes(s)));
+    if (this.mine.includes(n) === on && this.off.includes(n) === !on) return;
+    this.mine = SCREENS.filter((s) => (s === n ? on : this.mine.includes(s))); this.off = SCREENS.filter((s) => (s === n ? !on : this.off.includes(s)));
     this.save();
+  }
+  /** The numbers on the player's desk now. New ones join, and one that left the desk is no longer one of them. True when that changed the list. */
+  setDesk(numbers) {
+    const left = (this.desk ?? []).filter((n) => !numbers.includes(n)); this.desk = numbers;
+    const next = SCREENS.filter((n) => (numbers.includes(n) ? !this.off.includes(n) : this.mine.includes(n) && !left.includes(n)));
+    if (next.join() === this.mine.join()) return false;
+    this.mine = next; this.save(); return true;
   }
   /** A choice that cannot be saved is not taken: the switch would show something that is gone after a restart. */
   setAuto({ open, close } = {}) {
@@ -48,7 +57,7 @@ export class Places {
   save() {
     if (!this.#file) return;
     fs.mkdirSync(path.dirname(this.#file), { recursive: true });
-    fs.writeFileSync(`${this.#file}.tmp`, JSON.stringify({ mine: this.mine, auto: this.auto, at: this.at }, null, 2));
+    fs.writeFileSync(`${this.#file}.tmp`, JSON.stringify({ mine: this.mine, off: this.off, auto: this.auto, at: this.at }, null, 2));
     fs.renameSync(`${this.#file}.tmp`, this.#file);
   }
 }

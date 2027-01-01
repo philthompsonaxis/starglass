@@ -26,7 +26,13 @@ Nothing outside `reading.js`, `src/telemetry.js` and `src/mock.js` may use the g
 | `outside` | `temperature`, `radiation`, `breathable` |
 | `contract` | `id title giver objective done total endsAt` |
 | `events` | `spawn dead enter_seat leave_seat respawn downed` |
-| `nightVision`, `debug` | Switch; `fps gpuMs serverFps ping loss vramUsed vramBudget shard` |
+| `nightVision` | Switch |
+| `debug` | `fps gpuMs serverFps ping loss vramUsed vramBudget`, `shard` (its name), `shardId`, `universe` (the game's in-game universe clock in ms). Null while the game has its debug information off |
+
+Two clocks: `time` is the game's clock kept in step with its server, in real UTC time. `debug.universe` is the clock of the
+game world. The schema gives it as milliseconds since 1970 and does not say in which time zone, nor how it runs against real
+time, so show it as it is and work nothing out from it. `shardId` and `universe` are for the logbook. They are
+there in the server only: no page and no device is sent them.
 
 In space, `altitude` and `groundHeight` are null. Demo scenarios for the hard cases: `node src/server.js --demo=ground`
 (also `unknown-seat`, `ground-data`, `hover`, `passenger`, `faults`); see `SCENARIOS` in `src/mock.js`.

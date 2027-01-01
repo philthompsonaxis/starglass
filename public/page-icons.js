@@ -1,0 +1,36 @@
+// Line icons for the pages around the touch screens, drawn for this app on a 24 by 24 grid. A name always stands beside them.
+import { svg } from './shared.js';
+
+const LINES = {
+  home: 'M12 3L14.500 11L20 17V19L12 17L4 19V17L9.500 11Z',
+  devices: 'M7 3h10v18H7zM11 18h2',
+  look: 'M12 4a8 8 0 1 0 0 16c2 0 1-3 3-3h2a3 3 0 0 0 3-3c0-6-4-10-8-10zM8 11h.01M12 8h.01M16 11h.01',
+  live: 'M3 13h4l2.5-7 4 13L16.500 11 18 13h3',
+  logbook: 'M6 3h12v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 3v18M11.500 8H15M11.500 12H15',
+  screens: 'M3 5h13v10H3zM7 19h5M9.500 15v4M18 9h3v10h-5v-1.500',
+  cockpit: 'M3 16l3-9h12l3 9zM8 16l1-5h6l1 5M3 19h18',
+  views: 'M4 4h7v9H4zM14 4h6v5h-6zM14 12h6v8h-6zM4 16h7v4H4z',
+  search: 'M11 4a7 7 0 1 0 .01 0M16 16l5 5',
+  back: 'M14 5l-7 7 7 7',
+  situations: 'M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M7 16v4',
+  checklists: 'M4 6l1.500 1.500L8 5M4 12l1.500 1.500L8 11M4 18l1.500 1.500L8 17M11.500 6H20M11.500 12H20M11.500 18H20',
+  alerts: 'M4 10v4h4l5 4V6l-5 4zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11',
+  artwork: 'M4 5h16v14H4zM4 16l5-5 4 4 2.500-2.500L20 17M15.500 8.500h.01',
+  controls: 'M4 7h16v10H4zM7 10h.01M10.300 10h.01M13.600 10h.01M17 10h.01M8 14h8',
+  connection: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4',
+  backup: 'M4 5h16v4H4zM5.500 9v10h13V9M10 13h4',
+  help: 'M12 3a9 9 0 1 0 .01 0M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 16.500h.01',
+  place: 'M12 21c-4-5-6-8-6-11a6 6 0 0 1 12 0c0 3-2 6-6 11zM12 8a2 2 0 1 0 .01 0',
+  shields: 'M12 3L20 6V12C20 17 16 20 12 21C8 20 4 17 4 12V6Z',
+  hull: 'M12 3L14.500 11L20 17V19L12 17L4 19V17L9.500 11Z',
+  hydrogen: 'M12 3C8 9 6 12 6 15a6 6 0 0 0 12 0c0-3-2-6-6-12z',
+  quantum: 'M4 5L11 12L4 19M12 5L19 12L12 19',
+  boost: 'M13 3L5 14h6l-1 7 8-11h-6z',
+  health: 'M12 20C4 14 3 10 3 8a4.500 4.500 0 0 1 9-1a4.500 4.500 0 0 1 9 1c0 2-1 6-9 12z',
+  weapons: 'M12 3v5M12 16v5M3 12h5M16 12h5M12 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12',
+  contract: 'M6 3h9l4 4v14H6zM15 3v4h4M9.500 12h6M9.500 16h6',
+  money: 'M12 4a8 8 0 1 0 .01 0M9 14.500c1 1.500 6 1.500 6-.800 0-2.400-6-1-6-3.400C9 8.200 13.500 8 15 9.500M12 6.500v11',
+  systems: 'M12 3v9M7 6a8 8 0 1 0 10 0',
+  speed: 'M4 18a9 9 0 1 1 16 0M12 15l4.500-6.500',
+};
+export const pageIcon = (name) => svg('svg', { viewBox: '0 0 24 24', class: 'ui-icon', 'aria-hidden': 'true' }, svg('path', { d: LINES[name] }));

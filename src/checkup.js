@@ -134,7 +134,7 @@ export function create(context) {
     status(s) { log.line('GAME', `${/^[a-z]{1,20}$/.test(s.state) ? s.state : 'unknown'}${s.state === 'retrying' || s.state === 'refused' ? ` (${/^[A-Z_]{1,40}$/.test(client.problem ?? '') ? client.problem : 'no reason given'})` : ''}`); history.push({ at: Date.now(), state: s.state, problem: ['retrying', 'refused'].includes(s.state) ? client.problem : null }); if (history.length > 40) history.shift(); },
     reading(r) {
       last = { at: Date.now(), reading: r };
-      const c = r.contract; const texts = [r.me?.name, r.me?.law, r.debug?.shard, r.vehicle?.jump?.destination, c?.title, c?.giver, c?.objective, c?.id, ...(r.me?.places ?? []).flatMap((p) => [p.name, p.id])];
+      const c = r.contract; const texts = [r.me?.name, r.me?.law, r.debug?.shard, r.debug?.shardId, r.vehicle?.jump?.destination, c?.title, c?.giver, c?.objective, c?.id, ...(r.me?.places ?? []).flatMap((p) => [p.name, p.id])];
       for (const t of texts) if (t && !seen.has(t)) { seen.add(t); if (seen.size > 300) seen.delete(seen.values().next().value); }
     },
     close() { client.off('press', onPress); log.keepOut(() => []); },

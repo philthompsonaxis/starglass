@@ -1,4 +1,5 @@
 // The alerts, their settings, the voice Windows makes, and which page speaks. No sound is played and PowerShell is not needed.
+import './lib/tidy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

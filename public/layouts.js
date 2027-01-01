@@ -34,7 +34,7 @@ export function layoutFor(kind, maker, spare) {
     ...layout,
     middle: one(own.middle) ?? layout.middle,
     // the Compass view on a screen of its own: the maker's middle goes there too, unless it is the shared dial or the maker says otherwise
-    compass: kind !== 'ship' ? {} : { middle: one(own.compass?.middle === undefined ? (own.middle === 'dial' ? null : own.middle) : own.compass.middle), top: one(own.compass?.top), pad: one(own.compass?.pad) },
+    compass: kind !== 'ship' ? {} : { middle: one(own.compass?.middle === undefined ? (own.middle === 'dial' ? null : own.middle) : own.compass.middle), top: one(own.compass?.top) },
     extras: own.extras ?? layout.extras,
     craft: own.craft ?? (layout.body ? { ...craft, body: layout.body } : craft),
     dash: own.dash ?? ship.dash ?? '',

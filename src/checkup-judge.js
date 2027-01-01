@@ -103,16 +103,16 @@ function devices({ network, networks, firewall, app }, add) {
   if (!network) return;
   const { on, error, port, addresses, devices: known } = network;
   const live = known.filter((d) => d.live).length;
-  if (error) return add('bad', 'devices', 'Phones and tablets cannot connect: the port is taken', error, ['Close the program that uses that port. It may be an older copy of Star Glass.', 'Then open Touch screens and turn on access for devices.']);
-  if (!on) { if (known.length) add('note', 'devices', 'Access for phones and tablets is off', 'So none of your devices can connect.', ['Open Touch screens and press Turn on under Phones, tablets and other computers.']); return; }
+  if (error) return add('bad', 'devices', 'Phones and tablets cannot connect: the port is taken', error, ['Close the program that uses that port. It may be an older copy of Star Glass.', 'Then open Phones and tablets and turn on access for devices.']);
+  if (!on) { if (known.length) add('note', 'devices', 'Access for phones and tablets is off', 'So none of your devices can connect.', ['Open Phones and tablets and press Turn on.']); return; }
   if (!addresses.length) return add('bad', 'devices', 'This PC is not on a home network', 'So no phone or tablet can find it.', ['Connect this PC to your router, by cable or Wi-Fi.', AGAIN]);
-  if (live) return add('good', 'devices', `${count(live, 'phone or tablet is', 'phones and tablets are')} connected`, 'If another one cannot connect: put it on the same home network, not on a guest network or a VPN, and press Add a device on Touch screens for a new code.');
+  if (live) return add('good', 'devices', `${count(live, 'phone or tablet is', 'phones and tablets are')} connected`, 'If another one cannot connect: put it on the same home network, not on a guest network or a VPN, and press Add a device on Phones and tablets for a new code.');
   const open = networks && addresses.filter((a) => networks[a.name] === true);
   if (open?.length === addresses.length) return add('bad', 'devices', 'Windows treats your network as public, so it blocks phones and tablets', `This is about "${open[0].name}".`, [`Only if this is your own home network: open Windows Settings, Network & internet, ${open[0].name} properties, and choose Private network.`]);
   const help = firewallHelp({ app, port, windows: true });
   if (firewall?.blocked.length) return add('bad', 'devices', 'Windows Firewall blocks Star Glass', 'A phone or tablet then finds nothing at the address.', [help]);
   if (firewall && firewall.port !== port) return add('warn', 'devices', 'Windows Firewall has no rule that lets phones and tablets in', 'They probably cannot connect.', [help]);
-  if (known.length) return add('note', 'devices', 'No phone or tablet is connected now', firewall ? 'This PC lets them in, so look at the device.' : 'Windows Firewall could not be checked.', ['Put the device on the same home network, not on a guest network or a VPN.', 'Open the address on it again. If it asks for a code, press Add a device on Touch screens.', 'If its page stays empty, update its browser.']);
+  if (known.length) return add('note', 'devices', 'No phone or tablet is connected now', firewall ? 'This PC lets them in, so look at the device.' : 'Windows Firewall could not be checked.', ['Put the device on the same home network, not on a guest network or a VPN.', 'Open the address on it again. If it asks for a code, press Add a device on Phones and tablets.', 'If its page stays empty, update its browser.']);
   add('good', 'devices', firewall ? 'This PC is ready for phones and tablets' : 'Access for phones and tablets is on');
 }
 

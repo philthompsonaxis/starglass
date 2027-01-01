@@ -1,4 +1,6 @@
 // Local web server: serves the dashboard and relays telemetry to it.
+import { SITUATIONS } from '../public/situations.js';
+import { THEMES, themeFor } from '../public/themes.js';
 import http from 'node:http';
 import os from 'node:os';
 import { randomUUID } from 'node:crypto';
@@ -30,7 +32,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4' };
 const HEADERS = {
-  'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+  'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'; object-src 'none'",
   'Cross-Origin-Resource-Policy': 'same-origin',
   'X-Content-Type-Options': 'nosniff',
   'Cache-Control': 'no-store',
@@ -52,9 +54,12 @@ const DEVICE_CONNECTIONS = 60;
 const STREAMS_EACH = 8; // open screens per device
 const LATE_MS = 3000; // a press must carry a stamp from the last seconds; a new one goes out every second
 const MOST_QUEUED = 8 * 1024 * 1024; // bytes waiting for one page
-const REMOTE_API = new Set(['POST /api/trigger', 'GET /api/art', 'GET /api/voice', 'GET /api/shortcut', 'GET /api/screen-setup', 'POST /api/screen-setup', 'POST /api/screen-setup/slots', 'POST /api/screen-setup/reset', 'POST /api/views']);
+const REMOTE_API = new Set(['POST /api/trigger', 'GET /api/art', 'GET /api/voice', 'GET /api/shortcut', 'GET /api/screen-setup', 'POST /api/screen-setup', 'POST /api/screen-setup/slots', 'POST /api/screen-setup/reset', 'POST /api/views', 'POST /api/look', 'POST /api/seen']);
 const OPEN_FILES = new Set(['/join.js', '/style.css', '/icon.svg', '/touch-icon.png', '/logo.webp']); // for the page that asks for the code
 const COOKIE = 'starglass';
+
+/** What was saved about the windows, as far as it can be trusted. */
+const seenIn = (s) => ({ sizes: Object.fromEntries(Object.entries(s?.sizes ?? {}).filter(([n, v]) => /^[1-9]$/.test(n) && Array.isArray(v) && v.length === 2 && v.every((x) => Number.isInteger(x) && x >= 200 && x <= 10000))), ship: Object.hasOwn(THEMES, s?.ship ?? '') ? s.ship : null });
 
 /** Starts Star Glass. Fails with EADDRINUSE when the port is taken, and with EFOLDERINUSE when another copy uses the same data. */
 export async function startServer(options = {}) {
@@ -96,6 +101,13 @@ async function run({ log, restored = null, port = 4270, lanPort = port && port +
   /** A page that does not take what it gets is cut off before it fills the memory. It connects again by itself. */
   const send = (res, event, data) => (res.writableLength > MOST_QUEUED ? res.destroy() : res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
   const broadcast = (event, data) => { for (const res of viewers) send(res, event, data); };
+  /** sizes: how large the window of each numbered screen was last, { 1: [1280, 720] }. ship: the look of the craft the player was in last. So the page Screens can draw a screen as it really is, also without the game. */
+  const seenNow = () => ({ sizes: config.seen?.sizes ?? {}, ship: config.seen?.ship ?? null });
+  const see = (part) => { const before = seenNow(); const next = { ...before, ...part }; if (JSON.stringify(next) === JSON.stringify(before)) return; config.seen = next; trySave(); broadcast('seen', next); };
+  /** The numbered screens that are open anywhere. The arrows of a screen pass over what the others show. */
+  const openNow = () => [...new Set([...viewers].flatMap((v) => v.screens ?? []))].sort();
+  let openWas = '';
+  const tellOpen = () => { const open = openNow(); if (open.join() === openWas) return; openWas = open.join(); broadcast('open', open); };
   /** Sends the reading as a `frame`. A slow screen misses some instead of queueing them. */
   const sendReading = (to) => {
     const bare = withoutWallet(last);
@@ -169,6 +181,7 @@ async function run({ log, restored = null, port = 4270, lanPort = port && port +
     const added = logbook.absorb(last);
     sendReading(viewers);
     setup.follow(last); // each ship can have a cockpit of its own
+    if (last.playing && last.craft) { const code = themeFor(last.craft); if (last.vehicle || code !== 'DEFAULT') see({ ship: code }); }
     features.reading(last);
     if (added.length) sendSession();
   });
@@ -216,6 +229,7 @@ async function run({ log, restored = null, port = 4270, lanPort = port && port +
     try { copy.set(data); } catch (err) { console.error(`The copy of the setup could not be saved: ${err.message}`); }
     const bare = setup.forDevices();
     for (const v of viewers) send(v, 'setup', v.device ? bare : data);
+    screenWindows?.desk?.(data.desk.map((d) => d.screen));
   });
   config.setup = setup.all();
 
@@ -270,6 +284,10 @@ async function run({ log, restored = null, port = 4270, lanPort = port && port +
       saveConfig();
       return network();
     },
+    'POST /api/seen': ({ screen, width, height }) => {
+      if (!/^[1-9]$/.test(String(screen)) || ![width, height].every((v) => Number.isInteger(v) && v >= 200 && v <= 10000)) throw new Error('That is not the size of a screen.');
+      see({ sizes: { ...seenNow().sizes, [screen]: [width, height] } }); return {};
+    },
     'POST /api/trigger': async (body) => {
       const wrong = untimely(body.stamp);
       if (wrong) { client.emit('press', { action: String(body.action), result: wrong[0] }); throw new Error(wrong[1]); }
@@ -281,7 +299,7 @@ async function run({ log, restored = null, port = 4270, lanPort = port && port +
       'GET /api/my-screens': () => screenWindows.list(),
       'POST /api/my-screens': (body) => screenWindows.include(body.screen, body.on === true),
       'POST /api/my-screens/auto': (body) => screenWindows.setAuto(body),
-      'POST /api/my-screens/open': (body) => screenWindows.open(body.screen),
+      'POST /api/my-screens/open': (body) => screenWindows.open(body.screen, Object.hasOwn(SITUATIONS, body.at ?? '') ? body.at : undefined),
     }),
     ...shortcutApi,
     // Only the Windows app can update itself (desktop/updater.js).
@@ -374,10 +392,11 @@ async function run({ log, restored = null, port = 4270, lanPort = port && port +
       send(res, 'actions', client.actions);
       send(res, 'session', sessionFor(res));
       send(res, 'setup', remote ? setup.forDevices() : setup.all());
+      send(res, 'seen', seenNow());
       for (const [event, data] of features.events()) send(res, event, data);
       if (last && Date.now() - lastAt < FRESH_MS) sendReading([res]);
-      viewers.add(res);
-      res.on('close', () => viewers.delete(res));
+      viewers.add(res); send(res, 'open', openNow()); tellOpen();
+      res.on('close', () => { viewers.delete(res); tellOpen(); });
       return;
     }
 
@@ -466,7 +485,7 @@ async function run({ log, restored = null, port = 4270, lanPort = port && port +
     client.connect(mock.port, DEMO_PASSPHRASE);
   } else if (saved) {
     try {
-      config = { gamePort: validPort(saved.gamePort), passphrase: saved.passphrase ?? null, setup: setup.all(), network: { on: saved.network?.on === true, clock: saved.network?.clock, devices: saved.network?.devices } };
+      config = { gamePort: validPort(saved.gamePort), passphrase: saved.passphrase ?? null, setup: setup.all(), seen: seenIn(saved.seen), network: { on: saved.network?.on === true, clock: saved.network?.clock, devices: saved.network?.devices } };
       forgetDevices(new Set());
       if (config.network.devices.length) trySave(); // so that the clock is followed from start to start
       // Before, every device shared one key. Those devices stay joined, as one entry that can be removed.
@@ -504,6 +523,8 @@ async function run({ log, restored = null, port = 4270, lanPort = port && port +
   return {
     url: `http://127.0.0.1:${server.address().port}`,
     playing: () => Boolean(last && Date.now() - lastAt < FRESH_MS),
+    /** The numbers of the screens on the player's desk. */
+    desk: () => setup.desk.map((d) => d.screen),
     backupForUpdate: () => features.parts.backup.forUpdate(),
     /** See older-copy.js. Not a route: only the program itself may read a folder. */
     bringOver(folder) {

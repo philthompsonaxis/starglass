@@ -3,6 +3,10 @@
 import { FileStore, MemoryStore, newId } from './logbook-store.js';
 import { addOld, importOld } from './logbook-import.js';
 import { fold, summary, timeline, moneyText, LABELS } from './logbook-session.js';
+import { Stats } from './logbook-stats.js';
+import { Watch } from './logbook-watch.js';
+import { keep } from './keep.js';
+import { cleanView, usualEvent } from '../public/logbook-fields.js';
 
 export { logbookApi } from './logbook-api.js';
 
@@ -11,6 +15,7 @@ const MAX_GAP_MS = 5000; // longer gaps between readings do not count as play ti
 const JOIN_MS = 2000; // the balance can move in steps; steps this close together are one change
 const NEAR_MS = 30 * 1000; // a rise this close to a contract ending is probably its payout
 const MAX_NOTE = 4000;
+const STATS_MS = 5 * 60 * 1000; // the numbers of a session are written this often, and at its end
 
 const EVENT_TEXT = { spawn: 'Spawned', dead: 'Died', respawn: 'Respawned', downed: 'Incapacitated' };
 const KIND_NAMES = { ship: 'Ship', ground: 'Ground vehicle', hover: 'Hover vehicle' };
@@ -30,6 +35,11 @@ export class Logbook {
   #ended = null; // { title, at } of the contract that last finished or closed
   #change = null; // a balance change that may still get more steps
   #unsaved = new Map(); // play time not written yet
+  #stats = null; // the numbers of the running session
+  #statsAt = 0;
+  #watch = null;
+  #universe = null; // the universe clock of the last reading
+  #view; // what the player chose to see
 
   /** @param dir the data folder, or null to keep everything in memory */
   constructor(dir = null, now = Date.now()) {
@@ -37,6 +47,7 @@ export class Logbook {
     if (dir) {
       try { importOld(dir, this.#store, now); } catch (err) { console.error(`The old logbook could not be brought over, and will be tried again at the next start: ${err.message}`); }
     }
+    this.#view = keep(dir, 'logbook-view.json', cleanView);
     this.#store.emptyTrash(now);
     try { this.sessions = this.#store.load().sort(byStart); } catch (err) { console.error(`The logbook could not be opened: ${err.message}`); }
   }
@@ -61,10 +72,15 @@ export class Logbook {
 
     if (!this.current) this.#begin(now);
     const added = [];
-    const log = (text, what, name) => {
-      this.#record({ k: 'event', t: now, text, ...(what && { what }), ...(name && { name }) });
-      added.push({ t: now, text });
+    const at = { t: now, u: reading.debug?.universe ?? null }; this.#universe = at.u;
+    const tell = ({ t, u }, text, what, name, more) => {
+      this.#record({ k: 'event', t, text, ...(what && { what }), ...(name && { name }), ...(u && { u }), ...more });
+      added.push({ t, text });
     };
+    const log = (text, what, name, more) => tell(at, text, what, name, more);
+    this.#stats ??= new Stats(this.current.stats);
+    this.#watch ??= new Watch(this.current, this.#stats, (...all) => this.#tell(...all));
+    this.#tell = tell;
 
     const gap = now - this.#last;
     const dt = this.#last && gap > 0 && gap <= MAX_GAP_MS ? gap : 0;
@@ -84,9 +100,11 @@ export class Logbook {
     }
     this.#watchContract(reading.contract, now, log);
 
+    this.#watch.see(reading, at, dt);
+
     // A repeated sequence number is the same reading sent again; its events already counted.
     const seq = reading.seq ?? -1;
-    if (seq !== this.#seq) for (const e of reading.events ?? []) if (EVENT_TEXT[e]) log(EVENT_TEXT[e], e === 'dead' ? 'dead' : undefined);
+    if (seq !== this.#seq) for (const e of reading.events ?? []) if (EVENT_TEXT[e]) log(EVENT_TEXT[e], e);
     this.#seq = seq;
 
     // Last, so that a contract ending in this same reading is already known.
@@ -104,7 +122,8 @@ export class Logbook {
       // The money can come first. That entry said "unknown"; now more is known.
       for (const m of this.current.money) if (m.guess === 'unknown' && m.amount > 0 && now - m.t <= NEAR_MS && m.contract === before.title) this.#record({ k: 'guess', id: m.id, guess: 'payout' });
     }
-    if (changed && next?.title) log(`Tracking contract: ${next.title}`, 'contract', next.title);
+    if (changed && before?.title) log(`No longer tracked: ${before.title}`, 'closed'); // finished, failed or put aside: the game does not say which
+    if (changed && next?.title) log(`Tracking contract: ${next.title}`, 'contract', next.title, { ...(c.giver && { giver: c.giver }), ...(c.total > 0 && { done: c.done, total: c.total }) });
   }
 
   #watchBalance(balance, now, context) {
@@ -117,7 +136,7 @@ export class Logbook {
     if (!amount) return added;
     if (this.#change && Math.sign(this.#change.amount) !== Math.sign(amount)) settle();
     if (this.#change) Object.assign(this.#change, { amount: this.#change.amount + amount, balance });
-    else this.#change = { k: 'money', id: s.money.length + 1, t: now, amount, balance, ...context };
+    else this.#change = { k: 'money', id: s.money.length + 1, t: now, amount, balance, ...context, ...(this.#universe && { u: this.#universe }) };
     s.uecEnd = balance;
     return added;
   }
@@ -133,6 +152,9 @@ export class Logbook {
     this.#record(m);
     return { t: m.t, text: moneyText({ ...m, label: null }) };
   }
+
+  /** Adds an event to the timeline while a reading is taken in. */
+  #tell = () => {};
 
   /** Adds to the running session, in memory and on disk. */
   #record(r) { fold(this.current, r); this.#store.append(this.current.id, [r]); }
@@ -163,6 +185,8 @@ export class Logbook {
   finish() {
     if (!this.current) return;
     this.#settle();
+    this.#watch?.finish();
+    this.#saveStats();
     this.save();
     this.sessions = [...this.sessions, summary(this.current)].sort(byStart);
     this.#forget();
@@ -173,12 +197,19 @@ export class Logbook {
     this.current = null;
     this.#last = 0;
     this.#craft = this.#place = this.#contract = this.#ended = this.#change = null;
+    this.#stats = this.#watch = this.#universe = null;
     this.#unsaved.clear();
+  }
+
+  #saveStats() {
+    const v = this.#stats?.take(); this.#statsAt = this.#last;
+    if (v) this.#store.append(this.current.id, [{ k: 'stats', t: this.#last, v }]);
   }
 
   /** Writes the play time so far, and whatever could not be written before. Never throws. */
   save() {
     if (this.current && this.#unsaved.size) { this.#store.append(this.current.id, [...this.#unsaved.values()]); this.#unsaved.clear(); }
+    if (this.current && Math.abs(this.#last - this.#statsAt) >= STATS_MS) this.#saveStats();
     this.#store.flush();
   }
 
@@ -192,10 +223,16 @@ export class Logbook {
   /** The running session for the Live page: totals and the end of the timeline, money included. */
   live(count = 20) {
     const s = this.current;
-    return s && { id: s.id, startedAt: s.startedAt, endedAt: s.endedAt, ...this.totals(), events: timeline(s, count) };
+    return s && { id: s.id, startedAt: s.startedAt, endedAt: s.endedAt, ...this.totals(), events: timeline(s, count, usualEvent) };
   }
 
   /* ---- for the page ---- */
+
+  /** What the player chose to see on the page, see logbook-fields.js. */
+  get view() { return this.#view.value; }
+  setView(view) {
+    try { return this.#view.set(cleanView(view)); } catch (err) { throw new Error(`That could not be saved: ${err.message}`); }
+  }
 
   /** Summaries of every session, newest first, with the running one marked. */
   all() {

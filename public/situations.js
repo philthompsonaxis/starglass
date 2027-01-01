@@ -26,9 +26,9 @@ const NOTHING = row(null, null, null, null, null, null, null); // null is "no ch
 /** The ready-made setup. Only Mobi-Glass has something to show on foot, so the other screens then stay as they are. */
 export const DEFAULTS = {
   1: row('pilot', 'overview', 'overview', 'overview', 'overview', 'overview', 'overview'),
-  2: row(null, 'power', 'weapons', 'power', 'mining', 'salvage', 'scanning'),
-  3: row(null, 'weapons', 'pilot', 'weapons', 'status', 'status', 'weapons'),
-  4: row(null, 'quantum', 'comms', 'status', 'scanning', 'comms', 'quantum'),
+  2: row(null, 'status', 'weapons', 'power', 'mining', 'salvage', 'scanning'),
+  3: row(null, 'quantum', 'pilot', 'weapons', 'status', 'status', 'weapons'),
+  4: row(null, 'power', 'comms', 'status', 'scanning', 'comms', 'quantum'),
   5: NOTHING, 6: NOTHING, 7: NOTHING, 8: NOTHING, 9: NOTHING,
 };
 /** The view a numbered screen opens on when it has never shown one. */
@@ -86,6 +86,8 @@ export function createSwitcher({ setup, known, first, saved = null, now = Date.n
       if (!opened) situation = null; // what was saved may be from another day
       return view;
     },
+    /** The window was just opened: it shows what the setup says, for the situation it was opened for, or a ship until the game says more. Only a pin outlives that. */
+    start(at) { if (pinned) return view; situation = Object.hasOwn(SITUATIONS, at ?? '') ? at : 'ship'; manual = false; opened = false; moving = null; return follow(); },
     pin(on) { pinned = Boolean(on); return follow(); },
     /** The setup was changed. Changing what this very situation shows is itself a choice, so it goes before an earlier one. */
     setup(next) {

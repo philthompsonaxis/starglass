@@ -12,7 +12,7 @@ export default {
       at: [[0, -70], [0, 81], [-90, 5], [90, 5]],
       body: ['M0 -30 L11 -18 L15 2 L11 24 L0 32 L-11 24 L-15 2 L-11 -18 Z M12 -12 L40 -40 L46 -36 L24 0 Z M-12 -12 L-40 -40 L-46 -36 L-24 0 Z M13 14 L38 34 L34 42 L10 25 Z M-13 14 L-38 34 L-34 42 L-10 25 Z', 'M0 -22 L6 -12 L5 4 L-5 4 L-6 -12 Z M-8 12 L8 12 M36 -36 L42 -48 M-36 -36 L-42 -48'],
     },
-    ship: { middle: ['ring', { flat: 0.72 }], extras: ['rack', 'lampRow'], compass: { pad: 'rack' }, dash: '<i class="side a"></i><i class="side b"></i>' },
+    ship: { middle: ['ring', { flat: 0.72 }], extras: ['rack', 'lampRow'], dash: '<i class="side a"></i><i class="side b"></i>' },
     ground: {},
     hover: {},
     signature: { name: 'A rack of toggle switches', css: '.rack' },

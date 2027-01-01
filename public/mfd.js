@@ -65,8 +65,6 @@ export const PRESETS = {
 export const CENTRE = [s('SCM', 'v_master_mode_set_scm'), s('NAV', 'v_master_mode_set_nav'), s('Gear', 'v_toggle_landing_system'), s('Lights', 'v_lights')];
 /** The eight buttons of the Compass view. */
 export const PILOT = [...CENTRE.slice(0, 3), s('VTOL', 'v_vtol_toggle'), CENTRE[3], s('Coupled', 'v_ifcs_vector_decoupling_toggle'), s('Cruise', 'v_ifcs_throttle_swap_mode'), s('Call ATC', 'v_atc_request')];
-/** The four buttons of the Self Status view on its own screen. */
-export const SELF = [s('Shields', 'v_power_toggle_shields'), s('Doors', 'v_toggle_all_doors'), s('Locks', 'v_toggle_all_doorlocks'), s('Lights', 'v_lights')];
 const mode = (label, action) => { const read = known.get(action); return s(label, action, { state: (f) => { const v = read(f); return v && [v[0], v[0] ? 'On' : '']; } }); };
 /** The buttons of these views on their own screens. */
 export const SCREEN_KEYS = {
@@ -75,7 +73,7 @@ export const SCREEN_KEYS = {
   salvage: [mode('Salvage mode', 'v_set_salvage_mode'), mode('Flight mode', 'v_set_flight_mode'), s('Gimbal', 'v_salvage_toggle_gimbal_mode'), s('Reset gimbal', 'v_salvage_reset_gimbal'), s('Next modifier', 'v_salvage_cycle_modifiers_focused'), s('Lights', 'v_lights')],
   power: [s('Engines', 'v_power_toggle_thrusters'), s('Weapons', 'v_power_toggle_weapons'), s('Shields', 'v_power_toggle_shields'), s('Flight ready', 'v_flightready'), s('All on', 'v_power_set_on'), s('All off', 'v_power_set_off')],
   weapons: [s('Guns mode', 'v_set_guns_mode'), s('Weapon power', 'v_power_toggle_weapons'), s('Gimbal lock', 'v_weapon_gimbals_state_toggle'), s('Stagger', 'v_weapon_staggered_fire_toggle'), s('Aim lines', 'v_weapon_pip_prec_line_toggle'), s('Lag pips', 'v_weapon_pip_toggle_lead_lag')],
-  quantum: [s('NAV', 'v_master_mode_set_nav'), s('Quantum mode', 'v_set_quantum_mode'), s('Star map', 'v_starmap'), s('Engage', 'v_toggle_qdrive_engagement'), s('SCM', 'v_master_mode_set_scm'), s('Call ATC', 'v_atc_request')],
+  quantum: [s('Engage', 'v_toggle_qdrive_engagement'), s('Star map', 'v_starmap')], // the rest of it is readings
 };
 /** Salvage tools, by what they are for. */
 export const SALVAGE_GROUPS = [
@@ -91,7 +89,7 @@ const doors = [s('Doors', 'v_toggle_all_doors'), s('Door locks', 'v_toggle_all_d
 export const DRIVE_KEYS = [s('Start up', 'v_flightready'), s('Lights', 'v_lights'), ...doors, s('Night vision', 'v_light_amplification_toggle'), s('Ping', 'v_invoke_ping'), s('Star map', 'v_starmap'), s('Exit seat', 'v_emergency_exit', { note: () => 'Press twice' })];
 export const HOVER_KEYS = [s('Start up', 'v_flightready'), s('Lights', 'v_lights'), s('Gear', 'v_toggle_landing_system'), s('Cruise', 'v_ifcs_throttle_swap_mode'), s('Limiter', 'v_ifcs_speed_limiter_toggle'), s('Night vision', 'v_light_amplification_toggle'), s('Ping', 'v_invoke_ping'), s('Star map', 'v_starmap')];
 export const controls = (v) => [...Object.values(v.tabs ?? {}).flat(), ...(v.columns ?? []), ...(v.keys ?? [])].filter((c) => c.action);
-export const DECK_CONTROLS = [...Object.values(VIEWS).flatMap(controls), ...RACK, ...PILOT, ...DRIVE_KEYS, ...HOVER_KEYS, ...SELF, ...Object.values(SCREEN_KEYS).flat(), ...SALVAGE_GROUPS.flatMap(([, keys]) => keys)];
+export const DECK_CONTROLS = [...Object.values(VIEWS).flatMap(controls), ...RACK, ...PILOT, ...DRIVE_KEYS, ...HOVER_KEYS, ...Object.values(SCREEN_KEYS).flat(), ...SALVAGE_GROUPS.flatMap(([, keys]) => keys)];
 const byAction = new Map([...Object.values(PAGES).flatMap((p) => p.keys), ...DECK_CONTROLS].map((c) => [c.action, c]));
 /** A control by the name of its command, for a maker's own keys. Only commands that are on the screens already. */
 export function controlFor(action, label) {

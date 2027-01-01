@@ -4,20 +4,22 @@ import { el } from './shared.js';
 import { icon, hasIcon } from './icons.js';
 import { button } from './pieces.js';
 import { CATALOGUE, SHAPES, sizeOf, layoutOf } from './board.js';
-import { warnings, dial, tiles } from './compass.js';
+import { warnings, tappable, dial, tiles } from './compass.js';
 import { shields } from './status.js';
-import { circuit, guns, trajectory } from './panels.js';
+import { circuit, guns, trajectory, needs } from './panels.js';
 import { scanner, hover, tools } from './jobs.js';
 import { vitals, contract, wallet, where } from './mobi.js';
 import { checklist } from './checklists.js';
 import { attempt, guarded } from './guard.js';
 
+/** The makers' own warning strips that have room in four squares. The others are made for a whole width. */
+const FITS = new Set(['lampRow', 'workbar']);
 /** [classes the style sheets know it by, make({ kit, layout, craft, open })] */
 const FEATURES = {
   ship: ['fly own', ({ craft }) => shields(craft.body)],
   compass: ['fly', ({ kit, layout }) => { const [name, options] = layout.compass?.middle ?? []; return name ? Object.assign(kit.piece(name, { ...options, keys: [] }), { mine: true }) : dial(); }],
-  lights: ['fly', ({ open }) => warnings(open)], // the shared ones: a maker's own strip is made for the whole width of a screen
-  power: ['fly own six vpower', () => circuit()], guns: ['fly own six vguns', () => guns()], trip: ['fly own six vquantum', () => trajectory()],
+  lights: ['fly', ({ kit, layout, open }) => { const [name, options] = layout.compass?.top ?? []; return FITS.has(name) ? tappable(kit.piece(name, { ...options, keys: [] }), open) : warnings(open); }],
+  power: ['fly own six vpower', () => circuit()], guns: ['fly own six vguns', () => guns()], trip: ['fly own six vquantum', () => trajectory()], needs: ['fly own six vquantum', () => needs()],
   scanner: ['fly own six vscan', ({ kit }) => scanner(kit.wire)], hover: ['fly own six vmine', () => hover()], tools: ['fly own six vsalv', ({ kit }) => tools(kit.wire)],
   drive: ['', ({ kit }) => kit.piece('drive', { height: kit.layout === 'hover', keys: [] })],
   vitals: ['mobi', () => vitals(false)], contract: ['mobi', () => contract()], where: ['mobi', () => where()], wallet: ['mobi', () => wallet()],
@@ -34,7 +36,7 @@ function make({ p, s }, context) {
     const [cls, build] = FEATURES[p.slice(5)]; const made = build(context); const box = el('div', `${cls} lone${made.mine ? ' mine' : ''}`); box.append(made.node);
     const pays = p === 'view.wallet'; part = { node: box, update: (f, alert, session) => (pays ? made.update(f, session) : made.update(f, alert)) };
   }
-  node.dataset.type = piece.type; node.dataset.size = s; node.append(part.node);
+  if (context.slot?.(p)) node.dataset.slot = context.slot(p); node.dataset.type = piece.type; node.dataset.size = s; node.append(part.node);
   return { node, update: part.update };
 }
 

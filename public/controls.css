@@ -1,0 +1,16 @@
+/* ---- Controls (page-controls.js) ---- */
+.controls-split{display:grid;grid-template-columns:17.5rem minmax(0,1fr);gap:24px;align-items:start;scroll-margin-top:calc(var(--ui-top) + 12px)}
+.controls-side{position:sticky;top:calc(var(--ui-top) + 12px);display:grid;gap:12px;max-height:calc(100vh - var(--ui-top) - 24px);grid-template-rows:auto minmax(0,1fr) auto}
+.controls-side [type=search]{width:100%}.controls-menu{display:none}
+.controls-groups{display:grid;gap:2px;overflow-y:auto;align-content:start}.controls-groups button{display:flex;align-items:center;gap:10px;min-height:38px;padding:6px 10px;border:0;background:none;text-align:left}.controls-groups .ui-grow{flex-basis:0}.controls-groups .ui-sub{font-variant-numeric:tabular-nums}
+.controls-groups button:hover{background:var(--ui-panel)}.controls-groups [aria-pressed=true],.controls-groups [aria-pressed=true]:hover{background:color-mix(in srgb,var(--ui-pick) 20%,var(--ui-bg));font-weight:600}.controls-groups [aria-pressed=true] .ui-sub{color:var(--ui-ink);font-weight:400}.controls-groups :focus-visible{outline-offset:-2px}
+.controls-codes{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 10px 0;border-top:1px solid var(--ui-line);color:var(--ui-dim);font-size:.92rem;cursor:pointer}
+/* The colours a reading has elsewhere, on the groups that are about the same thing. */
+.controls .ui-icon{color:var(--ui-hull)}.controls [data-group=flight]{color:var(--ui-boost)}.controls [data-group=power]{color:var(--ui-shields)}.controls [data-group=quantum]{color:var(--ui-quantum)}.controls [data-group=mining],.controls [data-group=scan]{color:var(--ui-hydrogen)}.controls [data-group=emergency]{color:var(--ui-warn)}
+.controls-rows .ui-day{justify-content:flex-start;align-items:center;gap:10px;color:var(--ui-ink);font-size:.92rem;font-weight:600}.controls-rows section:first-child .ui-day{border-radius:var(--ui-radius) var(--ui-radius) 0 0}
+.controls-keys{display:flex;gap:8px;margin-left:auto}.controls-send{min-width:7.4rem}
+.controls-code{display:none;font-family:Consolas,monospace}.controls.coded .controls-code,.controls-code.always{display:block}
+.controls-risky{display:flex;font-size:.88rem}.controls-risky::before{width:8px;height:8px;border:0}
+.controls .app-told,.controls .app-told:empty{display:block;min-height:1.5em;margin-block:-12px} /* its room is kept, or the first press on a risky command would move the button from under the second */
+@media(max-width:899px){.controls-split{grid-template-columns:minmax(0,1fr);gap:12px}.controls-side{position:static;max-height:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.controls-groups{display:none}.controls-menu{display:block;min-width:0;width:100%}.controls-codes{grid-column:1/-1;flex-direction:row-reverse;justify-content:flex-end;min-height:44px;padding:0 2px;border:0}}
+@media(max-width:480px){.controls .app-told,.controls .app-told:empty{min-height:3em}.controls-side{grid-template-columns:minmax(0,1fr)}.controls .ui-head h1{flex-basis:100%}.controls-send{min-width:6.6rem;padding-inline:8px}.controls .ui-rows>li{padding-inline:12px}.controls .ui-rows .ui-grow{flex-basis:9rem}}

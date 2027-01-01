@@ -1,5 +1,5 @@
 // Cockpits: which one a ship uses, the ready-made ones, the player's desk, and what goes on the arrows when a desk has
-// fewer screens than a cockpit fills. No page code here: the server, the screens and the Cockpit builder page all use it.
+// fewer screens than a cockpit fills. No page code here: the server, the screens and the Screens page all use it.
 import * as board from './board.js';
 import { SITUATIONS, SCREENS, DEFAULTS } from './situations.js';
 
@@ -45,8 +45,8 @@ const SIXTH = row(null, 'comms', 'crew', 'systems', 'quantum', 'quantum', 'weapo
 export const READY = {
   one: { name: 'One screen', about: 'The Compass, and the tools of the job when you mine, salvage or scan.', rows: [row('pilot', 'overview', 'overview', 'overview', 'mining', 'salvage', 'scanning')] },
   two: { name: 'Two screens', about: 'The Compass stays. The second screen has shields and doors, or the tools of the job.', rows: [MAIN, row(null, 'status', 'weapons', 'status', 'mining', 'salvage', 'scanning')] },
-  three: { name: 'Three screens', about: 'Compass, weapons or tools, and the state of your ship.', rows: [MAIN, SECOND, THIRD] },
-  four: { name: 'Four screens', about: 'The setup Star Glass starts with: Compass, power, weapons and quantum travel.', rows: [1, 2, 3, 4].map((n) => DEFAULTS[n]) },
+  three: { name: 'Three screens', about: 'Compass, the state of your ship or the tools of the job, and quantum travel.', rows: [MAIN, row(null, 'status', 'weapons', 'status', 'mining', 'salvage', 'scanning'), row(null, 'quantum', 'status', 'weapons', 'status', 'status', 'status')] },
+  four: { name: 'Four screens', about: 'The setup Star Glass starts with: Compass, Self Status, quantum travel and power.', rows: [1, 2, 3, 4].map((n) => DEFAULTS[n]) },
   six: { name: 'Six screens', about: 'Everything for flying in view, with scanning beside the mining laser.', rows: [MAIN, SECOND, THIRD, FOURTH, FIFTH, SIXTH] },
   nine: { name: 'Nine screens', about: 'Every view of the ship at once.', rows: [MAIN, SECOND, THIRD, FOURTH, FIFTH, SIXTH,
     row(null, 'scanning', 'scanning', 'scanning', 'comms', 'scanning', 'comms'), row(null, 'systems', 'power', 'crew', 'systems', 'systems', 'systems'), row(null, 'config', 'config', 'config', 'config', 'config', 'config')] },
@@ -86,6 +86,37 @@ export function onArrows(screens, desk, situation) {
 export function arrowOrder(home, extra, all) {
   const first = [home, ...extra.filter((v) => v !== home)].filter((v) => all.includes(v));
   return extra.length ? [...first, ...all.filter((v) => !first.includes(v))] : all;
+}
+
+// ---- the order of the player ----
+/** What the arrows start with: the views a pilot needs most, then the rest as they are listed. */
+const COMMON = ['overview', 'status', 'quantum', 'power', 'weapons'];
+/** order: the player's own, empty for the usual one. hidden: only in the menu, never on the arrows. skip: pass over what other open screens show. */
+export const ARROWS = { skip: true, order: [], hidden: [] };
+/** Every view of all, in the order of the player. A view that is newer than that order comes last. */
+export function viewOrder(all, order = []) {
+  const first = (order.length ? order : COMMON).filter((v) => all.includes(v));
+  return [...first, ...all.filter((v) => !first.includes(v))];
+}
+/**
+ * The views the arrows of one screen go through. now: the open view, home: the one the screen shows by itself; both are
+ * always in it. extra: see onArrows(). elsewhere: what the other open screens are set to show.
+ */
+export function arrowPath({ now, home, extra = [], all, arrows, elsewhere = [] }) {
+  const { skip, order, hidden } = { ...ARROWS, ...arrows }; const usual = viewOrder(all, order);
+  const path = order.length ? usual : arrowOrder(home, extra, usual);
+  const without = (gone) => path.filter((v) => v === now || v === home || !gone.includes(v));
+  const some = without([...hidden, ...(skip ? elsewhere : [])]); if (some.length > 1) return some;
+  const more = without(hidden); return more.length > 1 ? more : path; // arrows that do nothing look broken
+}
+/** What other open screens are set to show in a situation. open: the numbers of the open screens. */
+export const shownElsewhere = (screens, open, screen, situation) => open.filter((n) => n !== Number(screen)).map((n) => screens?.[n]?.views?.[situation]).filter(Boolean);
+/** What the server keeps of it. strict: anything wrong is an error; otherwise it is left out. */
+export function checkArrows(raw, strict = true) {
+  const list = (v) => Array.isArray(v) && v.length <= 100 && v.every((x) => typeof x === 'string' && /^[a-z][\w-]{0,39}$/i.test(x)) && new Set(v).size === v.length;
+  const ok = raw && typeof raw === 'object' && typeof raw.skip === 'boolean' && list(raw.order) && list(raw.hidden);
+  if (!ok) { if (strict) throw new Error('That is not an order of views.'); return structuredClone(ARROWS); }
+  return { skip: raw.skip, order: [...raw.order], hidden: [...raw.hidden] };
 }
 
 // ---- the desk ----

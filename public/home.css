@@ -1,0 +1,12 @@
+/* The first page (page-home.js): a short menu, and the craft beside it. */
+.home.ui-page{grid-template-columns:minmax(20rem,27rem) minmax(0,1fr);gap:0 32px;max-width:none;min-height:calc(100dvh - var(--ui-top) - var(--ui-bottom) - 120px)}
+.home h1{font-size:calc(3.1rem*var(--ui-ds));line-height:1.05;overflow-wrap:anywhere}.home-sub{margin:8px 0 28px;color:var(--ui-dim);font-size:1.15rem}
+.home-items{border-left:3px solid color-mix(in srgb,var(--ui-theme) 35%,transparent)}
+.home-item{display:flex;align-items:center;gap:14px;width:calc(100% + 3px);min-height:56px;margin-left:-3px;padding:4px 20px 4px 23px;background:none;color:var(--ui-dim);font:600 calc(1.6rem*var(--ui-ds))/1.1 var(--ui-display);font-style:var(--ui-style);text-align:left;border-radius:0}
+.home-item small{margin-left:auto;font:600 1.05rem/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.home-item:hover:not(:disabled){background:color-mix(in srgb,var(--ui-theme) 18%,transparent);color:var(--ui-ink)}
+.home-item:focus,.home-items:not(:focus-within) li:first-child .home-item{outline:0;background:var(--ui-pick)!important;color:var(--ui-on-pick);clip-path:var(--ui-cut)}
+.home-ship{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:14px;min-width:0;min-height:22rem}.home-ship canvas{width:100%;height:100%;min-height:0}
+.home-place{position:absolute;top:0;right:0;display:grid;text-align:right;color:var(--ui-dim)}.home-place span{color:var(--ui-ink);font-size:1.35rem}
+.home-levels{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 48px}.home-levels dt{color:var(--ui-dim)}.home-levels dd{font:600 calc(1.8rem*var(--ui-ds))/1.1 var(--ui-display);white-space:nowrap}.home-levels .warn{color:var(--ui-warn)}.home-levels .bad{color:var(--ui-bad)}
+@media(max-width:900px){.home.ui-page{grid-template-columns:minmax(0,1fr)}.home h1{font-size:calc(2.3rem*var(--ui-ds))}.home-ship{height:30rem;margin-top:28px;grid-template-rows:auto minmax(0,1fr) auto}.home-place{position:static;order:-1;text-align:left}.home-levels{gap:6px 28px;justify-content:flex-start}}

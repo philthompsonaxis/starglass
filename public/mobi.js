@@ -63,19 +63,3 @@ export function where() {
   const node = el('div', 'where'); const place = el('b'); const tag = el('em', '', 'No weapons'); const law = el('span'); node.append(place, tag, law);
   return { node, update(f) { const me = f?.me; set(place, me?.place ?? (f ? 'Unknown location' : '')); set(law, me?.law ?? ''); show(tag, Boolean(me?.armistice)); } };
 }
-
-/** keys: ready-made buttons, each { node, update, action }. picked(tab) is told which tab was opened. */
-export function mobiGlass(keys, wanted, picked) {
-  const node = el('div', 'mobi'); const strip = el('div', 'mtabs'); const top = where(); const pad = el('div', 'pad');
-  const panes = { Vitals: vitals(), Contract: contract(), Wallet: wallet() };
-  const open = (t) => { for (const [k, p] of Object.entries(panes)) show(p.node, k === t); for (const b of strip.children) b.setAttribute('aria-pressed', b.textContent === t); };
-  strip.append(...Object.keys(panes).map((t) => { const b = el('button', '', t); b.onclick = () => { open(t); picked(t); }; return b; }));
-  open(panes[wanted] ? wanted : 'Vitals');
-  for (const k of keys) { k.node.prepend(icon(k.action)); pad.append(k.node); }
-  node.append(strip, top.node, ...Object.values(panes).map((p) => p.node), pad);
-  return { node, update(f, alert, session) {
-    top.update(f);
-    for (const p of Object.values(panes)) p.update(f, session);
-    keys.forEach((k) => k.update(f));
-  } };
-}

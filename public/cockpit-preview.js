@@ -1,4 +1,4 @@
-// Small drawings of what a view holds, for the Cockpit builder: a block for each piece, in its own squares, and the same in words.
+// Small drawings of what a view holds: a block for each piece, in its own squares.
 // They say what is in a view, not how the maker of the ship draws it.
 import * as board from './board.js';
 import { svg } from './shared.js';
@@ -9,14 +9,6 @@ export function layoutOf(view, { own = {}, kind = 'ship', shape = null, chosen =
   const from = mine ?? { shape: 'wide', pieces: board.recipe(view, { kind, chosen }) };
   const to = [shape, from.shape].find((s) => typeof s === 'string' && Object.hasOwn(board.SHAPES, s)) ?? 'wide';
   const { cols, rows, pieces } = board.layoutOf(from, to); return { cols, rows, pieces };
-}
-const many = (n, one) => (n ? [`${n} ${one}${n === 1 ? '' : 's'}`] : []);
-/** "Compass, Warning lights, 4 readings and 8 buttons". */
-export function tells(pieces) {
-  const type = (t) => pieces.filter((one) => board.CATALOGUE.get(one.p)?.type === t);
-  const parts = [...type('feature').map((one) => board.CATALOGUE.get(one.p).label), ...many(type('list').length, 'checklist'), ...many(type('read').length, 'reading'), ...many(type('key').length, 'button')];
-  if (!parts.length) return 'Empty';
-  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0];
 }
 
 const U = 20; // one square

@@ -3,7 +3,9 @@
 //
 // Records, by `k`:
 //   start   {id, t, imported?}
-//   event   {t, text, what?, name?}   what: craft, place, contract, dead
+//   event   {t, text, what?, name?, u?}   what: craft, place, contract, dead, and the kinds of logbook-watch.js. u: the universe clock
+//           of the game. For a contract also giver, done and total
+//   stats   {t, v}         sums, extremes and averages since the last one, see logbook-stats.js
 //   time    {t, ms, craft, contract, activity}   play time since the last one
 //   balance {t, balance}   the first balance the game sent
 //   money   {id, t, amount, balance, guess, contract, craft, activity, place}
@@ -12,12 +14,16 @@
 //   note    {t, text}
 //   old     {…}            the totals of a session from the first logbook
 
+import { addStats, isStats, noStats } from './logbook-stats.js';
+
 export const LABELS = ['payout', 'purchase', 'sale', 'transfer', 'other'];
 const RATE_MS = 5 * 60 * 1000; // a rate per hour over less than this would mislead
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const isTime = (v) => isNum(v) && Math.abs(v) < 8e15; // what a date can hold
 const isName = (v) => v == null || typeof v === 'string';
+/** Kinds of events that are also listed by name, and under which list. */
+const LISTED = { shard: 'shards', law: 'laws', rules: 'modes' };
 const need = (ok) => { if (!ok) throw new Error('a line has unexpected contents'); };
 /** Adds to a named total. Names come from the game, so one may be called "constructor". */
 const bump = (totals, name, n) => { totals[name] = (Object.hasOwn(totals, name) ? totals[name] : 0) + n; };
@@ -29,6 +35,7 @@ export function fold(s, r) {
     return {
       id: r.id, startedAt: r.t, endedAt: r.t, imported: r.imported === true, playedMs: 0, uecStart: null, uecEnd: null, deaths: 0,
       ships: {}, places: [], contracts: {}, activities: {}, note: '', events: [], money: [],
+      shards: [], laws: [], modes: [], jobs: [], counts: {}, stats: noStats(),
     };
   }
   need(r && typeof r === 'object');
@@ -36,7 +43,14 @@ export function fold(s, r) {
   switch (r.k) {
     case 'event':
       need(typeof r.text === 'string' && isName(r.name)); reach();
-      s.events.push({ t: r.t, text: r.text });
+      s.events.push({ t: r.t, text: r.text, ...(typeof r.what === 'string' && { what: r.what }), ...(r.name && { name: r.name }), ...(isNum(r.u) && { u: r.u }) });
+      if (typeof r.what === 'string') bump(s.counts, r.what, 1);
+      if (Object.hasOwn(LISTED, r.what ?? '') && r.name && !s[LISTED[r.what]].includes(r.name)) s[LISTED[r.what]].push(r.name);
+      if (r.name && (r.what === 'contract' || r.what === 'progress')) {
+        let job = s.jobs.find((j) => j.title === r.name); if (!job) s.jobs.push(job = { title: r.name, giver: null, done: null, total: null });
+        if (typeof r.giver === 'string') job.giver = r.giver;
+        if (isNum(r.done) && isNum(r.total)) Object.assign(job, { done: r.done, total: r.total });
+      }
       if (r.what === 'craft') bump(s.ships, r.name, 0);
       if (r.what === 'contract') bump(s.contracts, r.name, 0);
       if (r.what === 'place' && !s.places.includes(r.name)) s.places.push(r.name);
@@ -49,6 +63,7 @@ export function fold(s, r) {
       if (r.contract) bump(s.contracts, r.contract, r.ms);
       if (r.activity) bump(s.activities, r.activity, r.ms);
       break;
+    case 'stats': need(isStats(r.v)); reach(); addStats(s.stats, r.v); break;
     case 'balance':
       need(isNum(r.balance)); reach();
       s.uecStart ??= r.balance; s.uecEnd = r.balance;
@@ -131,8 +146,10 @@ export const moneyText = (m) => {
   return `${m.label ? name(m.label) : m.guess === 'unknown' ? 'Balance change' : `Likely ${m.guess}`}: ${amountText(m.amount)}`;
 };
 
-/** Events and balance changes in order of time; the last `count` when given. */
-export function timeline(s, count = 0) {
-  const all = [...s.events.slice(-count), ...s.money.slice(-count).map((m) => ({ t: m.t, text: moneyText(m), money: m.id }))];
+/** Events and balance changes in order of time; the last `count` when given. Only the events for which `want` is true. */
+export function timeline(s, count = 0, want = null) {
+  // Something that had to last is written a little later than it began, so the end of the list is sorted before it is cut.
+  const events = (want ? s.events.filter(want) : s.events).slice(count ? -count - 20 : 0);
+  const all = [...events, ...s.money.slice(-count).map((m) => ({ t: m.t, text: moneyText(m), money: m.id, ...(isNum(m.u) && { u: m.u }) }))];
   return all.sort((a, b) => a.t - b.t).slice(-count);
 }

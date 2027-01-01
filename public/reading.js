@@ -105,10 +105,12 @@ const readContract = (c) => ({
   id: text(c.contract_id), title: text(c.title), giver: text(c.giver_name), objective: objectiveText(c.current_objective?.text),
   done: c.objectives_completed ?? 0, total: c.objectives_total ?? 0, endsAt: finite(c.ends_at_unix_ms),
 });
-const readDebug = (d) => (d ? {
+/** Only the logbook uses these. They cannot be listed, so they are never sent to a page or a device. */
+const onlyHere = (o, more) => Object.defineProperties(o, Object.fromEntries(Object.entries(more).map(([k, value]) => [k, { value }])));
+const readDebug = (d) => (d ? onlyHere({
   fps: finite(d.fps), gpuMs: finite(d.gpu_ms), serverFps: finite(d.server?.fps), ping: finite(d.network?.ping_ms), loss: finite(d.network?.packet_loss_percent),
   vramUsed: finite(d.vram?.used_mb), vramBudget: finite(d.vram?.budget_mb), shard: text(d.shard_name),
-} : null);
+}, { shardId: text(d.shard_id), universe: finite(d.universe_time_unix_ms) || null }) : null);
 
 /** What the player is controlling. The game sends no vehicle data for ground vehicles (#21), so those are told by the seat. */
 function readCraft(vehicle, me) {

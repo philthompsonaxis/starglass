@@ -1,4 +1,5 @@
 // A paired device holds the balance and the player's name only while its view shows the balance.
+import './lib/tidy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

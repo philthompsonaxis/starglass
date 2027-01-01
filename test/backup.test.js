@@ -1,4 +1,5 @@
 // Backup and restore: what is in the file, what is refused, and that a restore cut off anywhere leaves whole data.
+import './lib/tidy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -81,6 +82,13 @@ test('a round trip: from one data folder to an empty one, through a restart', as
   assert.ok(Buffer.from(await (await fetch(app.url + art.pictures[0].url)).arrayBuffer()).equals(picture)); assert.deepEqual(new Places(b).mine, [2, 3]);
   assert.equal((await call(app, '/api/backup/seen', {})).result, null); await app.close();
   const c = json(b, 'config.json'); assert.equal(c.gamePort, 47113); assert.equal(c.passphrase, null); assert.deepEqual(c.network.devices, []); assert.ok(!fs.existsSync(path.join(b, 'restore-waiting')));
+});
+
+test('what the player chose to see in the logbook goes along, and marks the backup for newer versions only', async () => {
+  const a = temp(); fill(a); let app = await start(a); await call(app, '/api/logbook/view', { timeline: { shard: true } }); const want = (await call(app, '/api/logbook')).view; assert.ok(want.timeline.shard);
+  const bytes = await saveFrom(app); await app.close(); const f = path.join(temp(), 'b.zip'); fs.writeFileSync(f, bytes); assert.equal(JSON.parse((await inside(f))[ABOUT]).version, 2);
+  const b = temp(); app = await start(b); const w = await call(app, '/api/backup/open', bytes); await call(app, '/api/backup/restore', { id: w.id }); await app.close();
+  app = await start(b); assert.deepEqual((await call(app, '/api/logbook')).view, want); await app.close();
 });
 
 test('a restore keeps the passphrase, the game port and the devices of this PC, and moves the rest aside', async () => {
@@ -202,7 +210,7 @@ test('a file that is not a sound backup is refused in words, and nothing is left
   const dir = temp(); put(dir, 'config.json', { gamePort: 47113 }); const before = tree(dir); const zeros = Buffer.alloc(30_000_000); const good = rawZip(ok);
   const bad = {
     'not a zip': [Buffer.from('hello'), /not a zip/], empty: [Buffer.alloc(0), /not a zip/], 'cut short': [good.subarray(0, good.length - 40), /not a zip/], 'another zip': [rawZip([{ name: 'photo.jpg', data: 'x' }]), /not a backup/],
-    'no settings': [rawZip(ok.slice(0, 1)), /damaged/], 'another kind': [rawZip([{ name: ABOUT, data: { ...about, kind: 'setup' } }, ok[1]]), /not a backup/], later: [rawZip([{ name: ABOUT, data: { ...about, version: 2 } }, ok[1]]), /newer Star Glass/],
+    'no settings': [rawZip(ok.slice(0, 1)), /damaged/], 'another kind': [rawZip([{ name: ABOUT, data: { ...about, kind: 'setup' } }, ok[1]]), /not a backup/], later: [rawZip([{ name: ABOUT, data: { ...about, version: 3 } }, ok[1]]), /newer Star Glass/],
     'damaged settings': [rawZip([...ok, { name: 'alerts.json', data: '{"on":' }]), /damaged/], 'settings that are a list': [rawZip([...ok, { name: 'alerts.json', data: '[]' }]), /damaged/], 'wrong check number': [rawZip([...ok, { name: 'living.json', data: '{}', crc: 5 }]), /damaged/],
     encrypted: [rawZip([...ok, { name: 'living.json', data: '{}', flags: 1 }]), /password/], zip64: [rawZip(ok, { zip64: true }), /kind of zip/], 'another way of packing': [rawZip([...ok, { name: 'living.json', data: '{}', method: 12 }]), /kind of zip/],
     'the same name twice': [rawZip([...ok, { name: 'CONFIG.json', data: '{}' }]), /same name/], 'more than was said': [rawZip([...ok, { name: `art/${PIC}`, data: zeros, size: 10 }]), /damaged/], 'less than was said': [rawZip([...ok, { name: 'living.json', data: '{}', size: 500 }]), /damaged/],

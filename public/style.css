@@ -1,6 +1,6 @@
 /* The ground every page stands on, and the two pages for paired devices. A device loads this file before it has joined, so it needs nothing else.
    Only plain elements and .device are styled here: shared parts are in ui.css, and the main page's own are in app.css. */
-:root{color-scheme:dark;--bg:#121311;--panel:#191a18;--key:#2a2c28;--line:#30322e;--line-strong:#6f7168;--ink:#ece8dc;--dim:#a3a196;--pick:#338ced;--bad:#ff6b6b;--warn:#fbb315}
+:root{color-scheme:dark;--bg:#070b10;--panel:#0c141b;--key:#182a37;--line:#1e3747;--line-strong:#407693;--ink:#eef6fb;--dim:#9db4c4;--pick:#6fd0ff;--bad:#ff6b6b;--warn:#fbb315}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
@@ -16,18 +16,18 @@ a{color:var(--ink)}
 
 /* Paired devices: enter the code (join.html), then pick a screen (devices.html). */
 .device{display:grid;gap:20px;max-width:44rem;margin:auto;padding:20px 16px 48px}
-.device .logo{display:block;width:100%;height:auto;border-radius:8px}
+.device .logo{display:block;width:100%;height:auto;border-radius:0}
 .device h1+p{margin-top:6px}.device p{color:var(--dim)}
 .device ol{display:grid;gap:8px;padding-left:1.4rem;list-style:decimal}.device ol ::marker{color:var(--dim)}
 .device form{display:grid;gap:12px}.device form label{display:grid;gap:6px}
-.device input{width:100%;min-width:0;height:60px;padding:0 16px;font:inherit;font-size:1.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--panel);border:1px solid var(--line-strong);border-radius:8px}.device input::placeholder{color:var(--line-strong)}
-.device form button{min-height:52px;font-size:1.1rem;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.device input{width:100%;min-width:0;height:60px;padding:0 16px;font:inherit;font-size:1.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--panel);border:1px solid var(--line-strong);border-radius:0}.device input::placeholder{color:var(--line-strong)}
+.device form button{min-height:52px;font-size:1.1rem;background:var(--pick);color:#04182a;border-color:var(--pick)}
 .device form p{min-height:1.4em;color:var(--ink)}.device form p:not(:empty){padding:8px 12px;border-left:4px solid var(--bad);background:var(--panel)}
 .device .demo{padding:8px 12px;border-left:4px solid var(--warn);background:var(--panel);color:var(--ink)}
 .device .brand{display:flex;align-items:center;gap:9px;font-weight:600}
 .device section{display:grid;gap:10px}.device section[hidden]{display:none}
-.device fieldset{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0}.device fieldset legend{padding:0 0 6px;color:var(--dim)}.device form fieldset label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.device fieldset input{width:20px;height:20px;padding:0}
-.device .screens a,.device .views a{display:flex;align-items:center;min-height:48px;padding:10px 16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;text-decoration:none}.device a:hover,.device a:active{border-color:var(--dim)}
+.device fieldset{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0}.device fieldset legend{padding:0 0 6px;color:var(--dim)}.device form fieldset label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:var(--panel);border:1px solid var(--line);border-radius:0}.device fieldset input{width:20px;height:20px;padding:0}
+.device .screens a,.device .views a{display:flex;align-items:center;min-height:48px;padding:10px 16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:0;text-decoration:none}.device a:hover,.device a:active{border-color:var(--dim)}
 .device .screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:10px}.device .screens a{min-height:76px;font-size:1.15rem;font-weight:600}
 .device .screens span span{display:block;font-size:.88rem;font-weight:400;color:var(--dim)}
 .device .views{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:8px}

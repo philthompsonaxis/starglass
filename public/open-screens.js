@@ -6,10 +6,10 @@ const BLOCKED = 'The browser blocked the new window. Allow pop-ups for this addr
 
 const opened = new Map(); // windows opened from this page: [screen, window]
 
-/** Opens a numbered screen in a window of its own: one of the Windows app when that runs (app), or one of the browser. Fails with words for the player. */
-export async function openScreen(n, app = false) {
-  if (app) return void await post('/api/my-screens/open', { screen: n });
-  const w = openWindow(n);
+/** Opens a numbered screen in a window of its own: one of the Windows app when that runs (app), or one of the browser. at: the situation whose view it starts on. Fails with words for the player. */
+export async function openScreen(n, app = false, at = undefined) {
+  if (app) return void await post('/api/my-screens/open', { screen: n, at });
+  const w = openWindow(n, at);
   if (!w) throw new Error(BLOCKED);
   opened.set(n, w);
 }

@@ -38,9 +38,9 @@ function picker(label, choices, picked) {
   return { box, mark: (id) => { for (const b of box.children) b.setAttribute('aria-pressed', b.dataset.id === String(id)); }, allow: (id, on) => { [...box.children].find((b) => b.dataset.id === id).disabled = !on; } };
 }
 let ids = 0;
-/** One setting: its name, a line below it, and the control. */
-function setting(tag, name, control, sub = '') {
-  const row = el(tag, 'al-set'); const text = el('div', 'ui-grow'); const id = `al-${++ids}`; const input = control.matches('input,select') ? control : null;
+/** One setting: its name, a line below it, and the control. field: the input in it, when the control is more than that. */
+function setting(tag, name, control, sub = '', field = control) {
+  const row = el(tag, 'al-set'); const text = el('div', 'ui-grow'); const id = `al-${++ids}`; const input = field.matches('input,select') ? field : null;
   const label = el(input ? 'label' : 'b', 'al-name', name); const note = el('span', 'ui-sub', sub); note.id = `${id}-note`;
   if (input) { input.id = id; label.htmlFor = id; input.setAttribute('aria-describedby', note.id); }
   text.append(label, note); row.append(text, control);
@@ -90,7 +90,7 @@ export function mountAlerts(host) {
   // ---- for everyone
   const on = checkbox(); on.onchange = () => change({ on: on.checked });
   const amount = picker('How much', AMOUNTS.map((id) => [id, AMOUNT_WORDS[id][0]]), (id) => change({ amount: id }));
-  const volume = el('input'); Object.assign(volume, { type: 'range', min: 0, max: 100, step: 5 }); volume.oninput = () => rows.volume.tell(`${volume.value}%`); volume.onchange = () => change({ volume: Number(volume.value) });
+  const volume = el('input'); Object.assign(volume, { type: 'range', min: 0, max: 100, step: 5 }); const loud = el('output', 'al-loud'); const volumeBox = el('span', 'al-volume'); volumeBox.append(volume, loud); volume.oninput = () => set(loud, `${volume.value}%`); volume.onchange = () => change({ volume: Number(volume.value) });
   const voicePick = select([]); voicePick.onchange = () => change({ voice: { name: voicePick.value || null } });
   const effect = picker('Robot sound', EFFECT, (id) => change({ voice: { effect: id } })); const speed = picker('Speed', SPEED, (id) => change({ voice: { speed: id } }));
   const leave = checkbox(); leave.onchange = () => change({ leaveOut: leave.checked });
@@ -99,26 +99,30 @@ export function mountAlerts(host) {
   const rows = {
     on: setting('li', 'Speak alerts', on, 'The screens show them either way.'),
     amount: setting('li', 'How much', amount.box),
-    volume: setting('li', 'Volume', volume),
+    volume: setting('li', 'Volume', volumeBox, '', volume),
     voice: setting('li', 'Voice', voicePick), effect: setting('li', 'Robot sound', effect.box, 'Light is the easiest to understand of the two.'), speed: setting('li', 'Speed', speed.box),
-    leave: setting('li', 'Leave out what my ship already says', leave, `When this is on, Star Glass does not say: ${shared}. Your ship may say these too, but not every ship does and we found little about it. Everything stays on the screens.`),
+    leave: setting('li', 'Leave out what my ship already says', leave, `Star Glass then does not say: ${shared}. Not every ship says these itself. They stay on the screens.`),
     where: setting('li', 'Speak on', where),
   };
-  const basics = el('section', 'ui-panel'); const basicRows = el('ul', 'ui-rows'); basicRows.append(...Object.values(rows).map((r) => r.row)); basics.append(basicRows); basics.setAttribute('aria-label', 'For all alerts');
+  /** A small heading with one panel below it. */
+  const part = (name, ...inside) => { const box = el('section', 'al-part'); const h = el('h2', '', name); h.id = `al-${++ids}`; box.setAttribute('aria-labelledby', h.id); const panel = el('div', 'ui-panel'); panel.append(...inside); box.append(h, panel); return box; };
+  const together = (...some) => { const ul = el('ul', 'ui-rows'); ul.append(...some.map((r) => r.row)); return ul; };
+  const basics = [part('Speaking', together(rows.on, rows.where, rows.volume)), part('Which alerts', together(rows.amount, rows.leave)), part('Voice', together(rows.voice, rows.effect, rows.speed))];
 
   // ---- every alert
   const search = el('input'); search.type = 'search'; search.placeholder = 'Search alerts'; search.setAttribute('aria-label', 'Search alerts'); search.oninput = () => draw();
   const group = select([['', 'All groups'], ...GROUPS.map((g) => [g, g])]); group.setAttribute('aria-label', 'Group'); group.onchange = () => draw();
   let only = 'all'; const which = picker('Which alerts', [['all', 'All'], ['on', 'On'], ['mine', 'Changed by me']], (id) => { only = id; draw(); });
   const tools = el('div', 'ui-tools al-tools'); tools.append(search, group, which.box);
-  const top = el('header'); const total = el('p'); let all = false; // the long list is only for those who want it
-  const more = button('Set each alert', () => { all = !all; draw(); }); top.append(el('h2', '', 'Each alert'), more, total);
+  let all = false; // the long list is only for those who want it
+  const more = button('Set each alert', () => { all = !all; draw(); }); const each = setting('div', 'Set them one by one', more);
   const list = el('ul', 'ui-rows al-list'); const none = el('div', 'ui-empty'); none.append(el('b', '', 'No alerts match'), button('Clear the filters', () => { search.value = ''; group.value = ''; only = 'all'; draw(); search.focus(); }));
   const file = el('input'); file.type = 'file'; file.accept = 'application/json,.json'; file.hidden = true; file.onchange = () => { if (file.files[0]) bring(file.files[0]); file.value = ''; };
-  const reset = button('Reset every alert', async () => { const { each } = s; await change({ reset: true }); if (!Object.keys(s.each).length) tell('Every alert is back to its usual settings. Your recordings are kept.', () => change({ each })); }, 'ui-quiet');
-  const out = el('a', 'ui-button ui-quiet', 'Export settings'); out.href = '/api/alerts/export';
-  const end = el('div', 'app-end ui-tools'); end.append(out, button('Import settings', () => file.click(), 'ui-quiet'), reset, file);
-  const every = el('section', 'ui-panel'); every.append(top, tools, list, none, end);
+  const reset = button('Reset every alert', async () => { const { each } = s; await change({ reset: true }); if (!Object.keys(s.each).length) tell('Every alert is back to its usual settings. Your recordings are kept.', () => change({ each })); });
+  const out = el('a', 'ui-button', 'Export'); out.href = '/api/alerts/export';
+  const files = el('div', 'al-tries'); files.append(out, button('Import', () => file.click()), file);
+  const undoAll = setting('div', 'Changed by you', reset); undoAll.row.classList.add('al-foot');
+  const every = part('Each alert', each.row, tools, list, none, undoAll.row); const moving = part('Settings file', setting('div', 'Keep or move these settings', files, 'Recordings are not in the file. A backup has both.').row);
 
   async function bring(f) {
     const before = s;
@@ -230,7 +234,7 @@ export function mountAlerts(host) {
     return speaker.sound ? now : `${name} would speak, but its browser is not allowed to make sound yet. Click in it once.`;
   }
   function draw() {
-    on.checked = Boolean(s.on); amount.mark(s.amount); put(volume, s.volume); if (document.activeElement !== volume || volume.value === String(s.volume)) rows.volume.tell(`${s.volume}%`);
+    on.checked = Boolean(s.on); amount.mark(s.amount); put(volume, s.volume); if (document.activeElement !== volume || volume.value === String(s.volume)) set(loud, `${s.volume}%`);
     const own = Object.keys(s.each).length;
     rows.amount.tell(`${AMOUNT_WORDS[s.amount][1]}${own ? ` ${count(own, 'alert')} you changed yourself ${own === 1 ? 'stays' : 'stay'} as you set ${own === 1 ? 'it' : 'them'}.` : ''}`);
     const auto = voice && !s.voice.name ? `Automatic: ${voice.replace(/ Desktop$/, '')}` : 'Automatic'; const options = [['', auto], ...voices.map((v) => [v.name, `${v.name.replace(/ Desktop$/, '')} (${v.lang})`])]; if (s.voice.name && !voices.some((v) => v.name === s.voice.name)) options.push([s.voice.name, `${s.voice.name}, not found`]);
@@ -241,12 +245,12 @@ export function mountAlerts(host) {
     which.mark(only); const find = search.value.trim().toLowerCase(); const shown = items.filter(({ a }) => (!find || `${a.label} ${a.when} ${textOf(s, a)}`.toLowerCase().includes(find)) && (!group.value || a.group === group.value) && (only === 'all' || (only === 'on' ? isOn(s, a) : s.each[a.id])));
     const nodes = []; for (const g of GROUPS) { const part = shown.filter((i) => i.a.group === g); if (part.length) nodes.push(heads.get(g), ...part.map((i) => i.node)); }
     if (nodes.length !== list.children.length || nodes.some((n, i) => n !== list.children[i])) { const at = document.activeElement; list.replaceChildren(...nodes); if (at?.isConnected && at !== document.activeElement) at.focus({ preventScroll: true }); }
-    items.forEach((i) => i.draw()); show(list, all); show(tools, all); show(none, all && !shown.length); show(reset, own); set(more, all ? 'Hide the list' : 'Set each alert'); more.setAttribute('aria-expanded', all);
-    const active = ALERTS.filter((a) => !a.only); set(total, `${active.filter((a) => isOn(s, a)).length} of ${active.length} are on. Change the limit, screens, words, sound or recording of any of them.${s.on ? '' : ' None is heard while Speak alerts is off.'}`);
+    items.forEach((i) => i.draw()); show(list, all); show(tools, all); show(none, all && !shown.length); show(undoAll.row, own); undoAll.tell(`${count(own, 'alert')} ${own === 1 ? 'has' : 'have'} settings of ${own === 1 ? 'its' : 'their'} own.`); set(more, all ? 'Hide the list' : 'Set each alert'); more.setAttribute('aria-expanded', all);
+    const active = ALERTS.filter((a) => !a.only); each.tell(`${active.filter((a) => isOn(s, a)).length} of ${active.length} are on. Change the limit, screens, words, sound or recording of any of them.${s.on ? '' : ' None is heard while Speak alerts is off.'}`);
   }
   const heads = new Map(GROUPS.map((g) => { const h = el('li', 'ui-day', g); h.setAttribute('role', 'presentation'); return [g, h]; }));
 
-  host.classList.add('ui-page', 'al-page'); host.append(head, wrong, basics, every, toast);
+  host.classList.add('ui-page', 'al-page'); host.append(head, wrong, ...basics, every, moving, toast);
   host.ondragover = host.ondrop = (e) => e.preventDefault(); // a file dropped beside an open alert would open in place of the page
   draw();
   return { opened() { ask(); load(); }, settings(next) { s = next; draw(); }, speaker(next) { speaker = next; draw(); }, refresh: load };

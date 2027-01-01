@@ -1,4 +1,5 @@
 // The one-press update, with a made-up GitHub and a made-up installer. Nothing is downloaded or installed here.
+import './lib/tidy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

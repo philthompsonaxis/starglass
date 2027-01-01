@@ -4,14 +4,16 @@
 // layouts: { [shape]: pieces } has the shapes the player arranged by hand as well. Which pieces a view has is the same on every
 // shape: whatever is in any of these lists (piecesOf). Place and size belong to one shape. Never rename an id: saved views hold them.
 import { PAGES } from './pages.js';
-import { VIEWS, DECK_CONTROLS, SCREEN_KEYS, PILOT, SELF, DRIVE_KEYS, HOVER_KEYS, controlFor } from './mfd.js';
+import { VIEWS, DECK_CONTROLS, SCREEN_KEYS, PILOT, DRIVE_KEYS, HOVER_KEYS, controlFor } from './mfd.js';
 import { PIECES as SWAPS } from './slots.js';
 import { POWER, WEAPONS, QUANTUM } from './panels.js';
+import { PARTS } from './status.js';
 import { BODY, JOB, MONEY } from './mobi.js';
 import { SENSORS } from './jobs.js';
 import { DASH, word } from './format.js';
 import { READY } from './checklist-rules.js';
 import { arrange, enlarge } from './arrange.js';
+import { boxesOf, centred } from './ready-shapes.js';
 
 /** Columns by rows. Never rename one: saved views hold them. */
 export const SHAPES = { wide: [8, 4], tall: [4, 8], classic: [8, 6], classicTall: [6, 8], square: [6, 6], ultra: [12, 4], ultraTall: [4, 12], bar: [16, 4], barTall: [4, 16] };
@@ -38,7 +40,7 @@ const feature = (name, label, w, h, more = {}) => add(`view.${name}`, { type: 'f
 feature('ship', 'Ship and shields', 4, 4); feature('compass', 'Compass', 4, 3); feature('lights', 'Warning lights', 4, 1); feature('power', 'Power diagram', 4, 4);
 feature('guns', 'Guns', 4, 4); feature('trip', 'Quantum trip', 4, 4); feature('scanner', 'Scan button with timer', 4, 4); feature('hover', 'Height and drift', 4, 4);
 feature('tools', 'Salvage tools', 4, 4); feature('drive', 'Driving panel', 4, 4); feature('vitals', 'Health, oxygen, food and water', 4, 2);
-feature('contract', 'Tracked contract', 4, 2); feature('where', 'Where you are', 4, 1); feature('wallet', 'Wallet', 4, 2, { money: true });
+feature('contract', 'Tracked contract', 4, 2); feature('needs', 'Ready for a jump', 2, 2); feature('where', 'Where you are', 4, 1); feature('wallet', 'Wallet', 4, 2, { money: true });
 
 // ---- checklists: "now" picks the list for what the player is doing ----
 /** lists: { id: { name } }, all there are now. Called again when the player has changed them. */
@@ -55,6 +57,7 @@ for (const [id, p] of Object.entries(SWAPS)) if (p.type === 'read') reading(id.s
 reading('guns', 'craft', ['Guns ready', WEAPONS[0][1]]); reading('master', 'craft', ['Ship mode', WEAPONS[1][1]]); reading('sensors', 'craft', SENSORS);
 reading('mode', 'craft', ['Mode', (f) => { const m = f.me?.mode; return [m === 'quantum_navigation' ? 'Quantum' : word(m), '']; }]);
 reading('drive', 'trip', ['Quantum drive', QUANTUM[0][1]]); reading('distance', 'trip', QUANTUM[2]); reading('arrival', 'trip', QUANTUM[3]);
+['gear', 'doors', 'locks', 'lights'].forEach((id, i) => reading(id, 'craft', PARTS[i]));
 ['heart', 'body', 'outdoors', 'air', 'radiation', 'crime'].forEach((id, i) => { if (id !== 'outdoors') reading(id, 'you', id === 'body' ? ['Body heat', BODY[i][1]] : BODY[i]); });
 ['objectives', 'time'].forEach((id, i) => reading(id, 'contract', JOB[i]));
 ['earned', 'hourly', 'played', 'deaths'].forEach((id, i) => reading(id, 'session', MONEY[i], i < 2 ? { money: true } : {}));
@@ -231,40 +234,67 @@ export function checkView(raw, { saved = false } = {}) {
 /** True when two saved views have the same in the same places on every shape. */
 export const sameView = (a, b) => { const text = ({ shape, pieces, layouts, spare }) => JSON.stringify([shape, pieces, layouts, spare]); return text(a) === text(b); };
 
-// ---- the ready-made views on the grid, as a start for the player's own ----
+// ---- the ready-made views ----
+// They are on the grid too, on the screens as well as in the editor. So what a player starts to change looks the same as before.
 const at = (p, s, x, y) => ({ p, s, x, y }); const reads = (...ids) => ids.map((id) => `read.${id}`); const keys = (defs) => defs.map(keyId);
-/** Four readings, a feature, and up to eight buttons: how most views look. */
+/** Four readings, a feature, and up to eight buttons or more readings: how most views look. LOOSE: the sizes of fewer buttons, so that they fill their column. */
+const LOOSE = { power: 'ssssmm', weapons: 'mmssss', salvage: 'ssssmm', scanning: 'ssmmss' };
 const THREE = {
-  status: [reads('hull', 'shields', 'decoys', 'noise'), 'ship', keys(SELF)], power: [reads('pwr', 'cool', 'running', 'hydrogen'), 'power', keys(SCREEN_KEYS.power)],
+  status: [reads('hull', 'shields', 'decoys', 'noise'), 'ship', reads('boost', 'hydrogen', 'quantum', 'g', 'gear', 'doors', 'locks', 'lights')], power: [reads('pwr', 'cool', 'running', 'hydrogen'), 'power', keys(SCREEN_KEYS.power)],
   weapons: [reads('guns', 'master', 'decoys', 'noise'), 'guns', keys(SCREEN_KEYS.weapons)], quantum: [reads('drive', 'quantum', 'distance', 'arrival'), 'trip', keys(SCREEN_KEYS.quantum)],
   scanning: [reads('mode', 'sensors', 'speed', 'ground'), 'scanner', keys(SCREEN_KEYS.scanning)], mining: [reads('mode', 'shields', 'hull', 'hydrogen'), 'hover', keys(SCREEN_KEYS.mining)],
   salvage: [reads('mode', 'speed', 'shields', 'hull'), 'tools', keys(SCREEN_KEYS.salvage)], overview: [reads('g', 'climb', 'ground', 'hull'), 'compass', keys(PILOT)],
 };
 /** What was swapped with Edit gauges comes along: the last two readings and the last two buttons. */
-function swapped(list, chosen, slots, type) {
+function swapped(list, chosen, slots, type, kind) {
   const out = [...list]; if (out.length < 4) return out;
   slots.forEach((slot, i) => {
-    const id = chosen?.[slot]; const p = typeof id === 'string' && Object.hasOwn(SWAPS, id) ? SWAPS[id] : null; if (p?.type !== type) return;
+    const id = chosen?.[slot]; const p = typeof id === 'string' && Object.hasOwn(SWAPS, id) ? SWAPS[id] : null; if (p?.type !== type || !p.kinds.includes(kind)) return;
     const to = type === 'read' ? id : `key.${p.action}`; if (all.has(to) && !out.includes(to)) out[out.length - 2 + i] = to;
   });
   return out;
 }
+/** Buttons in the last two columns, one row after the other. sizes: s or m for each. */
+function column(list, sizes = '') { let spot = 0; return list.map((p, i) => { const medium = sizes[i] === 'm'; const one = at(p, medium ? 'medium' : 'small', 6 + spot % 2, spot >> 1); spot += medium ? 2 : 1; return one; }); }
 /** A ready-made view as pieces on the wide grid. kind: ship, ground or hover. chosen: this screen's swapped pieces of that view. tab: the open tab. */
 export function recipe(name, { kind = 'ship', chosen = {}, tab = '' } = {}) {
-  const k = (list) => swapped(list, chosen, ['c', 'd'], 'key');
+  const k = (list) => swapped(list, chosen, ['c', 'd'], 'key', kind);
   if (name === 'overview' && kind !== 'ship') return [at('view.drive', 'fixed', 0, 0), ...k(keys(kind === 'hover' ? HOVER_KEYS : DRIVE_KEYS)).map((p, i) => at(p, 'medium', 4 + i % 2 * 2, i >> 1))];
   if (Object.hasOwn(THREE, name)) {
-    const [r, middle, buttons] = THREE[name]; const wide = buttons.length <= 4;
-    return [...swapped(r, chosen, ['a', 'b'], 'read').map((p, i) => at(p, 'medium', 0, i)), ...(middle === 'compass' ? [at('view.lights', 'fixed', 2, 0), at('view.compass', 'fixed', 2, 1)] : [at(`view.${middle}`, 'fixed', 2, 0)]),
-      ...k(buttons).map((p, i) => (wide ? at(p, 'medium', 6, i) : at(p, 'small', 6 + i % 2, i >> 1)))];
+    const [r, middle, buttons] = THREE[name]; const left = swapped(r, chosen, ['a', 'b'], 'read', kind);
+    if (name === 'quantum') return [...left.map((p, i) => at(p, 'medium', 0, i)), at('view.trip', 'fixed', 2, 0), at('view.needs', 'fixed', 6, 0), ...k(buttons).map((p, i) => at(p, 'medium', 6, 2 + i))];
+    return [...left.map((p, i) => at(p, 'medium', 0, i)), ...(middle === 'compass' ? [at('view.lights', 'fixed', 2, 0), at('view.compass', 'fixed', 2, 1)] : [at(`view.${middle}`, 'fixed', 2, 0)]),
+      ...column(k(buttons), LOOSE[name])];
   }
   if (name === 'pilot') return [at('view.vitals', 'fixed', 0, 0), at(tab === 'Wallet' ? 'view.wallet' : 'view.contract', 'fixed', 0, 2), at('view.where', 'fixed', 4, 0),
     ...reads('heart', 'body', 'outside', 'air', 'radiation', 'crime').concat(keys(VIEWS.pilot.keys)).map((p, i) => at(p, 'small', 4 + i % 4, 1 + (i >> 2)))];
   if (name === 'config') return keys(Object.values(VIEWS.config.tabs).flat().filter((d) => d.action)).map((p, i) => (i < 15 ? at(p, 'medium', i % 4 * 2, i >> 2) : at(p, 'small', 6 + i - 15, 3)));
   if (name === 'checklists') return [at('view.list.now', 'full', 0, 0), at('view.list.quantum', 'compact', 4, 0), at('view.list.landing', 'compact', 4, 2)];
-  if (name === 'comms') return [at('view.where', 'fixed', 0, 0), ...k(keys(VIEWS.comms.keys)).map((p, i) => at(p, 'large', i * 2, 1))];
-  const list = k(keys(VIEWS[name]?.keys ?? [])); // buttons alone, as large as there is room for
-  return list.map((p, i) => at(p, list.length <= 8 ? 'large' : 'medium', i % 4 * 2, (i >> 2) * (list.length <= 8 ? 2 : 1)));
+  const list = k(keys(VIEWS[name]?.keys ?? []));
+  if (name === 'comms') return [...list.map((p, i) => at(p, 'large', i % 2 * 2, (i >> 1) * 2)), at('view.where', 'fixed', 4, 0), at('view.contract', 'fixed', 4, 1), ...reads('speed', 'ground').map((p, i) => at(p, 'medium', 4 + i * 2, 3))];
+  if (name === 'crew') return [...list.map((p, i) => at(p, 'large', i % 3 * 2, (i / 3 | 0) * 2)), ...reads('doors', 'locks', 'gear', 'lights').map((p, i) => at(p, 'medium', 6, i))];
+  return list.map((p, i) => (i < 7 ? at(p, 'large', i % 4 * 2, (i >> 2) * 2) : at(p, 'medium', 6, i - 5))); // Ship Systems has nine
+}
+/** A ready-made view the way a saved one is, on this shape: for the screens and for the editor. */
+export const readyView = (name, title, shape, options) => ({ name: title, shape, pieces: readyOn(shape, name, options) });
+/** Its pieces there: by the maps of ready-shapes.js, or else arranged. */
+function readyOn(shape, name, options) {
+  const all = recipe(name, options); if (shape === 'wide') return all; const [cols, rows] = SHAPES[shape];
+  const driving = name === 'overview' && (options?.kind ?? 'ship') !== 'ship'; const count = all.filter(({ p }) => p.startsWith('key.')).length;
+  const kind = driving ? 'driving' : Object.hasOwn(THREE, name) && !['status', 'quantum'].includes(name) ? { 6: 'six', 8: 'eight' }[count] : name; const boxes = boxesOf(kind, shape, SHAPES[shape]);
+  if (!boxes) return ['comms', 'crew', 'systems', 'checklists'].includes(name) && cols >= 8 && rows >= 4 ? centred(all, SHAPES[shape]) : startOn(shape, all);
+  const next = { read: [...(name === 'pilot' ? 'rstuvw' : name === 'status' ? '1234abcdefgh' : '1234')], key: [...'abcdefghi'] };
+  const NAMED = { 'view.where': 'W', 'view.vitals': 'V', 'view.contract': 'C', 'view.wallet': 'C', 'view.needs': 'n', 'view.list.now': 'X', 'view.list.quantum': 'Y', 'view.list.landing': 'Z' };
+  return all.map(({ p }) => {
+    const box = { ...boxes.get(NAMED[p] ?? next[p.split('.')[0]]?.shift() ?? 'F') }; if (p === 'view.lights') box.h = 1; if (p === 'view.compass') { box.y++; box.h--; }
+    const s = Object.entries(CATALOGUE.get(p).sizes).find(([, [w, h]]) => w === box.w && h === box.h)?.[0]; return at(p, s, box.x, box.y);
+  });
+}
+/** The pieces that Edit gauges can swap, by their place: the last two readings and the last two buttons. */
+export function slotsOf(name, options) {
+  if (['pilot', 'config', 'checklists'].includes(name)) return {};
+  const all = recipe(name, options); const last = (type, [a, b]) => { const some = all.filter(({ p }) => p.startsWith(type)); return some.length < 4 ? {} : { [a]: some.at(-2).p, [b]: some.at(-1).p }; };
+  return { ...(Object.hasOwn(THREE, name) && (name !== 'overview' || (options?.kind ?? 'ship') === 'ship') && name !== 'status' ? last('read.', ['a', 'b']) : {}), ...last('key.', ['c', 'd']), ...(name === 'status' ? { a: all[2].p, b: all[3].p } : {}) };
 }
 /** The pieces a view shows, as ids: for saying which screen has a button already. */
 export const idsOf = (name, own, options) => (own?.[name] ? piecesOf(own[name]).map((one) => one.p) : recipe(name, options).map((one) => one.p));

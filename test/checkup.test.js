@@ -1,4 +1,5 @@
 // "Something's wrong": what it says in each case, and that the report holds nothing private.
+import './lib/tidy.js';
 import { stampOf } from './stamp.js';
 import { createLog } from '../src/logs.js';
 import test from 'node:test';
@@ -96,7 +97,7 @@ test('nothing it says offers a test press', () => {
 });
 
 test('small parts', async () => {
-  assert.equal(pageOf('#checkup'), 'connection'); assert.equal(pageOf('#nothing'), 'live');
+  assert.equal(pageOf('#checkup'), 'connection'); assert.equal(pageOf('#nothing'), 'home');
   assert.equal(browserName('Mozilla/5.0 Chrome/140.0.0.0 Safari/537.36 Edg/141.0.0.0'), 'Edge 141'); assert.equal(browserName('<script>'), 'not known');
   assert.deepEqual(fieldsOf({ a: 1, b: null, c: { d: false, e: null, f: [{ name: 'x' }], g: [] } }), { there: ['a', 'c.d', 'c.f'], not: ['b', 'c.e', 'c.g'] });
   const awake = setInterval(() => {}, 1000);

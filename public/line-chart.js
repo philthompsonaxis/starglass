@@ -5,9 +5,9 @@ const WINDOW_MS = 60000;
 const GAP_MS = 2000;
 
 export function lineChart(fig, name, fmt, floor) {
-  fig.innerHTML = '<svg viewBox="0 0 600 100" preserveAspectRatio="none" role="img"><line class="base" x1="0" x2="600" y1="99" y2="99"/><path class="line"/></svg><div class="hair" hidden></div><div class="tip" hidden><b></b> <span></span></div>';
+  fig.innerHTML = '<svg viewBox="0 0 600 100" preserveAspectRatio="none" role="img"><line class="base" x1="0" x2="600" y1="99" y2="99"/><path class="area"/><path class="line"/></svg><div class="hair" hidden></div><div class="tip" hidden><b></b> <span></span></div>';
   fig.firstChild.setAttribute('aria-label', `${name}, last 60 seconds`);
-  const [line, hair, tip] = ['.line', '.hair', '.tip'].map((s) => fig.querySelector(s));
+  const [line, area, hair, tip] = ['.line', '.area', '.hair', '.tip'].map((s) => fig.querySelector(s));
   let points = [];
   let mouse = null;
   fig.onpointermove = (e) => { const r = fig.getBoundingClientRect(); mouse = (e.clientX - r.left) / r.width; };
@@ -26,6 +26,7 @@ export function lineChart(fig, name, fmt, floor) {
       const hi = Math.max(floor, ...known.map((p) => p[1]));
       const x = (t) => 1 - (now - t) / WINDOW_MS;
       line.setAttribute('d', points.map(([t, v], i) => (v == null ? '' : `${points[i - 1]?.[1] == null ? 'M' : 'L'}${(x(t) * 600).toFixed(1)} ${(99 - ((v - lo) / (hi - lo)) * 95).toFixed(1)}`)).join(''));
+      area.setAttribute('d', line.getAttribute('d').replace(/M([\d.-]+) [^M]*? ?([\d.-]+) [\d.-]+(?=M|$)/g, (run, a, b) => `${run}L${b} 99L${a} 99Z`));
       if (mouse == null || !known.length) return;
       const near = known.reduce((a, b) => (Math.abs(x(b[0]) - mouse) < Math.abs(x(a[0]) - mouse) ? b : a));
       const at = Math.min(1, Math.max(0, x(near[0])));

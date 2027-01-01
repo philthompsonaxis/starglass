@@ -1,5 +1,5 @@
 // What each numbered screen shows in each situation. Kept on this PC so every device agrees.
-// Shape: { app, kind, version, screens: { 1: { views: { foot: 'pilot', ship: null, ... }, slots: {} } }, own: { 'my-...': view }, desk, cockpits, base, active }.
+// Shape: { app, kind, version, screens: { 1: { views: { foot: 'pilot', ship: null, ... }, slots: {} } }, own: { 'my-...': view }, desk, arrows, cockpits, base, active }.
 // null is "no change". own: the views the player made (public/board.js), for every screen; rev counts the changes to one.
 // cockpits: { 'cp-...': { name, screens, ships, from } }. from: the ready-made one it began as, for a reset; not there for the usual one. base is the normal one, active the one in use: screens is always that of the active one, so
 // that a screen, and an older Star Glass, need to know nothing else. desk: the real screens of the player. See public/cockpits.js.
@@ -8,7 +8,7 @@ import { Download } from './api.js';
 import { SITUATIONS, SCREENS, DEFAULTS, firstView, situationOf } from '../public/situations.js';
 import { SECTIONS } from '../public/mfd.js';
 import { checkView, sameView, OWN_ID, GONE, STALE } from '../public/board.js';
-import { READY, COCKPIT_ID, COCKPITS_MOST, SHIPS_MOST, NAME_MOST, matchFor, screensOf, checkDesk, startOf } from '../public/cockpits.js';
+import { READY, COCKPIT_ID, COCKPITS_MOST, SHIPS_MOST, NAME_MOST, matchFor, screensOf, checkDesk, checkArrows, startOf } from '../public/cockpits.js';
 
 const MARK = { app: 'Star Glass', kind: 'setup', version: 1 };
 const COCKPIT = { ...MARK, kind: 'cockpit' }; // a file with one cockpit
@@ -52,6 +52,9 @@ const ownIn = (screens) => new Set(Object.values(screens).flatMap((one) => Objec
 const sorted = (o) => (Array.isArray(o) ? o.map(sorted) : isObject(o) ? Object.keys(o).sort().map((k) => [k, sorted(o[k])]) : o);
 const alike = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 
+/** A look is 'auto' or the code of a maker. A code this version does not know is kept, and shows as 'auto'. */
+const isLook = (v) => typeof v === 'string' && /^(auto|[A-Z][A-Z0-9_]{1,15})$/.test(v);
+
 export class Setup {
   #moving = null; // { key, at }: a craft that has to stay a moment longer
   #craft = null; // { key, className, name }: the one the player sat down in last
@@ -64,7 +67,7 @@ export class Setup {
   constructor(saved, onChange = () => {}, views = Object.keys(SECTIONS), now = Date.now) {
     this.views = views; this.onChange = onChange; this.now = now;
     const ready = isObject(saved) && !isObject(saved.screens) ? migrate(saved) : DEFAULTS;
-    this.own = this.#readOwn(saved?.own).own; this.desk = checkDesk(saved?.desk ?? [], false);
+    this.own = this.#readOwn(saved?.own).own; this.desk = checkDesk(saved?.desk ?? [], false); this.arrows = checkArrows(saved?.arrows, false); this.look = isLook(saved?.look) ? saved.look : null; this.uiLook = isLook(saved?.uiLook) ? saved.uiLook : null;
     this.cockpits = this.#readCockpits(saved?.cockpits);
     if (!Object.keys(this.cockpits).length) this.cockpits = { [FIRST]: { name: 'My cockpit', screens: this.#read(isObject(saved?.screens) ? saved.screens : {}, ready).screens, ships: [] } };
     const known = (id) => typeof id === 'string' && Object.hasOwn(this.cockpits, id);
@@ -73,10 +76,10 @@ export class Setup {
   }
 
   get screens() { return this.cockpits[this.active].screens; }
-  all() { return structuredClone({ ...MARK, screens: this.screens, own: this.own, desk: this.desk, cockpits: this.cockpits, base: this.base, active: this.active }); }
+  all() { return structuredClone({ ...MARK, screens: this.screens, own: this.own, desk: this.desk, arrows: this.arrows, look: this.look, uiLook: this.uiLook, cockpits: this.cockpits, base: this.base, active: this.active }); }
   /** What a paired device gets: what its screens show, not which ships the player flies or what the other cockpits hold. */
   forDevices() { return { ...this.all(), cockpits: Object.fromEntries(Object.entries(this.cockpits).map(([id, c]) => [id, { name: c.name, ...(c.from && { from: c.from }) }])) }; }
-  /** The file of the Situations page: the cockpit in use as a setup any version can read. */
+  /** The setup file: the cockpit in use as a setup any version can read. */
   file() { return structuredClone({ ...MARK, screens: this.screens, own: this.own }); }
   /** One screen of a cockpit; of the one in use without an id. */
   screen(n, id) { const cockpit = this.#cockpit(id); const { name, from } = this.cockpits[cockpit]; return { screen: this.#number(n), cockpit, name, from: from ?? null, more: Object.keys(this.cockpits).length > 1, ...structuredClone(this.cockpits[cockpit].screens[n]) }; }
@@ -153,6 +156,22 @@ export class Setup {
     if (was !== undefined && !alike(checkDesk(was, false), this.desk)) throw new Error(CHANGED);
     this.#save({ desk: next }); return this.all();
   }
+  /** The order the arrows go through the views, for every screen. */
+  setArrows(arrows, was) {
+    const next = checkArrows(arrows);
+    if (was !== undefined && !alike(was, this.arrows)) throw new Error(CHANGED);
+    this.#save({ arrows: next }); return this.all();
+  }
+  /** The look of every screen: that of the ship ('auto'), or of one maker whatever the player is in. */
+  setLook(look) {
+    if (!isLook(look)) throw new Error('That look is not known.');
+    this.#save({ look }); return this.all();
+  }
+  /** The look of the pages around the screens, in the same words. */
+  setUiLook(look) {
+    if (!isLook(look)) throw new Error('That look is not known.');
+    this.#save({ uiLook: look }); return this.all();
+  }
   /**
    * Follows what the player sits in, for each reading. Only somebody at the controls counts, in the same seats that
    * change what a screen shows: a passenger, a gunner in a turret, a walk around the ship and the menus change nothing.
@@ -184,7 +203,7 @@ export class Setup {
     return { ...this.#add(this.#free(nameText(file.name) || 'Loaded cockpit'), r.screens, own), ignored: r.ignored + left };
   }
   /** Takes over everything from the setup of another copy, for one that has nothing of its own yet. */
-  restore(saved) { const { own, desk, cockpits, base, active } = new Setup(saved, () => {}, this.views); this.#save({ own, desk, cockpits, base, active }); }
+  restore(saved) { const { own, desk, arrows, look, uiLook, cockpits, base, active } = new Setup(saved, () => {}, this.views); this.#save({ own, desk, arrows, look, uiLook, cockpits, base, active }); }
 
   /**
    * Saves a view the player made and returns it with its id. Without an id it is a new one. rev: the change it was opened
@@ -215,7 +234,7 @@ export class Setup {
   /** Replaces the setup of every screen of one cockpit. Views the player made are added, never taken away or changed: another version of one gets a name of its own. Entries from a newer version are left out and counted. */
   import(file, cockpit) {
     const id = this.#cockpit(cockpit);
-    if (isObject(file) && file.app === MARK.app && file.kind === COCKPIT.kind) throw new Error('This file is one cockpit. Load it on the Cockpit builder page.');
+    if (isObject(file) && file.app === MARK.app && file.kind === COCKPIT.kind) throw new Error('This file is one cockpit. Load it on the Screens page, under the options of a cockpit.');
     if (!isObject(file) || file.app !== MARK.app || file.kind !== MARK.kind || !Number.isInteger(file.version) || file.version < 1 || !isObject(file.screens)) throw new Error('This file is not a Star Glass setup.');
     const { own, idFor, ignored: left, added } = this.#mix(file.own);
     const { screens, used, ignored } = this.#read(file.screens, DEFAULTS, own, idFor);
@@ -270,11 +289,11 @@ export class Setup {
   }
   #edit(id, change, more = {}) { this.#save({ ...more, cockpits: { ...this.cockpits, [id]: { ...this.cockpits[id], ...change } } }); }
   #put(id, screens, own = this.own) { this.#edit(id, { screens }, { own }); }
-  /** next: what changes of own, desk, cockpits, base and active. */
+  /** next: what changes of own, desk, arrows, look, uiLook, cockpits, base and active. */
   #save(next, { auto = false } = {}) {
-    const { own, desk, cockpits, base, active } = this; const left = this.#left;
+    const { own, desk, arrows, look, uiLook, cockpits, base, active } = this; const left = this.#left;
     Object.assign(this, next); if (this.active !== active) this.#left = active;
-    try { this.onChange(this.all(), { auto }); } catch (err) { Object.assign(this, { own, desk, cockpits, base, active }); this.#left = left; throw err; }
+    try { this.onChange(this.all(), { auto }); } catch (err) { Object.assign(this, { own, desk, arrows, look, uiLook, cockpits, base, active }); this.#left = left; throw err; }
   }
   /** The cockpits a screen may still be showing: the one in use, and the one before it. */
   reach(id = this.active) { if (id !== this.active && id !== this.#left) throw new Error('This screen has another cockpit now. Close this and open it again.'); return id; }
@@ -370,12 +389,13 @@ export function setupApi(setup, lists = null) {
   const id = (body) => String(body.cockpit); // never the one in use by accident
   return {
     'GET /api/setup': () => setup.all(),
+    'POST /api/ui-look': (body) => setup.setUiLook(body.look),
     'POST /api/setup/cell': (body) => setup.setCell(body.screen, body.situation, body.view, body),
     'POST /api/setup/screen': (body) => setup.setScreen(body.screen, body),
     'POST /api/setup/reset': (body) => setup.reset(body.screen, body.cockpit),
     'POST /api/views/delete': (body) => setup.removeView(String(body.id)),
     'GET /api/setup/export': () => new Download('star-glass-setup.json', 'application/json', JSON.stringify(withLists(setup.file(), lists), null, 2)),
-    // The Cockpit builder. Each names the cockpit it changes, and answers with the whole setup; see docs/CONTRACTS.md.
+    // The Screens page. Each names the cockpit it changes, and answers with the whole setup; see docs/CONTRACTS.md.
     'POST /api/cockpits/cells': (body) => setup.setCells(body),
     'POST /api/cockpits/new': (body) => setup.addCockpit(body),
     'POST /api/cockpits/rename': (body) => setup.rename(id(body), body.name),
@@ -384,6 +404,7 @@ export function setupApi(setup, lists = null) {
     'POST /api/cockpits/use': (body) => setup.use(id(body)),
     'POST /api/cockpits/ship': (body) => setup.setShip(body.ship, body.cockpit === null ? null : id(body)),
     'POST /api/desk': (body) => setup.setDesk(body.desk, body.was),
+    'POST /api/arrows': (body) => setup.setArrows(body.arrows, body.was),
     'GET /api/cockpits/export': (body, url) => {
       const file = withLists(setup.cockpitFile(url.searchParams.get('id') ?? undefined), lists);
       const name = file.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'mine';
@@ -429,6 +450,12 @@ export function setupDeviceApi(setup, opens) {
       if (device === undefined) throw new Error('Only on the gaming PC');
       if (device && !opens(device.id).size) throw new Error('This device is not showing a numbered screen. Open one, then try once more.');
       return setup.saveView({ id: body.id ?? null, rev: body.rev ?? null, view: body.view });
+    },
+    /** One look for every screen, so any open screen may change it. The answer has nothing else in it: a device gets no ships. */
+    'POST /api/look': (body, url, device) => {
+      if (device === undefined) throw new Error('Only on the gaming PC');
+      if (device && !opens(device.id).size) throw new Error('This device is not showing a numbered screen. Open one, then try once more.');
+      return { look: setup.setLook(body.look).look };
     },
     'POST /api/screen-setup/reset': (body, url, device) => setup.reset(allow(body.screen, device), at(body, device).cockpit),
   };

@@ -1,4 +1,5 @@
 // The second round of the review of the server: each test failed before its change.
+import './lib/tidy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -151,7 +152,7 @@ test('the page is told outright whether this is the Windows app', async (t) => {
   const infoOf = async (options) => { const app = await startServer({ port: 0, dataDir: tmp(), ...options }); t.after(() => app.close()); const r = await fetch(`${app.url}/api/stream`); const text = new TextDecoder().decode((await r.body.getReader().read()).value); return JSON.parse(/event: info\ndata: (.*)/.exec(text)[1]); };
   const updater = { check: async () => ({}), state: () => ({}) };
   assert.deepEqual([await infoOf({ updater }), await infoOf({ windowsApp: true })].map((i) => [i.app, i.updates]), [[false, true], [true, false]]);
-  const { helpFor } = await import('../public/page-screens.js');
+  const { helpFor } = await import('../public/page-devices.js');
   assert.match(helpFor({ app: true, updates: false }, 4271, 'Windows NT'), /icon beside the Windows clock/);
   for (const info of [{ app: false, updates: true }, undefined]) assert.match(helpFor(info, 4271, 'Windows NT'), /allow-devices\.bat/);
   assert.equal(helpFor({ app: true }, 4271, 'Mac OS X'), '');

@@ -2,9 +2,8 @@
 // The game sends no scan results, rock readings or tool choices, so these are controls and flying aids.
 import { el, set, svg } from './shared.js';
 import { DASH, num, altitude, distance, word, inSpace } from './format.js';
-import { HULL, SHIELDS, HYDROGEN } from './compass.js';
-import { view } from './panels.js';
 import { SCAN, SALVAGE_GROUPS } from './mfd.js';
+import { kindOf } from './kinds.js';
 
 
 export const MODE = (name) => ['Mode', (f) => { const m = f.me?.mode; return [m === 'quantum_navigation' ? 'Quantum' : word(m), m === name ? 'on' : '']; }];
@@ -36,7 +35,6 @@ export function scanner(wire) {
   } };
 }
 export const SENSORS = ['Sensors', (f) => { const v = f.vehicle?.power?.sensors; return v == null ? [DASH, ''] : [v ? 'On' : 'Off', 'power', !v]; }];
-export const scanScreen = (keys, wire, reads) => view('vscan', [MODE('scanning'), SENSORS, SPEED, GROUND], scanner(wire), keys, reads);
 
 /* ---- mining ---- */
 /** How still the ship is, from its speed in m/s: what to say, a class, and how full the ring is. */
@@ -65,16 +63,14 @@ export function hover() {
     set(climb, c == null ? DASH : `${c > 0.05 ? '+' : c < -0.05 ? '−' : ''}${slow(Math.abs(c))}`);
   } };
 }
-export const miningScreen = (keys, wire, reads) => view('vmine', [MODE('mining'), SHIELDS, HULL, HYDROGEN], hover(), keys, reads);
 
 /* ---- salvage ---- */
 export function tools(wire) {
   const node = el('div', 'tools'); const ups = [];
   for (const [label, keys] of SALVAGE_GROUPS) {
     const row = el('div', 'tool'); const set2 = el('p');
-    for (const def of keys) { const b = el('button', 'mkey'); const sub = el('small'); const name = el('span', /^[−+]$/.test(def.label) ? 'sign' : '', def.label); b.setAttribute('aria-label', `${label}: ${{ '−': 'less', '+': 'more' }[def.label] ?? def.label}`); b.append(name, sub); set2.append(b); ups.push(wire(b, def, sub)); }
+    for (const def of keys) { const b = el('button', 'mkey'); const sub = el('small'); const name = el('span', /^[−+]$/.test(def.label) ? 'sign' : '', def.label); b.setAttribute('aria-label', `${label}: ${{ '−': 'less', '+': 'more' }[def.label] ?? def.label}`); b.append(name, sub); b.dataset.kind = kindOf(def); set2.append(b); ups.push(wire(b, def, sub)); }
     row.append(el('span', '', label), set2); node.append(row);
   }
   return { node, update: () => ups.forEach((u) => u()) };
 }
-export const salvageScreen = (keys, wire, reads) => view('vsalv', [MODE('salvage'), SPEED, SHIELDS, HULL], tools(wire), keys, reads);

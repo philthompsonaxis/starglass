@@ -3,6 +3,8 @@ import { DASH, num, pct, altitude, distance, clock, signed, word } from './forma
 import { el, set, show, list, clamp, fire } from './shared.js';
 import { SYSTEMS, LAMPS, shieldFaces } from './systems.js';
 import { pressOf } from './press.js';
+import { pageIcon } from './page-icons.js';
+import { themeOf } from './live-look.js';
 import { lineChart } from './line-chart.js';
 import { unit, speedOf, titleOf, gapOf, factsOf, levelsOf, bodyLevels, judge, moneyOf, emptyOf } from './live-view.js';
 
@@ -11,7 +13,7 @@ const stats = (...pairs) => `<dl class="live-stats">${pairs.map(([name, part]) =
 const PAGE = `
 <div class="live-empty" data-f="empty" hidden><h1 data-f="emptyTitle"></h1><p data-f="emptyText"></p><a class="ui-button ui-main" href="#connection" data-f="emptyGo">Open Connection</a><a href="#checkup">Find out what is wrong</a></div>
 <div class="live" data-f="live" hidden>
-  <div class="ui-head"><h1 data-f="title"></h1><ul class="live-facts" data-f="facts"></ul><p data-f="place"></p></div>
+  <div class="ui-head live-head"><span class="live-maker" data-f="maker"></span><h1 data-f="title"></h1><ul class="live-facts" data-f="facts"></ul><p data-f="place"></p></div>
   <p class="live-gap" data-f="gap"></p>
   <dl class="ui-totals live-levels" data-f="levels"></dl>
   <div class="live-columns" data-f="columns">
@@ -57,6 +59,9 @@ const PAGE = `
 </div>`;
 
 const COLOUR = { bad: 'var(--ui-bad)', warn: 'var(--ui-warn)' };
+/** The icon of each part, by something in it. */
+const HEADS = [['speed', 'speed'], ['jumpState', 'quantum'], ['plan', 'shields'], ['guns', 'weapons'], ['body', 'health'], ['job', 'contract'], ['net', 'money'], ['switches', 'systems'], ['fps', 'live']];
+const LEVEL = { Shields: 'shields', Hull: 'hull', Hydrogen: 'hydrogen', 'Quantum fuel': 'quantum', Boost: 'boost', Health: 'health', Oxygen: 'hydrogen', Food: 'health', Water: 'hydrogen' };
 const DRINK = ['Sober', 'Mild', 'Intoxicated', 'Overdosed'];
 const hhmm = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
 
@@ -68,6 +73,8 @@ export function mountLive(host) {
   const speedChart = lineChart(f.speedChart, 'Speed', (v) => speedOf(v, kind).join(' ').trim(), 50);
   const gChart = lineChart(f.gChart, 'G-force', (v) => `${num(v, 1)} G`, 2);
   let jumping = false;
+  for (const [part, name] of HEADS) { const h = f[part].closest('section').querySelector('h2'); h.prepend(pageIcon(name)); }
+  const at = el('div', 'live-at'); f.place.replaceWith(at); at.append(pageIcon('place'), f.place);
 
   // ---- a strip of levels: name, number, and a word when it is low ----
   const strip = new Map(); // name: { node, bar, value, state }
@@ -75,14 +82,15 @@ export function mountLive(host) {
     const names = all.map(([name]) => name);
     list(f.levels, names.join(), () => names.map((name) => {
       const node = el('div'); const dd = el('dd'); const value = el('span'); const state = el('span', 'ui-state'); const bar = el('i');
-      dd.append(value, state); node.append(el('dt', '', name), dd, bar); strip.set(name, { value, state, bar });
+      const dt = el('dt', '', name); dt.prepend(pageIcon(LEVEL[name])); node.className = `lv-${LEVEL[name]}`;
+      dd.append(value, state); node.append(dt, dd, bar); strip.set(name, { value, state, bar });
       return node;
     }));
     show(f.levels, all.length);
     for (const [name, v, limit] of all) {
       const part = strip.get(name); const [mark, text] = judge(limit, v);
       set(part.value, `${pct(v)}%`); show(part.state, text); set(part.state, text); part.state.className = `ui-state ${mark}`;
-      part.bar.style.setProperty('--v', `${clamp(v) * 100}%`); part.bar.style.setProperty('--c', COLOUR[mark] ?? 'var(--ui-dim)');
+      part.bar.style.setProperty('--v', `${clamp(v) * 100}%`); part.bar.style.setProperty('--c', COLOUR[mark] ?? 'var(--hue)');
     }
   }
 
@@ -114,7 +122,7 @@ export function mountLive(host) {
     show(f.shields, faces.some((x) => x != null));
     const [paths, labels] = [f.plan.querySelectorAll('.face'), f.plan.querySelectorAll('b')];
     faces.forEach((x, k) => {
-      paths[k].style.stroke = x == null ? 'transparent' : x < 0.02 ? 'var(--ui-line)' : COLOUR[judge('shields', x)[0]] ?? 'var(--ui-dim)';
+      paths[k].style.stroke = x == null ? 'transparent' : x < 0.02 ? 'var(--ui-line)' : COLOUR[judge('shields', x)[0]] ?? 'var(--ui-shields)';
       set(labels[k], x == null || (one && k) ? '' : `${pct(x)}%`);
     });
     const named = faces.map((x, k) => (x == null ? '' : `${['front', 'back', 'left', 'right'][k]} ${pct(x)}%`)).filter(Boolean);
@@ -196,7 +204,7 @@ export function mountLive(host) {
         return;
       }
       const v = r.vehicle;
-      set(f.title, titleOf(r)); set(f.place, r.me.places.map((p) => p.name).join(' / ') || 'Location not sent');
+      const look = themeOf(r, state.setup?.uiLook); set(f.maker, look.name); show(f.maker, look.name); set(f.title, titleOf(r)); set(f.place, r.me.places.map((p) => p.name).join(' / ') || 'Location not sent');
       const facts = factsOf(r);
       list(f.facts, JSON.stringify(facts), () => facts.map(([mark, text]) => el('li', mark ? `ui-chip ui-state ${mark}` : 'ui-chip', text)));
       const gap = gapOf(r); set(f.gap, gap); show(f.gap, gap);

@@ -5,3 +5,8 @@
 #deck .own text{text-anchor:middle;fill:#fff;font-weight:600;font-size:11px;text-transform:none}#deck .own .sl{fill:var(--dim);font-size:7px}
 .own .warn .sf{stroke:#f2f22e}#deck .own .warn .sn{fill:#f2f22e}.own .crit .sf{stroke:var(--hot)}#deck .own .crit .sn{fill:var(--hot)}.own .none{visibility:hidden}
 @media(orientation:portrait){#deck .fly.own{grid-template:"dial" minmax(0,1.5fr) "read" minmax(0,.42fr) "pad" minmax(0,.8fr)/minmax(0,1fr)}.own .pad{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Self Status is only readings: warnings on top, four readings, the ship, and eight more */
+#deck .fly.vstatus{grid-template:"lamps lamps lamps" auto "read dial more" minmax(0,1fr)/7.8rem minmax(0,1.5fr) minmax(0,1fr)}.vstatus .more{grid-area:more;grid-template-columns:repeat(2,minmax(0,1fr))}.vstatus .more .tl b{font-size:1.45rem}
+.tl.level{align-content:center}.tl.level::after{content:"";height:.32rem;margin-top:.25rem;border-radius:.16rem;background:linear-gradient(90deg,var(--accent) calc(var(--v)*100%),color-mix(in srgb,var(--line) 32%,transparent) 0)}.tl.level.hot::after{--accent:var(--hot)}
+@media(orientation:portrait){#deck .fly.vstatus{grid-template:"lamps" auto "dial" minmax(0,1.5fr) "read" minmax(0,.42fr) "more" minmax(0,.84fr)/minmax(0,1fr)}.vstatus .more{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#deck .vstatus .sl{font-size:8.2px}

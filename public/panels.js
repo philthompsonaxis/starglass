@@ -1,20 +1,11 @@
-// The Power Management, Weapon Status and Quantum Travel views on their own screens.
-// Same layout as Compass and Self Status: readings, a picture in the middle, buttons.
+// The pictures of the views Power Management, Weapon Status and Quantum Travel, and their readings.
 import { el, set, list, svg, clamp } from './shared.js';
 import { DASH, pct, distance, clock, word } from './format.js';
-import { icon } from './icons.js';
-import { tiles, HYDROGEN } from './compass.js';
+import { HYDROGEN } from './compass.js';
 import { DECOYS, NOISE } from './status.js';
 import { low } from './limits.js';
 
 
-/** middle: { node, update }. keys: ready-made buttons, each { node, update, action }. reads(list) puts the player's own readings in. */
-export function view(cls, readings, middle, keys, reads = (r) => r) {
-  const node = el('div', `fly own six ${cls}${keys.length > 6 ? ' eight' : ''}`); const pad = el('div', 'pad'); const read = tiles(reads(readings));
-  for (const k of keys) { k.node.prepend(icon(k.icon ?? k.action)); pad.append(k.node); }
-  node.append(read.node, middle.node, pad);
-  return { node, update(f) { read.update(f); middle.update(f); keys.forEach((k) => k.update(f)); } };
-}
 
 /* ---- power ---- */
 /** Label, name in the reading, box centre x and y, in the order drawn. The top three have a button. */
@@ -46,7 +37,6 @@ export const POWER = [
   ['Running', (f) => { const p = f.vehicle?.power; if (!p) return [DASH, '']; const all = [p.plant, ...FED.map(([, k]) => p[k])].filter((x) => x != null); if (!all.length) return [DASH, '']; return [`${all.filter(Boolean).length} of ${all.length}`, 'systems']; }],
   HYDROGEN,
 ];
-export const powerScreen = (keys, wire, reads) => view('vpower', POWER, circuit(), keys, reads);
 
 /* ---- weapons ---- */
 export function guns() {
@@ -66,7 +56,6 @@ export const WEAPONS = [
   ['Mode', (f) => { const m = f.vehicle?.master; const n = { scm: 'SCM', navigation: 'NAV' }[m?.mode] ?? word(m?.mode); return [n, n === DASH ? '' : m.ready ? 'ship mode' : 'switching']; }],
   DECOYS, NOISE,
 ];
-export const weaponScreen = (keys, wire, reads) => view('vguns', WEAPONS, guns(), keys, reads);
 
 /* ---- quantum ---- */
 /**
@@ -121,4 +110,20 @@ export const QUANTUM = [
   ['Distance', (f) => { const d = f.vehicle?.jump?.distance; if (d == null) return [DASH, later]; const [v, u] = distance(d).split(' '); return [v, `${u} to go`]; }],
   ['Arrival', (f) => { const s = f.vehicle?.jump?.eta; return s == null ? [DASH, later] : [clock(s), s >= 3600 ? 'hr:min:sec' : 'min:sec']; }],
 ];
-export const quantumScreen = (keys, wire, reads) => view('vquantum', QUANTUM, trajectory(), keys, reads);
+/** What a jump needs, as far as the game says: label, then [ready, words] or null when it says nothing. */
+export const NEEDS = [
+  ['NAV mode', (f) => { const m = f.vehicle?.master; return m?.mode ? [m.mode === 'navigation' && m.ready, m.mode !== 'navigation' ? 'Off' : m.ready ? 'On' : 'Switching'] : null; }],
+  ['Quantum mode', (f) => { const m = f.me?.mode; return m ? [m === 'quantum_navigation', m === 'quantum_navigation' ? 'On' : 'Off'] : null; }],
+  ['Drive', (f) => {
+    const s = f.vehicle?.jump?.state; if (!s) return null; const l = f.vehicle.lamps?.qdrv ?? '';
+    return /^(minor|major)/.test(l) ? [false, 'Warning'] : s === 'off' ? [false, 'Off'] : s === 'cooldown' ? [false, 'Cooling'] : [true, 'OK'];
+  }],
+];
+export function needs() {
+  const node = el('div', 'needs'); const from = el('b'); const place = el('div', 'need from'); place.append(el('span', '', 'You are at'), from);
+  const ups = NEEDS.map(([label, read]) => {
+    const n = el('div', 'need'); const mark = el('i'); const v = el('b'); mark.setAttribute('aria-hidden', 'true'); n.append(mark, el('span', '', label), v); node.append(n);
+    return (f) => { const r = f ? read(f) : null; set(v, r ? r[1] : DASH); set(mark, r?.[0] ? '✓' : ''); n.classList.toggle('done', Boolean(r?.[0])); n.classList.toggle('unsent', !r); };
+  });
+  node.append(place); return { node, update(f) { ups.forEach((u) => u(f)); set(from, f?.me?.place ?? DASH); } };
+}
