@@ -19,7 +19,7 @@ Star Glass is a Windows app that turns your extra monitors, touchscreens, phones
 
 You need Windows on the PC that runs the game. Everything else is included.
 
-1. Get `Star-Glass-Setup-<version>.exe` from the person who gave you Star Glass.
+1. Download `Star-Glass-Setup-<version>.exe` from the [latest release](https://github.com/philthompsonaxis/starglass/releases/latest).
 2. Open it. Windows will probably warn you first. See below.
 3. Read **Before you install**: what the app does, its limits and your data. Then go on.
 
@@ -29,9 +29,10 @@ It is installed for you only, so it does not ask for administrator rights.
 
 The installer is not signed. A signature is a paid certificate that tells Windows who made a program. Without one, Windows says something like "Windows protected your PC", with an unknown publisher. This means that Windows does not know the file. It does not say whether the file is safe or harmful.
 
-- Go on only if the file came straight from someone you trust. **More info** then shows the file name and the choice to run it.
-- If you are not sure where the file came from, delete it and ask for it again.
-- Leave your virus protection on. Star Glass does not need it turned off. If Windows blocks the file with no choice to run it, or says it found a threat, stop and tell the person who sent it.
+- Go on only if you downloaded the file from the releases page of this project. **More info** then shows the file name and the choice to run it.
+- To be sure, compare its fingerprint with the SHA-256 on the releases page. In PowerShell: `Get-FileHash .\Star-Glass-Setup-<version>.exe`
+- If you are not sure where the file came from, delete it and download it again.
+- Leave your virus protection on. Star Glass does not need it turned off. If Windows blocks the file with no choice to run it, or says it found a threat, stop and write to starglass.support@proton.me.
 
 ### First run
 
@@ -330,7 +331,7 @@ Press **Check for updates** at the bottom of the menu, or in the menu of the ico
 
 Update between flights: your screens and buttons do not work meanwhile. Your settings, logbook, devices and files are kept.
 
-You can also download the installer from the releases page and run it over the old version. Until there is a public release, the button answers **No public release was found**.
+You can also download the installer from the releases page and run it over the old version.
 
 If you used an earlier copy from a folder, right-click the Star Glass icon, choose **Bring over an older copy...** and pick that folder (the one with `start.bat`). It copies the old logbook, and the pictures and voice clips you do not have here yet. It copies the old settings only if you have none here. Nothing is replaced, the old folder is not changed, and a window says what was copied and what was not. Devices have to be added again.
 
